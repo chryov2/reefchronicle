@@ -46,7 +46,7 @@
 									class="block text-xs opacity-60">{desc}</span
 								></span
 							>
-							<span class="text-xs opacity-50">{subject}</span>
+							<span class="text-xs opacity-70">{subject}</span>
 						</a>
 					</li>
 				{/each}

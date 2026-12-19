@@ -66,6 +66,13 @@ fn depth_from_telemetry(db: &Db, media_asset_id: &str, time_s: f64) -> AppResult
 /// Creates (or re-targets) the observation describing a reef-feature encounter.
 pub fn observe_encounter(db: &Db, req: &NewObservationRequest) -> AppResult<Observation> {
     let enc = analysis_repo::get_encounter(db, &req.encounter_id)?;
+    // Only stable reef features become persistent entities. Animals seen on different dives
+    // are never assumed to be the same individual.
+    if enc.kind != "REEF_FEATURE" {
+        return Err(AppError::Invalid(
+            "only reef features (coral, structures, landmarks) can be reef observations; mark this encounter as a reef feature first if the detector mislabelled it".into(),
+        ));
+    }
     let project = repo::get_project(db, &req.project_id)?;
     if let Some(p) = &req.plot_id {
         let plot = repo::get_plot(db, p)?;

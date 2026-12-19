@@ -152,6 +152,8 @@ export const setEncounterNotes = (id: string, notes: string | null) =>
 export const setEncounterPassport = (id: string, added: boolean) =>
 	call<Encounter>('set_encounter_passport', { id, added });
 export const deleteEncounter = (id: string) => call<void>('delete_encounter', { id });
+export const reclassifyEncounter = (id: string, kind: string, rationale?: string) =>
+	call<Encounter>('reclassify_encounter', { id, kind, rationale: rationale ?? null });
 export const getDetectionCategories = () => call<string[]>('get_detection_categories');
 export const setDetectionCategories = (categories: string[]) =>
 	call<string[]>('set_detection_categories', { categories });

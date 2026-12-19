@@ -13,7 +13,8 @@
 		type ConditionNotes
 	} from '@reefchronicle/shared-types';
 	import * as api from '$lib/api/reef';
-	import { fileUrl } from '$lib/api/library';
+	import { fileUrl, reclassifyEncounter } from '$lib/api/library';
+	import { encounters } from '$lib/state/encounters.svelte';
 	import { reef } from '$lib/state/reef.svelte';
 	import { jobs } from '$lib/state/jobs.svelte';
 	import { ui } from '$lib/state/ui.svelte';
@@ -44,6 +45,24 @@
 		!!observation && jobs.activeForSubject('OBSERVATION', observation.id) !== undefined
 	);
 	const isReef = $derived(encounter.kind === 'REEF_FEATURE');
+	let reclassifying = $state(false);
+
+	async function markReef() {
+		reclassifying = true;
+		try {
+			encounters.upsert(
+				await reclassifyEncounter(
+					encounter.id,
+					'REEF_FEATURE',
+					'marked as reef feature by the diver'
+				)
+			);
+		} catch (e) {
+			ui.error(e, 'Could not reclassify');
+		} finally {
+			reclassifying = false;
+		}
+	}
 
 	async function load() {
 		try {
@@ -214,207 +233,215 @@
 	</button>
 	{#if open}
 		{#if !isReef && !observation}
-			<p class="faint tiny">
-				This encounter is not a reef feature, but you can still record it as a reef
-				observation (e.g. a coral the detector labelled otherwise).
-			</p>
-		{/if}
-		{#if reef.projects.length === 0}
-			<p class="muted small">
-				No conservation project yet. <a href="/projects">Create one</a> to assign observations
-				to plots.
-			</p>
-		{:else}
-			<div class="field">
-				<label for="obs-project">Project</label>
-				<select
-					id="obs-project"
-					class="select"
-					bind:value={projectId}
-					onchange={() => {
-						plotId = '';
-						surveyId = '';
-					}}
-				>
-					<option value="">Choose…</option>
-					{#each reef.projects as p (p.id)}<option value={p.id}>{p.name}</option>{/each}
-				</select>
+			<div class="reclassify">
+				<p class="small muted">
+					Only reef features (coral colonies, structures, landmarks) become persistent
+					reef entities. Animals seen on different dives are never assumed to be the same
+					individual.
+				</p>
+				<button class="btn btn-sm" onclick={markReef} disabled={reclassifying}>
+					This is a reef feature (the detector mislabelled it)
+				</button>
 			</div>
-			{#if projectId}
-				<div class="row">
-					<div class="field grow">
-						<label for="obs-plot">Monitoring plot</label>
-						<select id="obs-plot" class="select" bind:value={plotId}>
-							<option value="">None / unknown</option>
-							{#each reef.plotsFor(projectId) as p (p.id)}<option value={p.id}
-									>{p.code}{p.name ? ` · ${p.name}` : ''}</option
-								>{/each}
-						</select>
-					</div>
-					<div class="field grow">
-						<label for="obs-survey">Survey</label>
-						<select id="obs-survey" class="select" bind:value={surveyId}>
-							<option value="">None</option>
-							{#each reef.surveysFor(projectId, plotId || null) as s (s.id)}<option
-									value={s.id}
-									>{s.surveyed_at
-										? new Date(s.surveyed_at).toLocaleDateString()
-										: 'undated'}{s.notes ? ` · ${s.notes}` : ''}</option
-								>{/each}
-						</select>
-					</div>
-				</div>
-				<div class="row">
-					<input
-						class="input grow"
-						placeholder="New survey note (optional)"
-						bind:value={newSurveyNotes}
-					/>
-					<button class="btn btn-sm" onclick={createSurvey} disabled={creatingSurvey}
-						>+ Survey</button
+		{:else}
+			{#if reef.projects.length === 0}
+				<p class="muted small">
+					No conservation project yet. <a href="/projects">Create one</a> to assign observations
+					to plots.
+				</p>
+			{:else}
+				<div class="field">
+					<label for="obs-project">Project</label>
+					<select
+						id="obs-project"
+						class="select"
+						bind:value={projectId}
+						onchange={() => {
+							plotId = '';
+							surveyId = '';
+						}}
 					>
+						<option value="">Choose…</option>
+						{#each reef.projects as p (p.id)}<option value={p.id}>{p.name}</option
+							>{/each}
+					</select>
 				</div>
-				<div class="row">
-					<div class="field grow">
-						<label for="obs-depth"
-							>Depth (m) <span class="faint"
-								>{observation?.depth_source === 'TELEMETRY'
-									? 'from telemetry'
-									: 'blank = from telemetry'}</span
+				{#if projectId}
+					<div class="row">
+						<div class="field grow">
+							<label for="obs-plot">Monitoring plot</label>
+							<select id="obs-plot" class="select" bind:value={plotId}>
+								<option value="">None / unknown</option>
+								{#each reef.plotsFor(projectId) as p (p.id)}<option value={p.id}
+										>{p.code}{p.name ? ` · ${p.name}` : ''}</option
+									>{/each}
+							</select>
+						</div>
+						<div class="field grow">
+							<label for="obs-survey">Survey</label>
+							<select id="obs-survey" class="select" bind:value={surveyId}>
+								<option value="">None</option>
+								{#each reef.surveysFor(projectId, plotId || null) as s (s.id)}<option
+										value={s.id}
+										>{s.surveyed_at
+											? new Date(s.surveyed_at).toLocaleDateString()
+											: 'undated'}{s.notes ? ` · ${s.notes}` : ''}</option
+									>{/each}
+							</select>
+						</div>
+					</div>
+					<div class="row">
+						<input
+							class="input grow"
+							placeholder="New survey note (optional)"
+							bind:value={newSurveyNotes}
+						/>
+						<button class="btn btn-sm" onclick={createSurvey} disabled={creatingSurvey}
+							>+ Survey</button
+						>
+					</div>
+					<div class="row">
+						<div class="field grow">
+							<label for="obs-depth"
+								>Depth (m) <span class="faint"
+									>{observation?.depth_source === 'TELEMETRY'
+										? 'from telemetry'
+										: 'blank = from telemetry'}</span
+								></label
+							>
+							<input
+								id="obs-depth"
+								class="input"
+								type="number"
+								step="0.1"
+								bind:value={depth}
+							/>
+						</div>
+						<div class="field grow">
+							<label for="obs-landmarks">Landmarks</label>
+							<input
+								id="obs-landmarks"
+								class="input"
+								placeholder="big rock, frame 3"
+								bind:value={landmarks}
+							/>
+						</div>
+					</div>
+					<div class="field">
+						<span class="field-label"
+							>Condition (what you can see; never a measurement)</span
+						>
+						<ul class="conditions">
+							{#each CONDITION_FIELDS as f (f)}
+								<li>
+									<label class="row small"
+										><input
+											type="checkbox"
+											checked={condition[f]?.flag ?? false}
+											onchange={() => toggleCondition(f)}
+										/>
+										{CONDITION_LABELS[f]}</label
+									>
+									{#if condition[f]?.flag}
+										<input
+											class="input"
+											placeholder="note"
+											value={condition[f]?.note ?? ''}
+											oninput={(e) => noteCondition(f, e.currentTarget.value)}
+										/>
+									{/if}
+								</li>
+							{/each}
+						</ul>
+					</div>
+					<div class="field">
+						<label for="obs-coverage"
+							>Coverage note <span class="faint">(what was and was not visible)</span
 							></label
 						>
 						<input
-							id="obs-depth"
+							id="obs-coverage"
 							class="input"
-							type="number"
-							step="0.1"
-							bind:value={depth}
+							bind:value={coverage}
+							placeholder="e.g. only the left half of the colony is in frame"
 						/>
 					</div>
-					<div class="field grow">
-						<label for="obs-landmarks">Landmarks</label>
-						<input
-							id="obs-landmarks"
-							class="input"
-							placeholder="big rock, frame 3"
-							bind:value={landmarks}
-						/>
+					<div class="field">
+						<label for="obs-notes">Notes</label>
+						<textarea id="obs-notes" class="textarea" bind:value={notes}></textarea>
 					</div>
-				</div>
-				<div class="field">
-					<span class="field-label"
-						>Condition (what you can see; never a measurement)</span
-					>
-					<ul class="conditions">
-						{#each CONDITION_FIELDS as f (f)}
-							<li>
-								<label class="row small"
-									><input
-										type="checkbox"
-										checked={condition[f]?.flag ?? false}
-										onchange={() => toggleCondition(f)}
-									/>
-									{CONDITION_LABELS[f]}</label
-								>
-								{#if condition[f]?.flag}
-									<input
-										class="input"
-										placeholder="note"
-										value={condition[f]?.note ?? ''}
-										oninput={(e) => noteCondition(f, e.currentTarget.value)}
-									/>
-								{/if}
-							</li>
-						{/each}
-					</ul>
-				</div>
-				<div class="field">
-					<label for="obs-coverage"
-						>Coverage note <span class="faint">(what was and was not visible)</span
-						></label
-					>
-					<input
-						id="obs-coverage"
-						class="input"
-						bind:value={coverage}
-						placeholder="e.g. only the left half of the colony is in frame"
-					/>
-				</div>
-				<div class="field">
-					<label for="obs-notes">Notes</label>
-					<textarea id="obs-notes" class="textarea" bind:value={notes}></textarea>
-				</div>
-				<div class="row">
-					<button class="btn btn-primary btn-sm" onclick={save} disabled={busy}
-						>{observation ? 'Update observation' : 'Save observation'}</button
-					>
-					{#if observation}
-						<button
-							class="btn btn-sm"
-							onclick={findMatches}
-							disabled={busy || matching}
+					<div class="row">
+						<button class="btn btn-primary btn-sm" onclick={save} disabled={busy}
+							>{observation ? 'Update observation' : 'Save observation'}</button
 						>
-							{#if matching}<span class="spinner"></span>{:else}<Icon
-									name="search"
-									size={12}
-								/>{/if} Find matches
-						</button>
-					{/if}
-				</div>
+						{#if observation}
+							<button
+								class="btn btn-sm"
+								onclick={findMatches}
+								disabled={busy || matching}
+							>
+								{#if matching}<span class="spinner"></span>{:else}<Icon
+										name="search"
+										size={12}
+									/>{/if} Find matches
+							</button>
+						{/if}
+					</div>
+				{/if}
 			{/if}
-		{/if}
 
-		{#if observation}
-			{#if entity}
-				<div class="linked">
-					<Icon name="check" size={14} />
-					<span class="grow"
-						>Linked to <a href="/reef/{entity.id}"
-							><strong>{entity.code}</strong>{entity.name
-								? ` · ${entity.name}`
-								: ''}</a
+			{#if observation}
+				{#if entity}
+					<div class="linked">
+						<Icon name="check" size={14} />
+						<span class="grow"
+							>Linked to <a href="/reef/{entity.id}"
+								><strong>{entity.code}</strong>{entity.name
+									? ` · ${entity.name}`
+									: ''}</a
+							>
+							({observation.match_status === 'NEW_ENTITY'
+								? 'new entity'
+								: 'confirmed match'})</span
 						>
-						({observation.match_status === 'NEW_ENTITY'
-							? 'new entity'
-							: 'confirmed match'})</span
-					>
-					{#if entity.thumbnail_path}<img
-							src={fileUrl(entity.thumbnail_path)}
-							alt=""
-						/>{/if}
+						{#if entity.thumbnail_path}<img
+								src={fileUrl(entity.thumbnail_path)}
+								alt=""
+							/>{/if}
+					</div>
+				{/if}
+				<div class="row small">
+					<span class="muted">Scores by</span>
+					{#each Object.keys(MATCH_METHOD_LABELS) as m (m)}
+						<button
+							class="chip"
+							class:on={method === m}
+							onclick={() => (method = m as MatchMethod)}
+							>{MATCH_METHOD_LABELS[m as MatchMethod]}</button
+						>
+					{/each}
 				</div>
-			{/if}
-			<div class="row small">
-				<span class="muted">Scores by</span>
-				{#each Object.keys(MATCH_METHOD_LABELS) as m (m)}
-					<button
-						class="chip"
-						class:on={method === m}
-						onclick={() => (method = m as MatchMethod)}
-						>{MATCH_METHOD_LABELS[m as MatchMethod]}</button
+				<MatchCandidates
+					proposals={proposals.filter((p) => p.method === method)}
+					{busy}
+					onconfirm={(id) => decide('confirm', id)}
+					onreject={(id) => decide('reject', id)}
+				/>
+				<div class="row wrap">
+					<button class="btn btn-sm" onclick={() => decide('create_new')} disabled={busy}
+						>Create new reef entity</button
 					>
-				{/each}
-			</div>
-			<MatchCandidates
-				proposals={proposals.filter((p) => p.method === method)}
-				{busy}
-				onconfirm={(id) => decide('confirm', id)}
-				onreject={(id) => decide('reject', id)}
-			/>
-			<div class="row wrap">
-				<button class="btn btn-sm" onclick={() => decide('create_new')} disabled={busy}
-					>Create new reef entity</button
-				>
-				<button
-					class="btn btn-sm btn-ghost"
-					onclick={() => decide('leave_unverified')}
-					disabled={busy}>Leave unverified</button
-				>
-			</div>
-			<p class="faint tiny">
-				Scores are ranked similarities with component breakdowns, not identity proof.
-				Nothing is merged without your decision.
-			</p>
+					<button
+						class="btn btn-sm btn-ghost"
+						onclick={() => decide('leave_unverified')}
+						disabled={busy}>Leave unverified</button
+					>
+				</div>
+				<p class="faint tiny">
+					Scores are ranked similarities with component breakdowns, not identity proof.
+					Nothing is merged without your decision.
+				</p>
+			{/if}
 		{/if}
 	{/if}
 </section>

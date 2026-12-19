@@ -329,3 +329,13 @@ pub async fn set_detection_categories(
     settings::set(&state.db, "detection_categories", &json!(cleaned))?;
     detection_categories(&state).await
 }
+
+#[tauri::command]
+pub async fn reclassify_encounter(
+    state: State<'_, AppState>,
+    id: String,
+    kind: String,
+    rationale: Option<String>,
+) -> AppResult<Encounter> {
+    analysis::reclassify_encounter(&state.db, &id, &kind, rationale.as_deref())
+}

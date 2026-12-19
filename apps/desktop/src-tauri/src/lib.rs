@@ -200,6 +200,7 @@ pub fn run() {
             commands::analysis::set_encounter_notes,
             commands::analysis::set_encounter_passport,
             commands::analysis::delete_encounter,
+            commands::analysis::reclassify_encounter,
             commands::analysis::get_detection_categories,
             commands::analysis::set_detection_categories,
             commands::taxonomy::resolve_taxon,

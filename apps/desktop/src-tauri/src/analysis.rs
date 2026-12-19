@@ -316,16 +316,35 @@ pub fn review_identification(db: &Db, req: &ReviewRequest) -> AppResult<Encounte
     };
 
     match req.action {
+        // Append-only: confirming never edits the AI proposal. The person's agreement is a new
+        // identification (same taxon) that supersedes it, so both remain in the history.
         ReviewAction::Confirm => {
-            if let Some(c) = &current {
-                repo::set_identification_state(db, &c.id, to_state)?;
-            }
+            let c = current
+                .as_ref()
+                .ok_or_else(|| AppError::Invalid("there is no identification to confirm".into()))?;
+            repo::add_identification(
+                db,
+                &NewIdentification {
+                    subject_type: "ENCOUNTER".into(),
+                    subject_id: enc.id.clone(),
+                    taxon_id: c.taxon_id.clone(),
+                    ranks: c.ranks.clone(),
+                    display_name: c.display_name.clone(),
+                    display_rank: c.display_rank.clone(),
+                    common_name: c.common_name.clone(),
+                    aphia_id: c.aphia_id,
+                    alternatives: json!([]),
+                    source: if expert { "REVIEWER" } else { "USER" }.into(),
+                    model_family: None,
+                    model_version: None,
+                    calibrated: false,
+                    verification_state: to_state.into(),
+                    rationale: req.rationale.clone(),
+                },
+            )?;
         }
-        ReviewAction::Reject => {
-            if let Some(c) = &current {
-                repo::set_identification_state(db, &c.id, "REJECTED")?;
-            }
-        }
+        // Rejection is recorded as a review and on the encounter; identifications are untouched.
+        ReviewAction::Reject => {}
         ReviewAction::Correct => {
             let display_name = req
                 .display_name
@@ -377,6 +396,41 @@ pub fn review_identification(db: &Db, req: &ReviewRequest) -> AppResult<Encounte
         })),
     )?;
     repo::get_encounter(db, &enc.id)
+}
+
+pub const ENCOUNTER_KINDS: &[&str] = &[
+    "ANIMAL_SIGHTING",
+    "REEF_FEATURE",
+    "DIVER",
+    "DEBRIS",
+    "OTHER",
+];
+
+/// A person changes what kind of thing an encounter is (e.g. the detector called a coral
+/// "fish"). Recorded in provenance with the previous kind; AI output is never relabelled silently.
+pub fn reclassify_encounter(
+    db: &Db,
+    id: &str,
+    kind: &str,
+    rationale: Option<&str>,
+) -> AppResult<Encounter> {
+    if !ENCOUNTER_KINDS.contains(&kind) {
+        return Err(AppError::Invalid(format!("unknown encounter kind {kind}")));
+    }
+    let enc = repo::get_encounter(db, id)?;
+    if enc.kind == kind {
+        return Ok(enc);
+    }
+    db.lock().execute(
+        "UPDATE encounters SET kind = ?1, updated_at = ?2, version = version + 1 WHERE id = ?3",
+        rusqlite::params![kind, crate::db::now(), id],
+    )?;
+    provenance::record(
+        db,
+        NewEvent::user("ENCOUNTER", id, "RECLASSIFIED")
+            .details(json!({ "from": enc.kind, "to": kind, "rationale": rationale })),
+    )?;
+    repo::get_encounter(db, id)
 }
 
 #[cfg(test)]
@@ -495,9 +549,19 @@ mod tests {
         )
         .unwrap();
         assert_eq!(rejected.verification_state, "REJECTED");
+        // The identifications themselves are never edited by a review.
         assert_eq!(
             rejected.identification.unwrap().verification_state,
-            "REJECTED"
+            "USER_CONFIRMED"
+        );
+        assert_eq!(
+            repo::identification_history(&db, "ENCOUNTER", "e1")
+                .unwrap()
+                .iter()
+                .filter(|i| i.source == "AI")
+                .map(|i| i.verification_state.as_str())
+                .collect::<Vec<_>>(),
+            vec!["AI_UNVERIFIED"]
         );
         let events = provenance::for_subject(&db, "ENCOUNTER", "e1").unwrap();
         assert!(

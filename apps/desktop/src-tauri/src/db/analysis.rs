@@ -705,19 +705,6 @@ pub fn identification_history(
     Ok(rows.collect::<Result<_, _>>()?)
 }
 
-pub fn set_identification_state(db: &Db, id: &str, state: &str) -> AppResult<()> {
-    if !VERIFICATION_STATES.contains(&state) {
-        return Err(AppError::Invalid(format!(
-            "unknown verification state {state}"
-        )));
-    }
-    db.lock().execute(
-        "UPDATE taxonomic_identifications SET verification_state = ?1 WHERE id = ?2",
-        params![state, id],
-    )?;
-    Ok(())
-}
-
 // ── Reviews (append-only) ───────────────────────────────────────────────────
 
 pub fn add_review(

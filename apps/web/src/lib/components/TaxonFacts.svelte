@@ -37,7 +37,7 @@
 					</p>
 				{:else}
 					<span class="badge badge-ghost badge-sm">UNKNOWN</span>
-					<span class="ml-1 text-xs opacity-50"
+					<span class="ml-1 text-xs opacity-70"
 						>No sourced value available. Nothing is guessed.</span
 					>
 				{/if}
