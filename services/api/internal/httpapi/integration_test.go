@@ -553,3 +553,66 @@ func TestIntegrationContributionsAndImpact(t *testing.T) {
 		t.Errorf("project impact: %s", proj)
 	}
 }
+
+func TestIntegrationOrgReviewOfSyncedRecords(t *testing.T) {
+	e := setup(t)
+	f := e.fixture()
+	reviewer := e.must(e.do(http.MethodGet, "/me", "dev-reviewer", nil), 200, "me reviewer")
+	e.must(e.do(http.MethodPost, "/organizations/"+f.org+"/members", "dev-org-admin", map[string]any{"user_id": str(reviewer, "id"), "role": "REVIEWER"}), 201, "add reviewer")
+
+	diveID, mediaID, encID, identID := "0193a5ee-5555-7000-8000-000000000001", "0193a5ee-5555-7000-8000-000000000002",
+		"0193a5ee-5555-7000-8000-000000000003", "0193a5ee-5555-7000-8000-000000000004"
+	push := func(who string, changes ...map[string]any) []any {
+		list := make([]any, len(changes))
+		for i, c := range changes {
+			list[i] = c
+		}
+		return e.must(e.do(http.MethodPost, "/sync/push", who, map[string]any{"changes": list}), 200, "push")["results"].([]any)
+	}
+	ch := func(cid, ty, id string, payload map[string]any) map[string]any {
+		return map[string]any{"change_id": cid, "entity_type": ty, "entity_id": id, "operation": "UPSERT", "base_version": 0, "payload": payload}
+	}
+	results := push("dev-diver",
+		ch("0193a5ee-6666-7000-8000-000000000001", "dive", diveID, map[string]any{"started_at": "2026-08-01T01:00:00Z", "timezone": "UTC", "org_id": f.org, "visibility": "ORGANIZATION_ONLY"}),
+		ch("0193a5ee-6666-7000-8000-000000000002", "media_asset", mediaID, map[string]any{"dive_id": diveID, "kind": "VIDEO", "sha256": strings.Repeat("ef", 32), "file_name": "a.mp4", "file_size_bytes": 1, "org_id": f.org, "visibility": "ORGANIZATION_ONLY"}),
+		ch("0193a5ee-6666-7000-8000-000000000003", "encounter", encID, map[string]any{"dive_id": diveID, "media_asset_id": mediaID, "kind": "ANIMAL_SIGHTING", "category": "turtle", "start_s": 1, "end_s": 2, "org_id": f.org, "visibility": "ORGANIZATION_ONLY"}),
+		ch("0193a5ee-6666-7000-8000-000000000004", "taxonomic_identification", identID, map[string]any{"subject_type": "ENCOUNTER", "subject_id": encID, "ranks": map[string]any{}, "display_name": "Chelonia sp.", "source": "AI", "org_id": f.org}),
+	)
+	for _, r := range results {
+		if r.(map[string]any)["status"] != "applied" {
+			t.Fatalf("push: %v", r)
+		}
+	}
+	var cursor string
+	if p := e.must(e.do(http.MethodGet, "/sync/pull?cursor=0&limit=1000", "dev-diver", nil), 200, "pull before"); true {
+		cursor = str(p, "next_cursor")
+	}
+
+	// An organization reviewer may review records they cannot edit.
+	e.must(e.do(http.MethodPost, "/encounters/"+encID+"/reviews", "dev-reviewer", map[string]any{"to_state": "COMMUNITY_REVIEWED", "rationale": "scutes"}), 201, "review encounter")
+	e.must(e.do(http.MethodPost, "/identifications/"+identID+"/reviews", "dev-reviewer", map[string]any{"to_state": "COMMUNITY_REVIEWED"}), 201, "review identification")
+	if r := e.do(http.MethodPatch, "/encounters/"+encID, "dev-reviewer", map[string]any{"notes": "edited", "version": 2}); r.code < 400 {
+		t.Errorf("a reviewer must not edit the encounter itself: %d", r.code)
+	}
+
+	// The owner's change feed carries both reviews and the new states.
+	pull := e.must(e.do(http.MethodGet, "/sync/pull?cursor="+cursor+"&limit=1000", "dev-diver", nil), 200, "pull after")
+	seen := map[string]int{}
+	for _, c := range pull["changes"].([]any) {
+		cm := c.(map[string]any)
+		seen[str(cm, "entity_type")]++
+		if str(cm, "entity_type") == "encounter" && cm["payload"].(map[string]any)["verification_state"] != "COMMUNITY_REVIEWED" {
+			t.Errorf("encounter change must carry the reviewed state: %v", cm["payload"])
+		}
+	}
+	if seen["review"] != 2 || seen["encounter"] != 1 || seen["taxonomic_identification"] != 1 {
+		t.Errorf("owner must receive reviews and updated states, got %v", seen)
+	}
+
+	// Attaching records to an organization requires membership.
+	r := push("dev-diver-2", ch("0193a5ee-6666-7000-8000-000000000005", "dive", "0193a5ee-5555-7000-8000-000000000009",
+		map[string]any{"started_at": "2026-08-02T01:00:00Z", "timezone": "UTC", "org_id": f.org}))
+	if rr := r[0].(map[string]any); rr["status"] != "rejected" {
+		t.Errorf("non-member org attachment must be rejected: %v", rr)
+	}
+}

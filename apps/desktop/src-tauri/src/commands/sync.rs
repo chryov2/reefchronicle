@@ -113,3 +113,39 @@ pub async fn sync_preview(state: State<'_, AppState>) -> AppResult<Value> {
     }
     Ok(json!({ "counts": counts, "skipped": skipped }))
 }
+
+/// Reef entities shared by other members of the user's projects (from the pull feed;
+/// read-only, never copied into local reef records).
+#[tauri::command]
+pub async fn sync_shared_reef_entities(
+    state: State<'_, AppState>,
+) -> AppResult<Vec<sync::merge::SharedReefEntity>> {
+    sync::merge::shared_reef_entities(&state.db)
+}
+
+/// The organization a shared dive is shared with, if any.
+#[tauri::command]
+pub async fn sync_dive_org(
+    state: State<'_, AppState>,
+    dive_id: String,
+) -> AppResult<Option<String>> {
+    sync::dive_share_org(&state.db, &dive_id)
+}
+
+#[tauri::command]
+pub async fn sync_set_dive_org(
+    state: State<'_, AppState>,
+    dive_id: String,
+    org_id: Option<String>,
+) -> AppResult<Option<String>> {
+    sync::set_dive_share_org(&state.db, &dive_id, org_id.as_deref())?;
+    sync::dive_share_org(&state.db, &dive_id)
+}
+
+/// The signed-in user's organization memberships (from the server's `/me`).
+#[tauri::command]
+pub async fn sync_memberships(state: State<'_, AppState>) -> AppResult<Value> {
+    let api = client(&state).await?;
+    let me = api.get("/me").await?;
+    Ok(me.get("memberships").cloned().unwrap_or_else(|| json!([])))
+}

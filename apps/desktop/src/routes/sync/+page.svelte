@@ -84,7 +84,7 @@
 				act('Sync', api.syncNow, (r) =>
 					ui.toast(
 						r.rejected || r.errors.length ? 'warning' : 'success',
-						`Synced: ${r.applied} sent, ${r.pulled} received`,
+						`Synced: ${r.applied} sent, ${r.pulled} received${r.merged ? `, ${r.merged} merged` : ''}`,
 						[
 							r.conflicts ? `${r.conflicts} conflicts need a decision` : null,
 							r.rejected ? `${r.rejected} rejected` : null,

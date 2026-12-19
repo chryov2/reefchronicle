@@ -5,7 +5,14 @@
 	import DiveForm from '$lib/components/DiveForm.svelte';
 	import TelemetryPanel from '$lib/components/TelemetryPanel.svelte';
 	import ContributionOffer from '$lib/components/ContributionOffer.svelte';
-	import { syncStatus, syncSelectDive } from '$lib/api/sync';
+	import {
+		syncStatus,
+		syncSelectDive,
+		syncDiveOrg,
+		syncSetDiveOrg,
+		syncMemberships,
+		type Membership
+	} from '$lib/api/sync';
 	import MediaCard from '$lib/components/MediaCard.svelte';
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import ImportDialog from '$lib/components/ImportDialog.svelte';
@@ -19,13 +26,41 @@
 	let loadError = $state<string | null>(null);
 	let loading = $state(true);
 	let shared = $state(false);
+	let shareOrg = $state<string>('');
+	let memberships = $state<Membership[]>([]);
 
 	$effect(() => {
 		const current = id;
 		syncStatus()
-			.then((st) => (shared = st.selected_dives.includes(current)))
+			.then((st) => {
+				shared = st.selected_dives.includes(current);
+				if (st.signed_in) {
+					syncMemberships()
+						.then((m) => (memberships = m))
+						.catch(() => (memberships = []));
+				}
+			})
+			.catch(() => {});
+		syncDiveOrg(current)
+			.then((o) => (shareOrg = o ?? ''))
 			.catch(() => {});
 	});
+
+	async function changeShareOrg() {
+		try {
+			shareOrg = (await syncSetDiveOrg(id, shareOrg || null)) ?? '';
+			const name = memberships.find((m) => m.org_id === shareOrg)?.org_name;
+			ui.toast(
+				'info',
+				name ? `Shared with ${name} on next sync` : 'Not shared with an organization',
+				name
+					? 'Its reviewers can review the results at the dive’s visibility level.'
+					: undefined
+			);
+		} catch (e) {
+			ui.error(e, 'Could not change the organization');
+		}
+	}
 
 	async function toggleShare() {
 		try {
@@ -81,6 +116,19 @@
 
 <TopBar crumbs={[{ label: 'Dives', href: '/dives' }, { label: title }]}>
 	{#snippet actions()}
+		{#if shared && memberships.length > 0}
+			<select
+				class="select"
+				aria-label="Share with organization"
+				title="Organization whose reviewers may review this dive"
+				bind:value={shareOrg}
+				onchange={changeShareOrg}
+			>
+				<option value="">No organization</option>
+				{#each memberships as m (m.org_id)}<option value={m.org_id}>{m.org_name}</option
+					>{/each}
+			</select>
+		{/if}
 		<button
 			class="btn"
 			class:btn-primary={shared}

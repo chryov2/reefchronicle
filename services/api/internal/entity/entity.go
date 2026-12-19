@@ -223,6 +223,21 @@ type ApplyResult struct {
 // change id is recorded for idempotent replays: when changeID is already in the log, the call
 // is a no-op returning the stored record.
 func (s *Store[T, PT]) Apply(ctx context.Context, q postgres.Querier, p *auth.Principal, in PT, baseVersion int, changeID string) (*T, ApplyResult, error) {
+	return s.apply(ctx, q, p, in, baseVersion, changeID, true)
+}
+
+// ApplyAuthorized updates an existing record on behalf of p after the caller has already
+// authorized the specific change (for example a reviewer setting a verification state on a
+// record they may review but not edit). The change is still versioned and logged with p as
+// actor; it never creates records.
+func (s *Store[T, PT]) ApplyAuthorized(ctx context.Context, q postgres.Querier, p *auth.Principal, in PT, baseVersion int) (*T, ApplyResult, error) {
+	if baseVersion == 0 {
+		return nil, ApplyResult{}, httpx.Invalid("version", "ApplyAuthorized only updates existing records")
+	}
+	return s.apply(ctx, q, p, in, baseVersion, "", false)
+}
+
+func (s *Store[T, PT]) apply(ctx context.Context, q postgres.Querier, p *auth.Principal, in PT, baseVersion int, changeID string, checkWrite bool) (*T, ApplyResult, error) {
 	if changeID != "" {
 		if _, done, err := ChangeExists(ctx, q, changeID); err != nil {
 			return nil, ApplyResult{}, err
@@ -256,6 +271,9 @@ func (s *Store[T, PT]) Apply(ctx context.Context, q postgres.Querier, p *auth.Pr
 			return nil, ApplyResult{}, err
 		}
 		if err := s.CanCreate(p, in); err != nil {
+			return nil, ApplyResult{}, err
+		}
+		if err := s.checkOrg(p, "", in); err != nil {
 			return nil, ApplyResult{}, err
 		}
 		setAudit(in, 1)
@@ -296,7 +314,12 @@ func (s *Store[T, PT]) Apply(ctx context.Context, q postgres.Querier, p *auth.Pr
 			return nil
 		}
 	}
-	if err := canUpdate(p, ex, in); err != nil {
+	if checkWrite {
+		if err := canUpdate(p, ex, in); err != nil {
+			return nil, ApplyResult{}, err
+		}
+	}
+	if err := s.checkOrg(p, ex.Scope().OrgID, in); err != nil {
 		return nil, ApplyResult{}, err
 	}
 	if err := postgres.Update(ctx, q, s.Table, in, baseVersion); err != nil {
@@ -314,6 +337,16 @@ func (s *Store[T, PT]) Apply(ctx context.Context, q postgres.Querier, p *auth.Pr
 		return nil, ApplyResult{}, err
 	}
 	return &rec, ApplyResult{}, nil
+}
+
+// checkOrg refuses attaching a record to an organization the principal does not belong to
+// (it would place the record in that organization's views and review queues).
+func (s *Store[T, PT]) checkOrg(p *auth.Principal, previousOrg string, in PT) error {
+	org := in.Scope().OrgID
+	if !s.HasOrg || org == "" || org == previousOrg || p.IsAdmin() || p.RoleIn(org) != "" {
+		return nil
+	}
+	return fmt.Errorf("%w: not a member of organization %s", httpx.ErrForbidden, org)
 }
 
 // Delete soft-deletes a record the principal may write.

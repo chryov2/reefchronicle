@@ -111,6 +111,15 @@ run on a device against this dive.
   encounter is a reef feature; reclassification is an explicit, provenance-recorded action.
 - The API returned 500 when a synced record referenced a missing parent; now 422.
 - Light-theme teal text failed WCAG AA contrast (3.9:1); now `#22736f` (≈5.4:1) on web and desktop.
+- Found while building pull/merge (each now covered by a live or integration test):
+  - The desktop never advanced its pull cursor (the API sends it as a string), so every sync
+    re-pulled the whole feed.
+  - Organization reviewers got 403 when reviewing another user's encounter or observation (the
+    state change went through the owner-only update path).
+  - Reviews entered the change feed under the reviewer only, so the reviewed record's owner never
+    received them; identification reviews skipped the feed entirely.
+  - Synced encounters were always `PRIVATE`, whatever the dive's visibility.
+  - Records could be attached to any organization; the API now requires membership.
 
 ## Not verified / known limitations
 
@@ -128,8 +137,10 @@ run on a device against this dive.
 - **GPMF positive path**: no real GoPro file with telemetry was available.
 - **Release packaging**: the worker is not bundled as a Tauri sidecar; release builds need
   `REEFCHRONICLE_WORKER_CMD`. `pnpm build:desktop-app` was not run.
-- Pulled server changes are stored (`remote_records`) but not merged into local records beyond
-  conflict resolution. Sync does not delete remote data when a dive is unselected.
+- Pulled changes are merged (others' reviews appended; server edits to own records
+  fast-forwarded when nothing local is pending; others' reef entities shown read-only). Others'
+  reef entities are not editable on the desktop. Sync does not delete remote data when a dive is
+  unselected.
 - SAM 2 tracking speed: about 15 GPU-seconds per tracked second per encounter at 480 px on M5.
 - BioCLIP rarely reaches species level on small crops (identifications stay at order/family).
 - The web shows dive times in the viewer's time zone, not the dive's recorded time zone.
@@ -167,4 +178,3 @@ the Rust host, 0013 offline-first sync, 0014 default model adapters. Other notes
 3. Package the worker as a Tauri sidecar with a relocatable Python env; run
    `pnpm build:desktop-app`.
 4. Run the mobile app on iOS/Android development builds against the API.
-5. Merge pulled remote records (others' reviews, entity updates) into the local reef views.

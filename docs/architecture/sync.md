@@ -43,7 +43,30 @@ operation, base_version, payload}`. `change_id` (UUIDv7) is the idempotency key;
 - Schema evolution: additive columns only on synchronizable tables; payloads ignore unknown
   fields on pull and reject them on push (clients must be at least as new as the server).
 
-## Open questions for the desktop client (Phase 11)
+## Desktop client
 
-- Outbox batching and retry back-off; conflict UI (keep local / keep remote / merge fields).
+- **Outbox:** `enqueue_changes` compares each selected record's payload hash with the last
+  synced hash; changed records queue with their known server version as `base_version`. Push
+  results update `sync_records`; conflicts wait for KEEP_LOCAL / KEEP_REMOTE in the Sync page.
+- **Pull and merge** (`sync/merge.rs`), after every push:
+  - Reviews by others on records this desktop synced are appended to the local review history
+    with the reviewer's id and server-derived role, and are never pushed back.
+  - Server-side edits to the user's own synced records (a dive edited on the web, an encounter
+    state changed by a reviewer) fast-forward locally only when no local change is waiting.
+    Otherwise the record stays unmerged and the push conflict flow asks the user.
+  - Server deletions never delete local data. Records owned by others (project reef entities
+    and observations) stay in `remote_records` and appear read-only under **Reef entities →
+    Shared in your projects**; they are never copied into local scientific tables.
+- **Visibility:** each record of a shared dive syncs at the dive's visibility (media and telemetry
+  at the more private of their own and the dive's).
+- **Organization sharing:** a shared dive may be attached to one of the user's organizations
+  (dive page). Its records then carry `org_id`, so that organization's reviewers can review
+  them. The API refuses `org_id` for organizations the user does not belong to.
+- Reviewers change verification states through `POST /{encounters|identifications|observations}/{id}/reviews`
+  without being able to edit the record itself. Each review enters the change feed under the
+  subject's owner and organization.
+
+## Open questions
+
 - Handling of edits to records whose visibility changes after sync.
+- Unselecting a dive does not delete it from the server; that is a manual action on the web.

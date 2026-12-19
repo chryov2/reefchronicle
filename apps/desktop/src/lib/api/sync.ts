@@ -6,6 +6,8 @@ export interface SyncReport {
 	conflicts: number;
 	rejected: number;
 	pulled: number;
+	/** Pulled records applied locally (others' reviews, server-side edits). */
+	merged?: number;
 	thumbnails_uploaded: number;
 	skipped: string[];
 	errors: string[];
@@ -60,3 +62,32 @@ export const syncResolveConflict = (conflictId: string, resolution: 'KEEP_LOCAL'
 export const syncRetryFailed = () => call<number>('sync_retry_failed');
 export const syncPreview = () =>
 	call<{ counts: Record<string, number>; skipped: string[] }>('sync_preview');
+
+/** A reef entity another project member shared; read-only, from the server. */
+export interface SharedReefEntity {
+	id: string;
+	code: string | null;
+	kind: string | null;
+	status: string | null;
+	project_id: string | null;
+	label: string | null;
+	owner_user_id: string | null;
+	observation_count: number;
+	last_observed_at: string | null;
+	version: number;
+	received_at: string;
+}
+
+export const syncSharedReefEntities = () => call<SharedReefEntity[]>('sync_shared_reef_entities');
+
+export interface Membership {
+	org_id: string;
+	org_slug: string;
+	org_name: string;
+	role: string;
+}
+
+export const syncDiveOrg = (diveId: string) => call<string | null>('sync_dive_org', { diveId });
+export const syncSetDiveOrg = (diveId: string, orgId: string | null) =>
+	call<string | null>('sync_set_dive_org', { diveId, orgId });
+export const syncMemberships = () => call<Membership[]>('sync_memberships');

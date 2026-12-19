@@ -4,6 +4,7 @@
 package reef
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -615,7 +616,8 @@ func (h *Handler) decide(w http.ResponseWriter, r *http.Request) {
 					obs.VerificationState = "EXPERT_VERIFIED"
 				}
 			}
-			_, _, _ = ObservationStore.Apply(r.Context(), h.DB, p, &obs, obs.Version, "")
+			// Authorized above (owner or organization reviewer of the proposal).
+			_, _, _ = ObservationStore.ApplyAuthorized(r.Context(), h.DB, p, &obs, obs.Version)
 			_, _ = h.DB.Exec(r.Context(), `UPDATE match_proposals SET status = 'SUPERSEDED', updated_at = now(), version = version + 1
 				WHERE observation_id = $1 AND id <> $2 AND status = 'UNVERIFIED' AND deleted_at IS NULL`, mp.ObservationID, mp.ID)
 			_, _ = h.DB.Exec(r.Context(), `UPDATE persistent_reef_entities SET first_observed_at = LEAST(COALESCE(first_observed_at, $2), $2), updated_at = now()
@@ -623,7 +625,8 @@ func (h *Handler) decide(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	_, _ = insertReview(r.Context(), h.DB, Review{SubjectType: "match_proposal", SubjectID: mp.ID, ReviewerUserID: p.UserID,
-		ReviewerRole: authz.ReviewerRole(p, deref(mp.OrgID)), FromState: from, ToState: mp.Status, Rationale: in.Rationale})
+		ReviewerRole: authz.ReviewerRole(p, deref(mp.OrgID)), FromState: from, ToState: mp.Status, Rationale: in.Rationale},
+		mp.OwnerUserID, deref(mp.OrgID))
 	httpx.WriteJSON(w, http.StatusOK, rec)
 }
 
@@ -665,7 +668,7 @@ func (h *Handler) review(subjectType string) http.HandlerFunc {
 			from, owner, orgID = obs.VerificationState, obs.OwnerUserID, deref(obs.OrgID)
 			apply = func() error {
 				obs.VerificationState = in.ToState
-				_, _, err := ObservationStore.Apply(r.Context(), h.DB, p, obs, obs.Version, "")
+				_, _, err := ObservationStore.ApplyAuthorized(r.Context(), h.DB, p, obs, obs.Version)
 				return err
 			}
 		case "encounter":
@@ -677,7 +680,7 @@ func (h *Handler) review(subjectType string) http.HandlerFunc {
 			from, owner, orgID = e.VerificationState, e.OwnerUserID, deref(e.OrgID)
 			apply = func() error {
 				e.VerificationState = in.ToState
-				_, _, err := analysis.EncounterStore.Apply(r.Context(), h.DB, p, e, e.Version, "")
+				_, _, err := analysis.EncounterStore.ApplyAuthorized(r.Context(), h.DB, p, e, e.Version)
 				return err
 			}
 		case "taxonomic_identification":
@@ -688,8 +691,18 @@ func (h *Handler) review(subjectType string) http.HandlerFunc {
 			}
 			from, owner, orgID = ident.VerificationState, ident.OwnerUserID, deref(ident.OrgID)
 			apply = func() error {
-				_, err := h.DB.Exec(r.Context(), `UPDATE taxonomic_identifications SET verification_state = $2, updated_at = now(), version = version + 1 WHERE id = $1`, id, in.ToState)
-				return err
+				var version int
+				err := h.DB.QueryRow(r.Context(), `UPDATE taxonomic_identifications SET verification_state = $2, updated_at = now(), version = version + 1
+					WHERE id = $1 RETURNING version`, id, in.ToState).Scan(&version)
+				if err != nil {
+					return err
+				}
+				// The owner's desktop learns about the new state through the change feed.
+				ident.VerificationState, ident.Version = in.ToState, version
+				sc := ident.Scope()
+				return entity.RecordChange(r.Context(), h.DB, entity.Change{EntityType: "taxonomic_identification", EntityID: id,
+					Version: version, Operation: "UPSERT", Payload: ident, ActorUserID: p.UserID, OwnerUserID: sc.OwnerUserID,
+					OrgID: sc.OrgID, Visibility: sc.Visibility})
 			}
 		}
 		if err := allowedTransition(p, owner, orgID, from, in.ToState); err != nil {
@@ -701,7 +714,7 @@ func (h *Handler) review(subjectType string) http.HandlerFunc {
 			return
 		}
 		rev, err := insertReview(r.Context(), h.DB, Review{SubjectType: subjectType, SubjectID: id, ReviewerUserID: p.UserID,
-			ReviewerRole: authz.ReviewerRole(p, orgID), FromState: from, ToState: in.ToState, Rationale: in.Rationale})
+			ReviewerRole: authz.ReviewerRole(p, orgID), FromState: from, ToState: in.ToState, Rationale: in.Rationale}, owner, orgID)
 		if err != nil {
 			httpx.WriteError(w, r, err)
 			return
@@ -745,7 +758,9 @@ func allowedTransition(p *auth.Principal, owner, orgID, from, to string) error {
 	return httpx.ErrForbidden
 }
 
-func insertReview(ctx context.Context, q postgres.Querier, rv Review) (Review, error) {
+// insertReview appends a review. Its change-feed entry is owned by the subject's owner so
+// their desktop receives it, and is visible to the subject's organization reviewers.
+func insertReview(ctx context.Context, q postgres.Querier, rv Review, subjectOwner, orgID string) (Review, error) {
 	rv.ID = ids.New()
 	rv.CreatedAt = time.Now().UTC()
 	_, err := q.Exec(ctx, `INSERT INTO reviews (id, subject_type, subject_id, reviewer_user_id, reviewer_role, from_state, to_state, rationale, created_at)
@@ -754,7 +769,7 @@ func insertReview(ctx context.Context, q postgres.Querier, rv Review) (Review, e
 		return rv, err
 	}
 	err = entity.RecordChange(ctx, q, entity.Change{EntityType: "review", EntityID: rv.ID, Version: 1, Operation: "UPSERT", Payload: rv,
-		ActorUserID: rv.ReviewerUserID, OwnerUserID: rv.ReviewerUserID, Visibility: authz.ResearchOnly})
+		ActorUserID: rv.ReviewerUserID, OwnerUserID: cmp.Or(subjectOwner, rv.ReviewerUserID), OrgID: orgID, Visibility: authz.ResearchOnly})
 	return rv, err
 }
 

@@ -343,6 +343,12 @@
 								? `${VERIFICATION_LABELS[r.from_state]} → `
 								: ''}{VERIFICATION_LABELS[r.to_state]}</span
 						>
+						{#if r.reviewer_user_id}<span class="faint"
+								>by a {r.reviewer_role
+									? r.reviewer_role.toLowerCase().replace(/_/g, ' ')
+									: 'reviewer'}
+								(received from the server)</span
+							>{/if}
 						{#if r.rationale}<span class="faint">“{r.rationale}”</span>{/if}
 					</li>
 				{/each}

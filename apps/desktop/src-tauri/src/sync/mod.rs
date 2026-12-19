@@ -8,6 +8,7 @@
 //! - Version conflicts are stored for explicit resolution; nothing is overwritten silently.
 
 pub mod auth;
+pub mod merge;
 
 use std::collections::{BTreeMap, HashSet};
 use std::time::Duration;
@@ -92,6 +93,35 @@ pub fn select_dive(db: &Db, dive_id: &str, selected: bool) -> AppResult<()> {
         )?;
     }
     Ok(())
+}
+
+/// Shares a selected dive with one of the user's organizations (or none). The server checks
+/// membership; the organization's reviewers can then see and review the dive's results at
+/// the dive's visibility level.
+pub fn set_dive_share_org(db: &Db, dive_id: &str, org_id: Option<&str>) -> AppResult<()> {
+    let org = org_id.map(str::trim).filter(|o| !o.is_empty());
+    let changed = db.lock().execute(
+        "UPDATE sync_selection SET org_id = ?1 WHERE entity_type = 'dive' AND entity_id = ?2",
+        params![org, dive_id],
+    )?;
+    if changed == 0 {
+        return Err(AppError::Invalid(
+            "share the dive before choosing an organization".into(),
+        ));
+    }
+    Ok(())
+}
+
+pub fn dive_share_org(db: &Db, dive_id: &str) -> AppResult<Option<String>> {
+    Ok(db
+        .lock()
+        .query_row(
+            "SELECT org_id FROM sync_selection WHERE entity_type = 'dive' AND entity_id = ?1",
+            [dive_id],
+            |r| r.get(0),
+        )
+        .optional()?
+        .flatten())
 }
 
 pub fn selected_dives(db: &Db) -> AppResult<Vec<String>> {
@@ -241,10 +271,9 @@ fn encounter_payload(e: &arepo::Encounter, visibility: &str) -> Value {
     m.insert("category".into(), json!(e.category));
     m.insert("notes".into(), json!(e.notes.clone().unwrap_or_default()));
     m.insert("verification_state".into(), json!(e.verification_state));
-    m.insert(
-        "visibility".into(),
-        json!(most_private(&e.visibility, visibility)),
-    );
+    // Encounters follow the sharing level the user chose for the dive (as tracks do); there
+    // is no per-encounter visibility control, so the local column is not consulted.
+    m.insert("visibility".into(), json!(visibility));
     opt(&mut m, "passport_added_at", e.passport_added_at.clone());
     Value::Object(m)
 }
@@ -442,6 +471,7 @@ pub fn collect_payloads(db: &Db) -> AppResult<(Vec<Payload>, Vec<String>)> {
             }
         };
         let vis = dive.visibility.clone();
+        let first = out.len();
         out.push(("dive".into(), dive_id.clone(), payload));
         let assets = media::list(db, Some(&dive_id))?;
         let mut asset_ids: HashSet<String> = HashSet::new();
@@ -489,15 +519,30 @@ pub fn collect_payloads(db: &Db) -> AppResult<(Vec<Payload>, Vec<String>)> {
                     identification_payload(&i),
                 ));
             }
-            for r in arepo::reviews_for(db, "ENCOUNTER", &e.id)? {
+            // Reviews with a reviewer_user_id came from the server (others' reviews).
+            for r in arepo::reviews_for(db, "ENCOUNTER", &e.id)?
+                .into_iter()
+                .filter(|r| r.reviewer_user_id.is_none())
+            {
                 out.push(("review".into(), r.id.clone(), review_payload(&r)));
+            }
+        }
+        // Organization sharing applies to every record of the dive except reviews (whose
+        // organization the server derives from the reviewer).
+        if let Some(org) = dive_share_org(db, &dive_id)? {
+            for (ty, _, payload) in &mut out[first..] {
+                if ty != "review"
+                    && let Some(obj) = payload.as_object_mut()
+                {
+                    obj.insert("org_id".into(), json!(org));
+                }
             }
         }
     }
     Ok((out, skipped))
 }
 
-fn hash(v: &Value) -> String {
+pub(crate) fn hash(v: &Value) -> String {
     let digest = Sha256::digest(v.to_string().as_bytes());
     digest.iter().map(|b| format!("{b:02x}")).collect()
 }
@@ -776,6 +821,9 @@ pub struct SyncReport {
     pub conflicts: usize,
     pub rejected: usize,
     pub pulled: usize,
+    /// Pulled records applied locally (others' reviews, server-side edits).
+    #[serde(default)]
+    pub merged: usize,
     pub thumbnails_uploaded: usize,
     pub skipped: Vec<String>,
     pub errors: Vec<String>,
@@ -866,16 +914,18 @@ pub async fn pull(db: &Db, api: &ApiClient, report: &mut SyncReport) -> AppResul
                     "INSERT INTO remote_records (entity_type, entity_id, version, operation, payload, received_at)
                      VALUES (?1, ?2, ?3, ?4, ?5, ?6)
                      ON CONFLICT(entity_type, entity_id) DO UPDATE SET version = excluded.version,
-                        operation = excluded.operation, payload = excluded.payload, received_at = excluded.received_at
-                     WHERE excluded.version >= remote_records.version",
+                        operation = excluded.operation, payload = excluded.payload, received_at = excluded.received_at,
+                        merged_at = NULL, merge_outcome = NULL
+                     WHERE excluded.version > remote_records.version",
                     params![ty, id, version, c["operation"].as_str().unwrap_or("UPSERT"), c.get("payload").map(|p| p.to_string()), now()],
                 )?;
             }
         }
         report.pulled += changes.len();
+        // The API sends the cursor as a decimal string (64-bit safe in JavaScript clients).
         let next = page
             .get("next_cursor")
-            .and_then(Value::as_i64)
+            .and_then(|v| v.as_i64().or_else(|| v.as_str()?.parse().ok()))
             .unwrap_or(cursor);
         cursor = next;
         settings::set(db, "sync.cursor", &json!(cursor))?;
@@ -977,6 +1027,10 @@ pub async fn run(db: &Db, api: &ApiClient) -> AppResult<SyncReport> {
     if let Err(e) = pull(db, api, &mut report).await {
         report.errors.push(format!("pull: {e}"));
     }
+    match merge::merge_remote(db) {
+        Ok(m) => report.merged = m.merged,
+        Err(e) => report.errors.push(format!("merge: {e}")),
+    }
     report.finished_at = now();
     settings::set(db, "sync.last_report", &serde_json::to_value(&report)?)?;
     Ok(report)
@@ -1075,7 +1129,7 @@ pub fn resolve_conflict(db: &Db, conflict_id: &str, resolution: &str) -> AppResu
     Ok(())
 }
 
-fn apply_remote_dive(db: &Db, id: &str, remote: &Value) -> AppResult<()> {
+pub(crate) fn apply_remote_dive(db: &Db, id: &str, remote: &Value) -> AppResult<()> {
     let s = |k: &str| remote.get(k).and_then(Value::as_str).map(str::to_string);
     let f = |k: &str| remote.get(k).and_then(Value::as_f64);
     let list = |k: &str| {
@@ -1574,5 +1628,349 @@ mod tests {
         assert!(kfs.as_array().unwrap().len() <= MAX_KEYFRAMES);
         assert!(kfs.to_string().len() <= MAX_KEYFRAMES_BYTES);
         assert!(track_keyframes(dir.path().join("missing.json").to_str().unwrap()).is_none());
+    }
+
+    fn remote(db: &Db, ty: &str, id: &str, version: i64, op: &str, payload: Value) {
+        db.lock()
+            .execute(
+                "INSERT INTO remote_records (entity_type, entity_id, version, operation, payload, received_at)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+                params![ty, id, version, op, payload.to_string(), now()],
+            )
+            .unwrap();
+    }
+
+    #[test]
+    fn pulled_records_merge_without_overwriting_local_work() {
+        let (db, dive_id) = setup();
+        let enc = "22222222-2222-7222-8222-222222222222";
+        select_dive(&db, &dive_id, true).unwrap();
+        enqueue_changes(&db).unwrap();
+        for r in pending(&db, &["PENDING"]).unwrap() {
+            let res = PushResult {
+                change_id: r.id.clone(),
+                status: "applied".into(),
+                version: Some(1),
+                current: None,
+                error: None,
+            };
+            apply_result(&db, &r, &res).unwrap();
+        }
+        assert!(pending(&db, &["PENDING"]).unwrap().is_empty());
+
+        // A local dive edit is waiting to be pushed when the pull brings a web edit.
+        dives::update(
+            &db,
+            &dive_id,
+            DivePatch {
+                notes: Some(Some("local note".into())),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        enqueue_changes(&db).unwrap();
+
+        remote(
+            &db,
+            "dive",
+            &dive_id,
+            2,
+            "UPSERT",
+            json!({ "id": dive_id, "site_name": "Elsewhere" }),
+        );
+        remote(
+            &db,
+            "encounter",
+            enc,
+            2,
+            "UPSERT",
+            json!({ "id": enc, "verification_state": "COMMUNITY_REVIEWED", "notes": "checked by the reef team" }),
+        );
+        remote(
+            &db,
+            "media_asset",
+            "11111111-1111-7111-8111-111111111111",
+            1,
+            "UPSERT",
+            json!({}),
+        );
+        remote(
+            &db,
+            "review",
+            "rev-remote-1",
+            1,
+            "UPSERT",
+            json!({
+            "id": "rev-remote-1", "subject_type": "encounter", "subject_id": enc,
+            "reviewer_user_id": "user-reviewer", "reviewer_role": "REVIEWER",
+            "from_state": "AI_UNVERIFIED", "to_state": "COMMUNITY_REVIEWED", "rationale": "carapace scutes",
+            "created_at": "2027-07-20T10:00:00Z" }),
+        );
+        remote(
+            &db,
+            "review",
+            "rev-unknown",
+            1,
+            "UPSERT",
+            json!({
+            "subject_type": "encounter", "subject_id": "not-local", "to_state": "REJECTED" }),
+        );
+        remote(
+            &db,
+            "persistent_reef_entity",
+            "ent-other",
+            3,
+            "UPSERT",
+            json!({
+            "id": "ent-other", "code": "COR-0042", "kind": "CORAL_COLONY", "status": "ACTIVE",
+            "project_id": "proj-1", "owner_user_id": "user-2" }),
+        );
+        remote(
+            &db,
+            "observation",
+            "obs-other",
+            1,
+            "UPSERT",
+            json!({ "id": "obs-other", "entity_id": "ent-other", "observed_at": "2027-06-01T02:00:00Z" }),
+        );
+        remote(
+            &db,
+            "encounter",
+            "not-local-enc",
+            1,
+            "DELETE",
+            json!({ "id": "not-local-enc", "deleted": true }),
+        );
+
+        let report = merge::merge_remote(&db).unwrap();
+        assert_eq!(report.merged, 2, "{report:?}"); // encounter fast-forward + review appended
+        assert_eq!(report.deferred, 1); // dive: local change pending
+
+        // Encounter fast-forwarded, with provenance, and not queued back as a local edit.
+        let e = arepo::get_encounter(&db, enc).unwrap();
+        assert_eq!(e.verification_state, "COMMUNITY_REVIEWED");
+        assert_eq!(e.notes.as_deref(), Some("checked by the reef team"));
+        assert_eq!(remote_version(&db, "encounter", enc).unwrap().0, 2);
+        enqueue_changes(&db).unwrap();
+        let queued: Vec<String> = pending(&db, &["PENDING"])
+            .unwrap()
+            .into_iter()
+            .map(|r| r.entity_type)
+            .collect();
+        assert_eq!(
+            queued,
+            vec!["dive".to_string()],
+            "only the local dive edit is pending"
+        );
+        let events = crate::db::provenance::for_subject(&db, "ENCOUNTER", enc).unwrap();
+        assert!(events.iter().any(|ev| ev.event_type == "SYNC_MERGED"));
+
+        // The dive keeps the local value until the user resolves the push conflict.
+        assert_eq!(
+            dives::get(&db, &dive_id).unwrap().site_name.as_deref(),
+            Some("Crystal Bay")
+        );
+
+        // The reviewer's review is appended to local history and never pushed back.
+        let reviews = arepo::reviews_for(&db, "ENCOUNTER", enc).unwrap();
+        let remote_review = reviews.iter().find(|r| r.id == "rev-remote-1").unwrap();
+        assert_eq!(
+            remote_review.reviewer_user_id.as_deref(),
+            Some("user-reviewer")
+        );
+        let (payloads, _) = collect_payloads(&db).unwrap();
+        assert!(!payloads.iter().any(|(_, id, _)| id == "rev-remote-1"));
+
+        // Others' reef entities are listed read-only, not copied into local reef tables.
+        let shared = merge::shared_reef_entities(&db).unwrap();
+        assert_eq!(shared.len(), 1);
+        assert_eq!(shared[0].code.as_deref(), Some("COR-0042"));
+        assert_eq!(shared[0].observation_count, 1);
+        let local_entities: i64 = db
+            .lock()
+            .query_row("SELECT COUNT(*) FROM persistent_reef_entities", [], |r| {
+                r.get(0)
+            })
+            .unwrap();
+        assert_eq!(local_entities, 0);
+
+        // Idempotent: a second pass only revisits the deferred dive.
+        let again = merge::merge_remote(&db).unwrap();
+        assert_eq!((again.merged, again.deferred, again.unchanged), (0, 1, 0));
+    }
+
+    #[test]
+    fn web_edits_fast_forward_a_dive_with_no_local_changes() {
+        let (db, dive_id) = setup();
+        select_dive(&db, &dive_id, true).unwrap();
+        enqueue_changes(&db).unwrap();
+        for r in pending(&db, &["PENDING"]).unwrap() {
+            let res = PushResult {
+                change_id: r.id.clone(),
+                status: "applied".into(),
+                version: Some(1),
+                current: None,
+                error: None,
+            };
+            apply_result(&db, &r, &res).unwrap();
+        }
+        let mut remote_dive = dive_payload(&db, &dive_id).unwrap();
+        remote_dive["notes"] = json!("edited on the web");
+        remote(&db, "dive", &dive_id, 2, "UPSERT", remote_dive);
+        assert_eq!(merge::merge_remote(&db).unwrap().merged, 1);
+        assert_eq!(
+            dives::get(&db, &dive_id).unwrap().notes.as_deref(),
+            Some("edited on the web")
+        );
+        assert_eq!(remote_version(&db, "dive", &dive_id).unwrap().0, 2);
+        assert_eq!(
+            enqueue_changes(&db).unwrap().0,
+            0,
+            "merged content is not pushed back"
+        );
+    }
+
+    async fn dev_client(api_url: &str, persona: &str) -> ApiClient {
+        let login = auth::start_login(
+            &format!("{api_url}/dev/oidc"),
+            auth::DEFAULT_CLIENT_ID,
+            Some(persona),
+        )
+        .await
+        .unwrap();
+        let url = login.authorize_url.clone();
+        let finish = tokio::spawn(login.finish());
+        let _ = reqwest::get(&url).await;
+        let tokens = finish.await.unwrap().unwrap();
+        ApiClient::new(api_url, &tokens.access_token).unwrap()
+    }
+
+    /// A dive shared with an organization is reviewed there by another user; the owner's next
+    /// sync appends that review locally and fast-forwards the encounter state. A user outside
+    /// the organization cannot attach records to it.
+    #[tokio::test]
+    #[ignore = "needs the Go API on localhost:8080"]
+    async fn live_org_review_reaches_the_owner_desktop() {
+        let api_url = std::env::var(API_URL_ENV).unwrap_or_else(|_| DEFAULT_API_URL.into());
+        let diver = dev_client(&api_url, "dev-diver").await;
+        let reviewer = dev_client(&api_url, "dev-reviewer").await;
+        let me = diver.get("/me").await.unwrap();
+        let org = me["memberships"][0]["org_id"]
+            .as_str()
+            .expect("dev-diver has an organization")
+            .to_string();
+
+        let db = Db::open_in_memory().unwrap();
+        let d = dives::create(
+            &db,
+            DivePatch {
+                site_name: Some(Some("Org review reef".into())),
+                started_at: Some(Some("2027-08-02T01:00:00.000Z".into())),
+                visibility: Some("ORGANIZATION_ONLY".into()),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        let mid = new_id();
+        media::insert(
+            &db,
+            &mid,
+            &NewMediaAsset {
+                dive_id: Some(d.id.clone()),
+                kind: "VIDEO".into(),
+                file_name: "GX010077.MP4".into(),
+                file_size_bytes: 99,
+                source: "LOCAL_FILE".into(),
+                original_path: "/private/GX010077.MP4".into(),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        media::set_hash(&db, &mid, &"cd".repeat(32)).unwrap();
+        let eid = new_id();
+        arepo::insert_encounter(
+            &db,
+            &NewEncounter {
+                id: Some(eid.clone()),
+                dive_id: Some(d.id.clone()),
+                media_asset_id: mid.clone(),
+                kind: "ANIMAL_SIGHTING".into(),
+                category: "turtle".into(),
+                start_s: 3.0,
+                end_s: 9.0,
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        select_dive(&db, &d.id, true).unwrap();
+        set_dive_share_org(&db, &d.id, Some(&org)).unwrap();
+        let first = run(&db, &diver).await.unwrap();
+        assert_eq!(first.rejected, 0, "{:?}", first.errors);
+        let remote_enc = diver.get(&format!("/encounters/{eid}")).await.unwrap();
+        assert_eq!(remote_enc["org_id"], json!(org));
+        assert_eq!(remote_enc["visibility"], "ORGANIZATION_ONLY");
+
+        // Another member reviews the encounter on the server.
+        reviewer
+            .post(&format!("/encounters/{eid}/reviews"),
+                &json!({ "to_state": "COMMUNITY_REVIEWED", "rationale": "Scute pattern visible at 00:05" }))
+            .await
+            .unwrap();
+
+        let cursor = |db: &Db| {
+            settings::get(db, "sync.cursor")
+                .unwrap()
+                .and_then(|v| v.as_i64())
+                .unwrap_or(0)
+        };
+        let cursor_after_first = cursor(&db);
+        assert!(
+            cursor_after_first > 0,
+            "the pull cursor advances (the API sends it as a string)"
+        );
+        let second = run(&db, &diver).await.unwrap();
+        assert!(cursor(&db) > cursor_after_first);
+        assert_eq!(second.rejected, 0, "{:?}", second.errors);
+        assert!(second.merged >= 2, "{second:?}");
+        assert_eq!(
+            arepo::get_encounter(&db, &eid).unwrap().verification_state,
+            "COMMUNITY_REVIEWED"
+        );
+        let reviews = arepo::reviews_for(&db, "ENCOUNTER", &eid).unwrap();
+        let r = reviews
+            .iter()
+            .find(|r| r.reviewer_user_id.is_some())
+            .expect("remote review merged");
+        assert_eq!(
+            r.rationale.as_deref(),
+            Some("Scute pattern visible at 00:05")
+        );
+        assert_eq!(r.to_state, "COMMUNITY_REVIEWED");
+
+        // Nothing is pushed back and no conflict appears.
+        let third = run(&db, &diver).await.unwrap();
+        assert_eq!(
+            (third.queued, third.applied, third.conflicts),
+            (0, 0, 0),
+            "{third:?}"
+        );
+        assert!(conflicts(&db).unwrap().is_empty());
+
+        // A user outside the organization cannot attach records to it.
+        let outsider = dev_client(&api_url, "dev-diver-2").await;
+        let db2 = Db::open_in_memory().unwrap();
+        let d2 = dives::create(
+            &db2,
+            DivePatch {
+                started_at: Some(Some("2027-08-03T01:00:00.000Z".into())),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        select_dive(&db2, &d2.id, true).unwrap();
+        set_dive_share_org(&db2, &d2.id, Some(&org)).unwrap();
+        let refused = run(&db2, &outsider).await.unwrap();
+        assert_eq!(refused.applied, 0, "{refused:?}");
+        assert_eq!(refused.rejected, 1, "{refused:?}");
     }
 }
