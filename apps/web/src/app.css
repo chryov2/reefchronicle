@@ -1,0 +1,86 @@
+@import 'tailwindcss';
+@plugin 'daisyui' {
+	themes: false;
+}
+
+/* Ocean identity shared with the desktop tokens (apps/desktop/src/lib/styles/tokens.css). */
+@plugin 'daisyui/theme' {
+	name: 'reef-light';
+	default: true;
+	prefersdark: false;
+	color-scheme: light;
+	--color-base-100: #ffffff;
+	--color-base-200: #f7f9fb;
+	--color-base-300: #e2e9f0;
+	--color-base-content: #0b1a2a;
+	--color-primary: #1769aa;
+	--color-primary-content: #ffffff;
+	--color-secondary: #2a8c8a;
+	--color-secondary-content: #ffffff;
+	--color-accent: #8fe3cf;
+	--color-accent-content: #06121f;
+	--color-neutral: #163450;
+	--color-neutral-content: #e6eef6;
+	--color-info: #1f7fd1;
+	--color-info-content: #ffffff;
+	--color-success: #2f9e6b;
+	--color-success-content: #ffffff;
+	--color-warning: #e4a21b;
+	--color-warning-content: #06121f;
+	--color-error: #d9573f;
+	--color-error-content: #ffffff;
+	--radius-selector: 0.5rem;
+	--radius-field: 0.5rem;
+	--radius-box: 0.75rem;
+	--border: 1px;
+}
+
+@plugin 'daisyui/theme' {
+	name: 'reef-dark';
+	default: false;
+	prefersdark: true;
+	color-scheme: dark;
+	--color-base-100: #0a1a2b;
+	--color-base-200: #06121f;
+	--color-base-300: #163450;
+	--color-base-content: #e6eef6;
+	--color-primary: #3f9ae6;
+	--color-primary-content: #06121f;
+	--color-secondary: #3fb3ad;
+	--color-secondary-content: #06121f;
+	--color-accent: #8fe3cf;
+	--color-accent-content: #06121f;
+	--color-neutral: #0f2439;
+	--color-neutral-content: #e6eef6;
+	--color-info: #7dbcf0;
+	--color-info-content: #06121f;
+	--color-success: #4cc38a;
+	--color-success-content: #06121f;
+	--color-warning: #f0b43c;
+	--color-warning-content: #06121f;
+	--color-error: #f58b78;
+	--color-error-content: #06121f;
+	--radius-selector: 0.5rem;
+	--radius-field: 0.5rem;
+	--radius-box: 0.75rem;
+	--border: 1px;
+}
+
+@custom-variant dark (&:where([data-theme='reef-dark'], [data-theme='reef-dark'] *));
+
+:root {
+	--coral: #ef6f5a;
+	--seafoam: #8fe3cf;
+	--ocean: #1f7fd1;
+}
+
+html,
+body {
+	height: 100%;
+}
+body {
+	-webkit-font-smoothing: antialiased;
+}
+.prose-reef p + p {
+	margin-top: 0.75rem;
+}

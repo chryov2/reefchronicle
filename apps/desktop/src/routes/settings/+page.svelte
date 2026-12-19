@@ -1,18 +1,15 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { revealItemInDir } from '@tauri-apps/plugin-opener';
-	import type { LibraryInfo, WorkerHealth } from '@reefchronicle/shared-types';
+	import type { LibraryInfo } from '@reefchronicle/shared-types';
 	import TopBar from '$lib/components/TopBar.svelte';
 	import Icon from '$lib/components/Icon.svelte';
+	import WorkerPanel from '$lib/components/WorkerPanel.svelte';
 	import { libraryInfo, relocateFfmpeg } from '$lib/api/library';
-	import { checkWorkerHealth } from '$lib/worker';
 	import { ui, type Theme } from '$lib/state/ui.svelte';
 
 	let info = $state<LibraryInfo | null>(null);
 	let infoError = $state<string | null>(null);
-	let worker = $state<WorkerHealth | null>(null);
-	let workerError = $state<string | null>(null);
-	let checkingWorker = $state(false);
 	let relocating = $state(false);
 
 	async function load() {
@@ -24,19 +21,6 @@
 		}
 	}
 	onMount(load);
-
-	async function checkWorker() {
-		checkingWorker = true;
-		workerError = null;
-		try {
-			worker = await checkWorkerHealth();
-		} catch (e) {
-			worker = null;
-			workerError = e instanceof Error ? e.message : String(e);
-		} finally {
-			checkingWorker = false;
-		}
-	}
 
 	async function relocate() {
 		relocating = true;
@@ -125,38 +109,8 @@
 	</section>
 
 	<section class="panel">
-		<div class="panel-header">
-			<h3>Local AI worker</h3>
-			<button class="btn btn-sm" onclick={checkWorker} disabled={checkingWorker}>
-				{#if checkingWorker}<span class="spinner"></span>{/if} Check worker
-			</button>
-		</div>
-		<div class="panel-body">
-			{#if worker}
-				<dl class="kv">
-					<dt>Status</dt>
-					<dd><span class="badge badge-success">{worker.status}</span></dd>
-					<dt>Worker</dt>
-					<dd>
-						{worker.worker_version} (protocol v{worker.protocol_version}, Python {worker.python_version})
-					</dd>
-					<dt>Adapters</dt>
-					<dd>
-						{#if worker.mock}<span class="badge badge-warning"
-								>mock only — demonstration data</span
-							>
-						{:else}<span class="badge badge-teal">real models available</span>{/if}
-					</dd>
-				</dl>
-			{:else if workerError}
-				<p class="danger selectable">{workerError}</p>
-			{:else}
-				<p class="muted small">
-					The Python worker runs detection, segmentation and identification locally. Check
-					that it starts.
-				</p>
-			{/if}
-		</div>
+		<div class="panel-header"><h3>Local AI worker</h3></div>
+		<div class="panel-body"><WorkerPanel /></div>
 	</section>
 
 	<section class="panel">

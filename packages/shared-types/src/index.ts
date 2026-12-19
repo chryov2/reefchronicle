@@ -363,6 +363,228 @@ export function sampleAt(samples: TelemetrySample[], t: number): TelemetrySample
 	};
 }
 
+// ─── Local AI analysis (desktop) ───────────────────────────────────────────────────────────
+
+export type EncounterKind = 'ANIMAL_SIGHTING' | 'REEF_FEATURE' | 'DIVER' | 'DEBRIS' | 'OTHER';
+export type TrackOrigin = 'AUTO' | 'MANUAL' | 'CORRECTED';
+export type TrackingQuality = 'GOOD' | 'UNCERTAIN' | 'LOST';
+export type IdentificationSource = 'AI' | 'USER' | 'REVIEWER';
+export const TAXONOMIC_RANKS = [
+	'kingdom',
+	'phylum',
+	'class',
+	'order',
+	'family',
+	'genus',
+	'species'
+] as const;
+export type TaxonomicRank = (typeof TAXONOMIC_RANKS)[number];
+
+export interface RankClaim {
+	name: string;
+	/** Uncalibrated model score in [0, 1] unless `Identification.calibrated`. */
+	confidence: number;
+}
+
+export interface Identification {
+	id: string;
+	subject_type: 'ENCOUNTER' | 'TRACK' | 'OBSERVATION';
+	subject_id: string;
+	taxon_id: string | null;
+	ranks: Partial<Record<TaxonomicRank, RankClaim>>;
+	display_name: string;
+	display_rank: TaxonomicRank | null;
+	common_name: string | null;
+	aphia_id: number | null;
+	alternatives: { name: string; rank?: string; confidence?: number; common_name?: string }[];
+	source: IdentificationSource;
+	model_family: string | null;
+	model_version: string | null;
+	calibrated: boolean;
+	verification_state: VerificationState;
+	created_by_user_id: string | null;
+	supersedes_id: string | null;
+	rationale: string | null;
+	is_current: boolean;
+	created_at: string;
+}
+
+export interface Encounter {
+	id: string;
+	dive_id: string | null;
+	media_asset_id: string;
+	analysis_run_id: string | null;
+	kind: EncounterKind;
+	category: string;
+	start_s: number;
+	end_s: number;
+	confidence: number | null;
+	primary_track_id: string | null;
+	thumbnail_path: string | null;
+	seed_box: { t_s: number; box: [number, number, number, number]; score?: number } | null;
+	notes: string | null;
+	/** True when produced by mock adapters: demonstration data, not a real detection. */
+	mock: boolean;
+	verification_state: VerificationState;
+	visibility: Visibility;
+	passport_added_at: string | null;
+	created_at: string;
+	updated_at: string;
+	version: number;
+	identification: Identification | null;
+}
+
+export interface VideoTrack {
+	id: string;
+	media_asset_id: string;
+	analysis_run_id: string | null;
+	encounter_id: string | null;
+	category: string;
+	start_s: number;
+	end_s: number;
+	frame_count: number;
+	confidence: number | null;
+	tracking_quality: TrackingQuality | null;
+	origin: TrackOrigin;
+	geometry_path: string;
+	embedding_path: string | null;
+	shape_descriptor: unknown;
+	thumbnail_path: string | null;
+	bbox_first: [number, number, number, number] | null;
+	provenance: unknown;
+	mock: boolean;
+	verification_state: VerificationState;
+	created_at: string;
+}
+
+/** One keyframe of a track; coordinates are normalized to the frame. */
+export interface TrackFrame {
+	t_s: number;
+	frame_index?: number;
+	bbox: [number, number, number, number];
+	polygon?: [number, number][];
+	rle?: { size: [number, number]; counts: number[] };
+	score?: number;
+	visible?: boolean;
+}
+
+export interface TrackGeometry {
+	track_id: string;
+	category: string;
+	origin?: string;
+	start_s: number;
+	end_s: number;
+	confidence?: number;
+	tracking_quality?: TrackingQuality;
+	frames: TrackFrame[];
+	provenance?: unknown;
+	mock?: boolean;
+}
+
+export interface Review {
+	id: string;
+	subject_type: string;
+	subject_id: string;
+	reviewer_user_id: string | null;
+	reviewer_role: string | null;
+	from_state: VerificationState | null;
+	to_state: VerificationState;
+	rationale: string | null;
+	created_at: string;
+}
+
+export interface AnalysisRun {
+	id: string;
+	media_asset_id: string;
+	job_id: string | null;
+	kind: string;
+	status: 'RUNNING' | 'SUCCEEDED' | 'FAILED' | 'CANCELLED';
+	started_at: string | null;
+	finished_at: string | null;
+	model_manifest: unknown;
+	mock: boolean;
+	workspace_dir: string;
+	analysis_path: string | null;
+	detection_count: number;
+	encounter_count: number;
+	settings: unknown;
+	timings: unknown;
+	error: string | null;
+	created_at: string;
+	updated_at: string;
+}
+
+export interface WorkerStatus {
+	running: boolean;
+	command: string | null;
+	last_error: string | null;
+}
+
+export const VERIFICATION_LABELS: Record<VerificationState, string> = {
+	AI_UNVERIFIED: 'AI · unverified',
+	USER_CONFIRMED: 'Confirmed by diver',
+	COMMUNITY_REVIEWED: 'Community reviewed',
+	EXPERT_VERIFIED: 'Expert verified',
+	REJECTED: 'Rejected'
+};
+
+export const ENCOUNTER_KIND_LABELS: Record<EncounterKind, string> = {
+	ANIMAL_SIGHTING: 'Animal',
+	REEF_FEATURE: 'Reef',
+	DIVER: 'Diver',
+	DEBRIS: 'Debris',
+	OTHER: 'Other'
+};
+
+/**
+ * Interpolated geometry of a track at time `t` (presentation seconds). Returns null outside
+ * the track or in a gap where the object was not visible. Polygons are only interpolated when
+ * both neighbouring keyframes have the same vertex count; otherwise the nearer one is used.
+ */
+export function trackFrameAt(
+	geometry: TrackGeometry,
+	t: number,
+	tolerance = 0.75
+): TrackFrame | null {
+	const frames = geometry.frames;
+	if (frames.length === 0) return null;
+	const first = frames[0]!;
+	const last = frames[frames.length - 1]!;
+	if (t < first.t_s - tolerance || t > last.t_s + tolerance) return null;
+	if (t <= first.t_s) return first.visible === false ? null : first;
+	if (t >= last.t_s) return last.visible === false ? null : last;
+	let lo = 0;
+	let hi = frames.length - 1;
+	while (hi - lo > 1) {
+		const mid = (lo + hi) >> 1;
+		if (frames[mid]!.t_s <= t) lo = mid;
+		else hi = mid;
+	}
+	const a = frames[lo]!;
+	const b = frames[hi]!;
+	if (a.visible === false && b.visible === false) return null;
+	if (a.visible === false) return t - a.t_s > (b.t_s - a.t_s) / 2 ? b : null;
+	if (b.visible === false) return t - a.t_s < (b.t_s - a.t_s) / 2 ? a : null;
+	const span = b.t_s - a.t_s;
+	if (span > tolerance * 4) return t - a.t_s < span / 2 ? a : b;
+	const f = span > 0 ? (t - a.t_s) / span : 0;
+	const lerp = (x: number, y: number) => x + (y - x) * f;
+	const bbox: [number, number, number, number] = [
+		lerp(a.bbox[0], b.bbox[0]),
+		lerp(a.bbox[1], b.bbox[1]),
+		lerp(a.bbox[2], b.bbox[2]),
+		lerp(a.bbox[3], b.bbox[3])
+	];
+	let polygon = f < 0.5 ? a.polygon : b.polygon;
+	if (a.polygon && b.polygon && a.polygon.length === b.polygon.length) {
+		polygon = a.polygon.map((p, i) => [
+			lerp(p[0], b.polygon![i]![0]),
+			lerp(p[1], b.polygon![i]![1])
+		]);
+	}
+	return { t_s: t, bbox, polygon, score: a.score, visible: true };
+}
+
 // ─── Formatting helpers shared by all clients ───────────────────────────────────────────────
 
 /** `mm:ss` or `h:mm:ss` from seconds. */

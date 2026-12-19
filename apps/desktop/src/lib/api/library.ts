@@ -1,6 +1,13 @@
 import { convertFileSrc } from '@tauri-apps/api/core';
 import type {
+	AnalysisRun,
 	Dive,
+	Encounter,
+	Identification,
+	Review,
+	TrackGeometry,
+	VideoTrack,
+	WorkerStatus,
 	TelemetryAlignment,
 	TelemetryImportResult,
 	TelemetrySample,
@@ -90,6 +97,64 @@ export const suggestTelemetryAlignment = (mediaId: string, streamId: string) =>
 export const applyTelemetryToDive = (streamId: string, overwrite: boolean) =>
 	call<[string[], string[]]>('apply_telemetry_to_dive', { streamId, overwrite });
 export const deleteTelemetry = (streamId: string) => call<void>('delete_telemetry', { streamId });
+
+// ── AI worker and analysis ────────────────────────────────────────────────
+export const workerStatus = () => call<WorkerStatus>('worker_status');
+export const workerHealthLive = () => call<Record<string, unknown>>('worker_health_live');
+export const workerHardware = () => call<Record<string, unknown>>('worker_hardware');
+export const workerModels = () =>
+	call<{ models: Record<string, unknown>[]; models_dir: string }>('worker_models');
+export const workerAdapters = () => call<Record<string, unknown>>('worker_adapters');
+export const workerRestart = () => call<WorkerStatus>('worker_restart');
+export const installModel = (modelId: string) => call<string>('install_model', { modelId });
+export const analyzeMedia = (request: {
+	media_id: string;
+	categories?: string[];
+	start_s?: number;
+	end_s?: number;
+	sample_fps?: number;
+	max_tracks?: number;
+}) => call<string>('analyze_media', { request });
+export const trackObject = (request: {
+	media_id: string;
+	t_s: number;
+	point?: [number, number];
+	bbox?: [number, number, number, number];
+	category?: string;
+	start_s?: number;
+	end_s?: number;
+}) => call<string>('track_object', { request });
+export const analysisRuns = (mediaId: string) => call<AnalysisRun[]>('analysis_runs', { mediaId });
+export const listEncounters = (mediaId: string) =>
+	call<Encounter[]>('list_encounters', { mediaId });
+export const diveEncounters = (diveId: string) => call<Encounter[]>('dive_encounters', { diveId });
+export const getEncounter = (id: string) => call<Encounter>('get_encounter', { id });
+export const listTracks = (mediaId: string) => call<VideoTrack[]>('list_tracks', { mediaId });
+export const trackGeometry = (trackId: string) =>
+	call<TrackGeometry>('track_geometry', { trackId });
+export const reviewIdentification = (request: {
+	encounter_id: string;
+	action: 'confirm' | 'reject' | 'correct';
+	display_name?: string;
+	display_rank?: string;
+	ranks?: unknown;
+	common_name?: string;
+	aphia_id?: number;
+	rationale?: string;
+	reviewer_role?: string;
+}) => call<Encounter>('review_identification', { request });
+export const identificationHistory = (encounterId: string) =>
+	call<Identification[]>('identification_history', { encounterId });
+export const encounterReviews = (encounterId: string) =>
+	call<Review[]>('encounter_reviews', { encounterId });
+export const setEncounterNotes = (id: string, notes: string | null) =>
+	call<Encounter>('set_encounter_notes', { id, notes });
+export const setEncounterPassport = (id: string, added: boolean) =>
+	call<Encounter>('set_encounter_passport', { id, added });
+export const deleteEncounter = (id: string) => call<void>('delete_encounter', { id });
+export const getDetectionCategories = () => call<string[]>('get_detection_categories');
+export const setDetectionCategories = (categories: string[]) =>
+	call<string[]>('set_detection_categories', { categories });
 
 /** URL the webview may load for a local file (thumbnails, proxies, originals). */
 export function fileUrl(path: string | null | undefined): string | null {
