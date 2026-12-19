@@ -3,6 +3,7 @@
 	import { goto } from '$app/navigation';
 	import TopBar from '$lib/components/TopBar.svelte';
 	import DiveForm from '$lib/components/DiveForm.svelte';
+	import TelemetryPanel from '$lib/components/TelemetryPanel.svelte';
 	import MediaCard from '$lib/components/MediaCard.svelte';
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import ImportDialog from '$lib/components/ImportDialog.svelte';
@@ -115,6 +116,8 @@
 				{/if}
 			</div>
 		</section>
+
+		<TelemetryPanel diveId={id} {media} />
 
 		<section class="panel">
 			<div class="panel-header">

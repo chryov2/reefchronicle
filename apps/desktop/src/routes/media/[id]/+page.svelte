@@ -7,9 +7,19 @@
 	import MediaInspector from '$lib/components/MediaInspector.svelte';
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import Icon from '$lib/components/Icon.svelte';
+	import DepthProfile from '$lib/components/DepthProfile.svelte';
+	import type { VideoTelemetryProfile } from '@reefchronicle/shared-types';
+	import { sampleAt } from '@reefchronicle/shared-types';
+	import { ui } from '$lib/state/ui.svelte';
 	import { library } from '$lib/state/library.svelte';
 	import { jobs, stageLabel } from '$lib/state/jobs.svelte';
-	import { fileUrl, playbackSource } from '$lib/api/library';
+	import {
+		fileUrl,
+		playbackSource,
+		mediaTelemetry,
+		setTelemetryAlignment,
+		suggestTelemetryAlignment
+	} from '$lib/api/library';
 
 	const id = $derived(page.params.id ?? '');
 	let loadError = $state<string | null>(null);
@@ -17,10 +27,30 @@
 	let currentTime = $state(0);
 	let duration = $state(0);
 	let paused = $state(true);
+	let profiles = $state<VideoTelemetryProfile[]>([]);
+
+	async function loadProfiles(mediaId: string) {
+		try {
+			profiles = await mediaTelemetry(mediaId, 1);
+		} catch {
+			profiles = [];
+		}
+	}
+
+	async function changeOffset(streamId: string, offsetS: number) {
+		try {
+			await setTelemetryAlignment(id, streamId, offsetS);
+			await loadProfiles(id);
+		} catch (e) {
+			ui.error(e, 'Could not change alignment');
+		}
+	}
 
 	$effect(() => {
 		const current = id;
 		loadError = null;
+		profiles = [];
+		void loadProfiles(current);
 		library
 			.loadMedia(current)
 			.then((m) => (m.dive_id ? library.loadDive(m.dive_id) : null))
@@ -32,13 +62,24 @@
 	const source = $derived(asset ? playbackSource(asset) : { url: null, isProxy: false });
 	const job = $derived(asset ? jobs.activeForSubject('MEDIA', asset.id) : undefined);
 	const fps = $derived(asset?.fps_num && asset.fps_den ? asset.fps_num / asset.fps_den : 30);
+	const depthProfile = $derived(profiles.find((p) => p.samples.some((x) => x.depth_m != null)));
+	const tempProfile = $derived(profiles.find((p) => p.samples.some((x) => x.temp_c != null)));
+	const live = $derived.by(() => {
+		const d = depthProfile ? sampleAt(depthProfile.samples, currentTime)?.depth_m : undefined;
+		const t = tempProfile ? sampleAt(tempProfile.samples, currentTime)?.temp_c : undefined;
+		const parts = [
+			d != null ? `${d.toFixed(1)} m` : null,
+			t != null ? `${t.toFixed(1)} °C` : null
+		].filter(Boolean);
+		return parts.length ? parts.join(' · ') : null;
+	});
 	const status = $derived.by(() => {
 		if (!asset) return null;
 		if (asset.file_status === 'MISSING') return 'Original file is missing';
 		if (asset.kind === 'VIDEO' && asset.proxy_status !== 'READY' && job)
 			return `${stageLabel(job)} ${Math.round(job.progress * 100)}% · playing original meanwhile`;
 		if (!source.isProxy && asset.kind === 'VIDEO') return 'Playing original (proxy pending)';
-		return null;
+		return live;
 	});
 	const siblings = $derived(asset?.dive_id ? library.mediaForDive(asset.dive_id) : []);
 	const index = $derived(siblings.findIndex((m) => m.id === id));
@@ -142,11 +183,24 @@
 						filmstrip={fileUrl(asset.filmstrip_path)}
 						onseek={(t) => player?.seek(t)}
 					/>
-					<div class="encounters-placeholder muted small">
-						<Icon name="info" size={12} />
-						Encounter markers appear here after AI analysis (Phase 4–5). Use ←/→ for frame
-						stepping, space to play.
-					</div>
+					{#if profiles.length > 0}
+						<div class="profile-wrap">
+							<DepthProfile
+								{profiles}
+								duration={duration || asset.duration_s || 0}
+								{currentTime}
+								onseek={(t) => player?.seek(t)}
+								onoffset={changeOffset}
+								onsuggest={(s) => suggestTelemetryAlignment(id, s)}
+							/>
+						</div>
+					{:else}
+						<div class="encounters-placeholder muted small">
+							<Icon name="info" size={12} />
+							No telemetry aligned to this clip yet. Import a dive-computer file on the
+							dive page to see depth and temperature here.
+						</div>
+					{/if}
 				</div>
 			</section>
 		{/if}
@@ -189,6 +243,9 @@
 		max-width: 100%;
 		max-height: 100%;
 		object-fit: contain;
+	}
+	.profile-wrap {
+		margin-top: var(--space-3);
 	}
 	.encounters-placeholder {
 		display: flex;
