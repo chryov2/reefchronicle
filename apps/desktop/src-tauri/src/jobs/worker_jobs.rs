@@ -340,14 +340,7 @@ mod e2e_tests {
         .unwrap();
 
         // Force mock adapters regardless of what is installed on this machine.
-        for role in [
-            "DETECTOR",
-            "SEGMENTER",
-            "TRACKER",
-            "CLASSIFIER",
-            "EMBEDDER",
-            "REIDENTIFIER",
-        ] {
+        for role in ["DETECTOR", "SEGMENTER", "TRACKER", "CLASSIFIER", "EMBEDDER"] {
             // SAFETY: test-only, single-threaded setup before the worker is spawned.
             unsafe { std::env::set_var(format!("REEFCHRONICLE_ADAPTER_{role}"), "mock") };
         }
