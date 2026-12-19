@@ -5,8 +5,12 @@
 		description,
 		children,
 		tone = 'neutral'
-	}: { title: string; description?: string; children?: Snippet; tone?: 'neutral' | 'error' } =
-		$props();
+	}: {
+		title: string;
+		description?: string;
+		children?: Snippet;
+		tone?: 'neutral' | 'error';
+	} = $props();
 </script>
 
 <div

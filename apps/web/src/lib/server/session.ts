@@ -41,7 +41,9 @@ export function seal(value: unknown, secretKey: Buffer = key()): string {
 	const plaintext = Buffer.from(JSON.stringify(value), 'utf8');
 	const ct = Buffer.concat([cipher.update(plaintext), cipher.final()]);
 	const tag = cipher.getAuthTag();
-	return ['v1', iv, ct, tag].map((p) => (typeof p === 'string' ? p : p.toString('base64url'))).join('.');
+	return ['v1', iv, ct, tag]
+		.map((p) => (typeof p === 'string' ? p : p.toString('base64url')))
+		.join('.');
 }
 
 export function unseal<T>(token: string | undefined, secretKey: Buffer = key()): T | null {
@@ -51,7 +53,10 @@ export function unseal<T>(token: string | undefined, secretKey: Buffer = key()):
 	try {
 		const decipher = createDecipheriv('aes-256-gcm', secretKey, Buffer.from(ivB, 'base64url'));
 		decipher.setAuthTag(Buffer.from(tagB, 'base64url'));
-		const pt = Buffer.concat([decipher.update(Buffer.from(ctB, 'base64url')), decipher.final()]);
+		const pt = Buffer.concat([
+			decipher.update(Buffer.from(ctB, 'base64url')),
+			decipher.final()
+		]);
 		return JSON.parse(pt.toString('utf8')) as T;
 	} catch {
 		return null;

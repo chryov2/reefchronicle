@@ -1,16 +1,15 @@
 import { error } from '@sveltejs/kit';
-import { createApiClient, type ApiClient } from '@reefchronicle/api-client';
+import { createAuthenticatedClient, type ApiClient } from '@reefchronicle/api-client';
 import { apiBaseUrl } from './oidc';
 
 /** Typed client for one request. The bearer token never reaches the browser. */
 export function apiFor(fetchFn: typeof fetch, accessToken?: string | null): ApiClient {
-	const authed: typeof fetch = (input, init) => {
-		const headers = new Headers(init?.headers);
-		if (accessToken) headers.set('authorization', `Bearer ${accessToken}`);
-		headers.set('accept', 'application/json');
-		return fetchFn(input, { ...init, headers });
-	};
-	return createApiClient({ baseUrl: apiBaseUrl(), fetch: authed });
+	return createAuthenticatedClient({
+		baseUrl: apiBaseUrl(),
+		fetch: fetchFn,
+		accessToken,
+		headers: { Accept: 'application/json' }
+	});
 }
 
 export interface Problem {
@@ -26,10 +25,7 @@ export function unwrap<T>(result: { data?: T; error?: unknown; response: Respons
 	if (result.data !== undefined && result.response.ok) return result.data;
 	const problem = (result.error ?? {}) as Problem;
 	const status = result.response.status || 500;
-	throw error(
-		status,
-		problem.detail || problem.title || `API request failed (HTTP ${status})`
-	);
+	throw error(status, problem.detail || problem.title || `API request failed (HTTP ${status})`);
 }
 
 /** Like `unwrap`, but returns `fallback` instead of throwing for the given statuses. */

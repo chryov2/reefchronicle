@@ -1,11 +1,7 @@
 /** Shared presentation helpers (pure; unit-tested). */
 
 export type VerificationState =
-	| 'AI_UNVERIFIED'
-	| 'USER_CONFIRMED'
-	| 'COMMUNITY_REVIEWED'
-	| 'EXPERT_VERIFIED'
-	| 'REJECTED';
+	'AI_UNVERIFIED' | 'USER_CONFIRMED' | 'COMMUNITY_REVIEWED' | 'EXPERT_VERIFIED' | 'REJECTED';
 
 export const VERIFICATION_META: Record<string, { label: string; cls: string; hint: string }> = {
 	AI_UNVERIFIED: {
@@ -32,14 +28,25 @@ export const VERIFICATION_META: Record<string, { label: string; cls: string; hin
 };
 
 export function verificationMeta(state: string | null | undefined) {
-	return VERIFICATION_META[state ?? ''] ?? { label: state ?? 'Unknown', cls: 'badge-ghost', hint: '' };
+	return (
+		VERIFICATION_META[state ?? ''] ?? {
+			label: state ?? 'Unknown',
+			cls: 'badge-ghost',
+			hint: ''
+		}
+	);
 }
 
 export function formatDate(iso: string | null | undefined, opts: Intl.DateTimeFormatOptions = {}) {
 	if (!iso) return 'Unknown date';
 	const d = new Date(iso);
 	if (Number.isNaN(d.getTime())) return 'Unknown date';
-	return d.toLocaleDateString('en-GB', { year: 'numeric', month: 'short', day: 'numeric', ...opts });
+	return d.toLocaleDateString('en-GB', {
+		year: 'numeric',
+		month: 'short',
+		day: 'numeric',
+		...opts
+	});
 }
 
 export function formatDateTime(iso: string | null | undefined) {

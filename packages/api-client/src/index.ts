@@ -10,10 +10,25 @@ export interface ApiClientOptions {
 	baseUrl: string;
 	/** Custom fetch, e.g. SvelteKit's `load` fetch. Defaults to globalThis.fetch. */
 	fetch?: ClientOptions['fetch'];
+	/** Default headers sent with every request (e.g. a bearer token held server-side). */
+	headers?: ClientOptions['headers'];
 }
 
-export function createApiClient({ baseUrl, fetch }: ApiClientOptions): ApiClient {
-	return createClient<paths>({ baseUrl, fetch });
+export function createApiClient({ baseUrl, fetch, headers }: ApiClientOptions): ApiClient {
+	return createClient<paths>({ baseUrl, fetch, headers });
+}
+
+/** Convenience: a client that authenticates every request with a bearer token. */
+export function createAuthenticatedClient(
+	options: ApiClientOptions & { accessToken: string | null | undefined }
+): ApiClient {
+	const { accessToken, headers, ...rest } = options;
+	return createApiClient({
+		...rest,
+		headers: accessToken
+			? { ...(headers as object), Authorization: `Bearer ${accessToken}` }
+			: headers
+	});
 }
 
 /** Liveness probe. Rejects on network failure or a non-2xx response. */

@@ -15,7 +15,11 @@ export const GET: RequestHandler = async ({ url, cookies, fetch }) => {
 		throw error(400, 'Invalid sign-in state. Please start again.');
 	}
 	const tokens = await exchangeCode(
-		{ code, verifier: login.verifier, redirectUri: `${publicBaseUrl(url.origin)}/auth/callback` },
+		{
+			code,
+			verifier: login.verifier,
+			redirectUri: `${publicBaseUrl(url.origin)}/auth/callback`
+		},
 		fetch
 	);
 	// The API creates the user on first authenticated call and returns memberships.
@@ -23,10 +27,10 @@ export const GET: RequestHandler = async ({ url, cookies, fetch }) => {
 	if (!me.data) throw error(502, 'Signed in, but the API rejected the token.');
 	const user: SessionUser = {
 		id: me.data.id,
-		email: me.data.email,
-		display_name: me.data.display_name,
+		email: me.data.email ?? '',
+		display_name: me.data.display_name ?? me.data.email ?? 'Diver',
 		avatar_url: me.data.avatar_url ?? null,
-		global_role: me.data.global_role,
+		global_role: me.data.global_role ?? 'USER',
 		memberships: me.data.memberships ?? []
 	};
 	writeSession(cookies, {

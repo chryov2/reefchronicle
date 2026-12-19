@@ -8,7 +8,11 @@ export const POST: RequestHandler = async ({ request, cookies }) => {
 	const form = await request.formData();
 	const theme = String(form.get('theme') ?? '');
 	if (theme === 'reef-dark' || theme === 'reef-light') {
-		cookies.set(THEME_COOKIE, theme, { path: '/', maxAge: 60 * 60 * 24 * 365, sameSite: 'lax' });
+		cookies.set(THEME_COOKIE, theme, {
+			path: '/',
+			maxAge: 60 * 60 * 24 * 365,
+			sameSite: 'lax'
+		});
 	} else {
 		cookies.delete(THEME_COOKIE, { path: '/' });
 	}

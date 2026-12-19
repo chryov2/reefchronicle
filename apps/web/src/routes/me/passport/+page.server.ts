@@ -27,7 +27,8 @@ export const actions: Actions = {
 		const form = await request.formData();
 		const id = String(form.get('id') ?? '');
 		const res = await locals.api.DELETE('/me/bucket-list/{id}', { params: { path: { id } } });
-		if (!res.response.ok) return fail(res.response.status, { error: problemMessage(res.error) });
+		if (!res.response.ok)
+			return fail(res.response.status, { error: problemMessage(res.error) });
 		return { ok: true };
 	}
 };

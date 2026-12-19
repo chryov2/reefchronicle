@@ -44,6 +44,9 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 	return resolve(event, {
 		transformPageChunk: ({ html }) =>
-			html.replace('%sveltekit.theme%', event.locals.theme ? `data-theme="${event.locals.theme}"` : '')
+			html.replace(
+				'%sveltekit.theme%',
+				event.locals.theme ? `data-theme="${event.locals.theme}"` : ''
+			)
 	});
 };
