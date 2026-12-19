@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import subprocess
@@ -86,11 +87,12 @@ class WorkerProcess:
             lambda m: m.get("id") == request_id and m["type"] in {"result", "error"}, timeout
         )
 
-    def wait(self, predicate, timeout: float = 30.0) -> dict:
+    def wait(self, predicate, timeout: float = 30.0, since: int = 0) -> dict:
+        """First message at index >= ``since`` matching ``predicate``."""
         deadline = time.monotonic() + timeout
         with self._lock:
             while True:
-                for m in self.messages:
+                for m in self.messages[since:]:
                     if predicate(m):
                         return m
                 remaining = deadline - time.monotonic()
@@ -108,7 +110,7 @@ class WorkerProcess:
                 and (name is None or m["event"] == name)
             ]
 
-    def wait_terminal(self, job_id: str, timeout: float = 120.0) -> dict:
+    def wait_terminal(self, job_id: str, timeout: float = 120.0, since: int = 0) -> dict:
         return self.wait(
             lambda m: (
                 m["type"] == "event"
@@ -116,14 +118,17 @@ class WorkerProcess:
                 and m["event"] in {"job.finished", "job.failed", "job.cancelled"}
             ),
             timeout,
+            since,
         )
+
+    def cursor(self) -> int:
+        with self._lock:
+            return len(self.messages)
 
     def close(self) -> tuple[int, str]:
         if self.proc.poll() is None:
-            try:
+            with contextlib.suppress(Exception):
                 self.call("shutdown", timeout=10)
-            except Exception:
-                pass
             try:
                 self.proc.wait(timeout=15)
             except subprocess.TimeoutExpired:

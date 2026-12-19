@@ -82,13 +82,26 @@ Event (worker → host, zero or more per job, **not** correlated with a request 
   "protocol_version": 1,
   "python_version": "3.13.5",
   "mock": false,
-  "capabilities": ["jobs", "hardware", "models", "events"]
+  "ml_installed": true,
+  "capabilities": ["jobs", "events", "hardware", "models", "adapters", "resume", "cancel"],
+  "device": "mps",
+  "models_dir": "/Users/me/Library/Application Support/org.reefchronicle.desktop/models",
+  "job_kinds": [
+    "analyze_video",
+    "classify_track",
+    "embed_track",
+    "match_candidates",
+    "model_install",
+    "segment_point",
+    "track_object"
+  ]
 }
 ```
 
-`mock` is `true` when the worker is running with only mock adapters (no ML dependencies
-installed). Mock results are **demonstration data** and every artifact they produce carries
-`"mock": true`.
+`mock` is `true` whenever a core role (detector, segmenter, classifier, embedder) would run
+with a mock adapter, either because ML dependencies are missing (`ml_installed: false`) or
+because weights are not installed. Mock results are **demonstration data** and every artifact
+they produce carries `"mock": true`.
 
 ### `shutdown`
 
@@ -117,9 +130,12 @@ Returns the model catalogue: `[{ "id", "role", "family", "checkpoint", "version"
 
 ### `models.install`
 
-Params `{ "model_id" }`. Starts a job of kind `model_install` that downloads the documented
-checkpoint into the models directory (`REEFCHRONICLE_MODELS_DIR`). Downloads are bounded by the
-catalogue's declared `size_bytes` and never happen implicitly.
+Params `{ "model_id", "job_id"?, "workspace_dir"? }`. Starts a job of kind `model_install`
+(result `{ "job_id", "status": "queued" }`; progress and completion arrive as job events) that
+downloads the documented checkpoint into the models directory (`REEFCHRONICLE_MODELS_DIR`).
+Downloads are bounded by the catalogue's declared `size_bytes` and never happen implicitly.
+The same installation is available from a shell: `reefchronicle-worker --install <model_id>…`
+and `reefchronicle-worker --list-models`.
 
 ### `adapters.list`
 
@@ -144,19 +160,21 @@ Params:
 restarts. `workspace_dir` must exist; the worker writes checkpoints and artifacts there. With
 `resume: true` the worker continues from the last checkpoint in the workspace if one exists.
 
-Result `{ "job_id", "status": "queued" }`.
+Result `{ "job_id", "status": "queued", "queue_position" }`. Jobs run one at a time in
+submission order; `job_busy` is returned when the same `job_id` is already queued or running,
+or when the queue is full.
 
 Job kinds and their `params`:
 
-| Kind               | Params                                                                                                                                                                            | Artifacts (in workspace)                                                                                                                                        |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `analyze_video`    | `video_path`, `categories[]`, `sample_fps` (default 1), `start_s`, `end_s`, `max_tracks`, `detector`, `segmenter`, `tracker`, `classifier`, `embedder`                            | `detections.jsonl`, `encounters.json`, `tracks/<track_id>.json`, `tracks/<track_id>.thumb.jpg`, `embeddings/<track_id>.npy`, `analysis.json`, `checkpoint.json` |
-| `segment_point`    | `video_path`, `t_s`, `point: [x, y]` (normalized), `box` (optional)                                                                                                               | `segment.json` (mask RLE + polygon for the frame)                                                                                                               |
-| `track_object`     | `video_path`, `seed: { t_s, box or point or rle }`, `start_s`, `end_s`, `direction` (`forward`, `backward`, `both`)                                                               | `tracks/<track_id>.json`, thumbnail, embedding                                                                                                                  |
-| `classify_track`   | `video_path`, `track_path`, `max_frames`                                                                                                                                          | `identification.json`                                                                                                                                           |
-| `embed_track`      | `video_path`, `track_path`                                                                                                                                                        | `embeddings/<track_id>.npy`, `shape.json`                                                                                                                       |
-| `match_candidates` | `query: { embedding_path, shape, taxon, plot_id, depth_m, landmarks[] }`, `candidates: [{ entity_id, embedding_paths[], shape, taxon, plot_id, depth_m, landmarks[] }]`, `method` | `matches.json` (ranked, component scores)                                                                                                                       |
-| `model_install`    | `model_id`                                                                                                                                                                        | files under the models dir                                                                                                                                      |
+| Kind               | Params                                                                                                                                                                                                                                                                                                                                                                                                                              | Artifacts (in workspace)                                                                                                                                                                                 |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `analyze_video`    | `video_path`, `categories[]`, `sample_fps` (default 1), `start_s`, `end_s`, `max_tracks` (20), `max_side` (720), `detection_threshold` (0.3), `nms_iou` (0.7), `min_encounter_detections` (2), `max_gap_s` (3), `track_pad_s` (1), `max_track_duration_s` (90), `track_fps` (5), `track_max_side` (480), `chunk_frames` (48), `representative_frames` (5), adapter ids `detector`, `segmenter`, `tracker`, `classifier`, `embedder` | `detections.jsonl`, `encounters.json`, `tracks/<track_id>.json`, `tracks/<track_id>.thumb.jpg`, `tracks/<track_id>.identification.json`, `embeddings/<track_id>.npy`, `analysis.json`, `checkpoint.json` |
+| `segment_point`    | `video_path`, `t_s`, `point: [x, y]` (normalized) and/or `box`, `max_side`, `segmenter`                                                                                                                                                                                                                                                                                                                                             | `segment.json` (box, polygon, RLE, score, shape descriptor, provenance)                                                                                                                                  |
+| `track_object`     | `video_path`, `seed: { t_s, box or point or rle, category }`, `start_s`, `end_s`, `direction` (`forward`, `backward`, `both`), `track_fps`, `max_side`, `chunk_frames`, `track_id`, `origin` (`MANUAL`), `tracker`, `segmenter`                                                                                                                                                                                                     | `tracks/<track_id>.json`, `tracks/<track_id>.thumb.jpg`                                                                                                                                                  |
+| `classify_track`   | `video_path`, `track_path`, `max_frames` (5), `max_side`, `category`, `classifier`                                                                                                                                                                                                                                                                                                                                                  | `identification.json`                                                                                                                                                                                    |
+| `embed_track`      | `video_path`, `track_path`, `max_frames` (5), `max_side`, `embedder`                                                                                                                                                                                                                                                                                                                                                                | `embeddings/<track_id>.npy`, `shape.json`                                                                                                                                                                |
+| `match_candidates` | `query: { embedding_path or embedding[], shape, taxon, plot_id, depth_m, landmarks[] }`, `candidates: [{ entity_id, code, embedding_paths[] or embeddings[], shape, taxon, plot_id, depth_m, landmarks[] }]`, `method` (`APPEARANCE_ONLY`, `LOCATION_ONLY`, `COMBINED`)                                                                                                                                                             | `matches.json` (ranked, component scores, `status: UNVERIFIED`)                                                                                                                                          |
+| `model_install`    | `model_id`                                                                                                                                                                                                                                                                                                                                                                                                                          | files under the models dir, `install.json`                                                                                                                                                               |
 
 ### `job.status`
 

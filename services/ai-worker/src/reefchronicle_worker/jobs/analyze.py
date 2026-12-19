@@ -243,6 +243,7 @@ def run(ctx: JobContext, params: dict[str, Any]) -> dict[str, Any]:
         },
     )
     ctx._video_info = state["video"]
+    ctx.set_resume_state("detect", state)
 
     # Stage: detect
     detections_path = ctx.path("detections.jsonl")
@@ -257,6 +258,7 @@ def run(ctx: JobContext, params: dict[str, Any]) -> dict[str, Any]:
     ctx.check_cancelled()
 
     # Stage: group
+    ctx.set_resume_state("group", state)
     if state.get("encounters") is None:
         ctx.stage("group", "grouping detections into encounters")
         encounters = group_detections(
@@ -275,6 +277,7 @@ def run(ctx: JobContext, params: dict[str, Any]) -> dict[str, Any]:
     ctx.check_cancelled()
 
     # Stage: track
+    ctx.set_resume_state("track", state)
     tracks_state: dict[str, dict[str, Any]] = state.setdefault("tracks", {})
     todo = [e for e in encounter_dicts if e["encounter_id"] not in tracks_state]
     if todo:
@@ -310,6 +313,7 @@ def run(ctx: JobContext, params: dict[str, Any]) -> dict[str, Any]:
     ctx.check_cancelled()
 
     # Stage: describe (embeddings + taxonomy)
+    ctx.set_resume_state("describe", state)
     described: dict[str, dict[str, Any]] = state.setdefault("described", {})
     todo = [e for e in encounter_dicts if e["encounter_id"] not in described]
     if todo:

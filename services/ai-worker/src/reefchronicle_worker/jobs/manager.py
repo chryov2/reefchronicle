@@ -101,13 +101,24 @@ class JobContext:
         self._last_progress_emit = 0.0
         self.started = time.monotonic()
         self.notes: list[str] = []
+        self._resume_state: tuple[str, dict[str, Any]] | None = None
 
     # ── cancellation ──
     def should_cancel(self) -> bool:
         return self.record.cancel_event.is_set()
 
+    def set_resume_state(self, stage: str, data: dict[str, Any]) -> None:
+        """Register the live state dict so a cancellation can checkpoint it immediately."""
+        self._resume_state = (stage, data)
+
     def check_cancelled(self) -> None:
         if self.should_cancel():
+            if self._resume_state is not None:
+                stage, data = self._resume_state
+                try:
+                    self.checkpoint(stage, data)
+                except OSError:
+                    log.exception("could not write cancellation checkpoint")
             raise CancelledError()
 
     # ── progress ──

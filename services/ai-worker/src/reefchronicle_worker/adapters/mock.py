@@ -214,8 +214,6 @@ class MockTracker(Tracker):
         ):
             if should_cancel and should_cancel():
                 break
-            if n % 2 == 1 and frame.t_s < end_s:  # process every other decoded frame
-                continue
             _h, _w = frame.image.shape[:2]
             best = None
             best_iou = 0.0

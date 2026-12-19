@@ -1,7 +1,9 @@
 """Download the CC BY 4.0 reef clips listed in fixtures/real/ATTRIBUTION.md.
 
 The originals are WebM on Wikimedia Commons; they are transcoded to H.264 MP4 with the local
-ffmpeg so OpenCV and the desktop player read them. Run: `uv run python scripts/fetch_real_fixtures.py`.
+ffmpeg so OpenCV and the desktop player read them.
+
+    uv run python scripts/fetch_real_fixtures.py
 """
 
 from __future__ import annotations

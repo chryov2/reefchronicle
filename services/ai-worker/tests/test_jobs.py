@@ -109,6 +109,7 @@ def test_cancel_mid_job_writes_checkpoint_and_resume_finishes(worker, synthetic_
     assert worker.call("job.status", {"job_id": "job-c"})["result"]["status"] == "cancelled"
 
     # Resume: must continue (not restart) and finish.
+    since = worker.cursor()
     start(
         worker,
         "analyze_video",
@@ -117,7 +118,7 @@ def test_cancel_mid_job_writes_checkpoint_and_resume_finishes(worker, synthetic_
         job_id="job-c",
         resume=True,
     )
-    terminal = worker.wait_terminal("job-c", timeout=180)
+    terminal = worker.wait_terminal("job-c", timeout=180, since=since)
     assert terminal["event"] == "job.finished", terminal
     assert any("resumed from stage" in n for n in terminal["data"]["result"].get("notes", []))
     assert (ws / "analysis.json").exists()

@@ -1,0 +1,115 @@
+# Models: sources, licenses, installation, hardware notes
+
+The worker never downloads weights implicitly. Every adapter loads with
+`local_files_only=True` and reports `model_unavailable` until the user installs the model
+through the worker (`models.install`) or the CLI. Downloads are bounded by the catalogue's
+declared size (`services/ai-worker/src/reefchronicle_worker/models.py`).
+
+## Where models live
+
+`REEFCHRONICLE_MODELS_DIR` (default: `~/Library/Application Support/org.reefchronicle.desktop/models`
+on macOS, `%LOCALAPPDATA%\org.reefchronicle.desktop\models` on Windows,
+`$XDG_DATA_HOME/reefchronicle/models` elsewhere). The worker sets `HF_HOME`/`HF_HUB_CACHE`
+under it, so nothing else on the machine is touched. Delete the directory to uninstall everything.
+
+## Catalogue
+
+| id                    | Role                          | Model / checkpoint                                                                              | License    | Size (approx.) | Notes                                                               |
+| --------------------- | ----------------------------- | ----------------------------------------------------------------------------------------------- | ---------- | -------------- | ------------------------------------------------------------------- |
+| `owlv2-base`          | detector (default)            | [google/owlv2-base-patch16-ensemble](https://huggingface.co/google/owlv2-base-patch16-ensemble) | Apache-2.0 | 620 MB         | Open-vocabulary; text queries built from the configured categories  |
+| `grounding-dino-tiny` | detector                      | [IDEA-Research/grounding-dino-tiny](https://huggingface.co/IDEA-Research/grounding-dino-tiny)   | Apache-2.0 | 700 MB         | Alternative; phrases joined with periods                            |
+| `sam2.1-hiera-tiny`   | segmenter + tracker           | [facebook/sam2.1-hiera-tiny](https://huggingface.co/facebook/sam2.1-hiera-tiny)                 | Apache-2.0 | 160 MB         | Promptable masks; streaming video propagation in bounded chunks     |
+| `dinov2-small`        | embedding_extractor           | [facebook/dinov2-small](https://huggingface.co/facebook/dinov2-small)                           | Apache-2.0 | 90 MB          | 384-D L2-normalized embeddings (CLS + mean patch)                   |
+| `bioclip`             | taxonomy_classifier (default) | [imageomics/bioclip](https://huggingface.co/imageomics/bioclip) (open_clip, ViT-B/16)           | MIT        | 600 MB         | Zero-shot over `data/marine_taxa.json` using full taxonomic strings |
+| `clip-vit-b-32`       | taxonomy_classifier           | [openai/clip-vit-base-patch32](https://huggingface.co/openai/clip-vit-base-patch32)             | MIT        | 610 MB         | Fallback classifier (PyTorch `.bin` weights)                        |
+
+No model is required for the mock adapters or for the test-suite. The rule-based
+`ReIdentifier` and the OpenCV optical-flow box tracker need no weights.
+
+Taxon candidates come from `services/ai-worker/src/reefchronicle_worker/data/marine_taxa.json`
+(223 reef taxa; names, AphiaIDs and classification resolved from
+[WoRMS](https://www.marinespecies.org), CC BY 4.0, by `scripts/build_marine_taxa.py`).
+
+## Install
+
+```sh
+cd services/ai-worker
+uv sync --extra ml                                   # torch, transformers, open_clip, ...
+uv run reefchronicle-worker --list-models
+uv run reefchronicle-worker --install owlv2-base sam2.1-hiera-tiny dinov2-small bioclip
+# optional alternatives
+uv run reefchronicle-worker --install grounding-dino-tiny clip-vit-b-32
+```
+
+From the desktop app the same happens through the protocol (`models.list`, `models.install`
+→ a `model_install` job with progress events).
+
+Adapter selection is automatic (first real adapter with installed weights, otherwise mock).
+Override per role with `REEFCHRONICLE_ADAPTER_DETECTOR=grounding-dino`,
+`…_SEGMENTER`, `…_TRACKER` (`sam2-video`, `opencv-flow`, `mock`), `…_TAXONOMY_CLASSIFIER`
+(`bioclip`, `clip`, `mock`), `…_EMBEDDING_EXTRACTOR` (`dinov2`, `mock`), or per job
+(`params.detector`, `segmenter`, `tracker`, `classifier`, `embedder`).
+
+## Hardware
+
+Device order: CUDA → Apple MPS → CPU. Force with `REEFCHRONICLE_DEVICE=cpu|mps|cuda`.
+`PYTORCH_ENABLE_MPS_FALLBACK=1` is set so unsupported Metal ops fall back per-op. If an
+adapter raises an accelerator error (OOM, Metal/CUDA failure) it reloads itself on CPU once and
+records `cpu_fallback: …` in the track/identification `notes`; the job's failure payload carries
+`retryable: true` when a whole job should be retried.
+
+### Verified on Apple M5 (24 GB, macOS, torch 2.16.0, transformers 5.27.1), 2026-12-19
+
+Measured with `uv run python scripts/ml_smoke.py` on a 1080p CC BY 4.0 reef clip
+(`fixtures/real/ATTRIBUTION.md`), frames downscaled to 720 px:
+
+| Adapter                  | Device | Load + first call | Steady inference         | Result                                                         |
+| ------------------------ | ------ | ----------------- | ------------------------ | -------------------------------------------------------------- |
+| OWLv2 detector           | mps    | 0.8 s             | 0.41 s / frame           | Clean `fish` boxes (0.63–0.70) on two fish                     |
+| Grounding DINO tiny      | mps    | 2.4 s             | 0.80 s / frame           | Same boxes but labelled both `turtle` and `shark` at 0.35–0.39 |
+| SAM 2.1 segmenter        | mps    | 0.4 s             | 0.17 s / prompt          | IoU score 0.93 on a box prompt                                 |
+| SAM 2.1 video tracker    | mps    | —                 | ≈1.7 frames / s (720 px) | 51/51 frames visible over 2 s                                  |
+| OpenCV flow box tracker  | cpu    | —                 | ≈200 frames / s          | boxes only                                                     |
+| DINOv2 small embeddings  | mps    | 0.1 s             | 0.02 s / crop batch      | 384-D unit vector                                              |
+| BioCLIP classifier       | mps    | 1.8 s             | 0.26 s / crop            | Honest `Teleostei (class)` on a small fish crop                |
+| CLIP ViT-B/32 classifier | mps    | 0.8 s             | 0.30 s / crop            | `Teleostei (class)`                                            |
+
+End-to-end `analyze_video` on the full 18.9 s / 1080p clip with defaults (auto adapters =
+OWLv2 + SAM 2.1 video + DINOv2 + BioCLIP, 1 fps sampling, 6 tracks, `track_fps=5`,
+`track_max_side=480`): 255 detections, 6 encounters, **303 s wall-clock** (detect 11 s, track
+283 s, describe 8 s). Tracking dominates at about 15 s of GPU time per second of tracked
+footage per encounter; identifications on small reef fish stayed at class/order level
+(`Teleostei`, `Tetraodontiformes`), which is the intended honest behaviour.
+
+Every adapter ran on MPS without CPU fallback. Decisions taken from these numbers:
+
+- **OWLv2 is the default detector.** With ~20 reef categories in a single prompt it separated
+  labels better and ran twice as fast as Grounding DINO tiny on this hardware. Grounding DINO
+  remains available (`detector: grounding-dino`).
+- **Class-agnostic NMS** (IoU ≥ 0.7) runs on every detected frame so one object labelled under
+  several categories becomes one encounter.
+- **Tracking is the expensive stage.** The pipeline tracks at `track_max_side=480` and
+  `track_fps=5` (every n-th decoded frame) in `chunk_frames=48` chunks; the UI interpolates
+  overlays between keyframes. Expect roughly 0.5–1 min of GPU time per minute of encounter
+  footage on an M-series Mac; the desktop shows progress and the job can be cancelled and
+  resumed.
+
+## Troubleshooting
+
+| Symptom                                                | Fix                                                                                                          |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
+| `health.mock` is `true` although ML deps are installed | Weights missing: `uv run reefchronicle-worker --list-models` and install the roles that show `not installed` |
+| `model_unavailable` error on `job.start`               | A job requested an adapter explicitly (`params.detector`) whose weights are missing                          |
+| `download … exceeded its declared size budget`         | The upstream repository grew; check the Hub page, then update `size_bytes` in the catalogue                  |
+| `hardware_error` / `job.failed` with `retryable: true` | Accelerator OOM. Retry (the adapter is now on CPU) or set `REEFCHRONICLE_DEVICE=cpu`                         |
+| Very slow tracking                                     | Lower `track_fps` (e.g. 2), `track_max_side` (360) or `max_track_duration_s`; close other GPU apps           |
+| `HF_HUB_OFFLINE` errors when loading BioCLIP           | open_clip looks for `open_clip_config.json` in the snapshot; reinstall `bioclip`                             |
+| Worker prints nothing on stdout                        | stdout is protocol-only; logs are on stderr (`REEFCHRONICLE_WORKER_LOG_LEVEL=DEBUG`)                         |
+
+## Licenses and attribution
+
+All catalogue models are Apache-2.0 or MIT. BioCLIP's weights are MIT-licensed; its training
+data (TreeOfLife-10M) is a mix of CC licences and the model card asks for citation of
+Stevens et al., _BioCLIP: A Vision Foundation Model for the Tree of Life_ (CVPR 2024). WoRMS
+data is CC BY 4.0 ("WoRMS Editorial Board, World Register of Marine Species"). The real
+fixture clips are CC BY 4.0, Dominique Pelletier / Ifremer (see `fixtures/real/ATTRIBUTION.md`).
