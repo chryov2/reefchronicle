@@ -16,6 +16,9 @@ history.
 | [0009](0009-svelte5-sveltekit2.md)          | Svelte 5 + SvelteKit 2 + TypeScript 6                  | Accepted |
 | [0010](0010-provenance-and-verification.md) | Provenance and verification as first-class data        | Accepted |
 | [0011](0011-dev-oidc-issuer.md)             | Embedded development OIDC issuer (never in production) | Accepted |
+| [0012](0012-desktop-sqlite-in-rust-host.md) | Desktop data in SQLite owned by the Rust host          | Accepted |
+| [0013](0013-offline-sync-protocol.md)       | Offline-first sync with explicit conflicts             | Accepted |
+| [0014](0014-model-defaults.md)              | Default model adapters                                 | Accepted |
 
 ## Template
 

@@ -49,6 +49,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - name: Dependencies match the Expo SDK
         run: pnpm --filter @reefchronicle/mobile deps:check
+      - run: pnpm --filter @reefchronicle/mobile check
+      - run: pnpm --filter @reefchronicle/mobile test
       - name: Bundle JS for iOS and Android (no native build)
         run: pnpm --filter @reefchronicle/mobile export:bundle
 
@@ -82,6 +84,8 @@ jobs:
         with:
           enable-cache: true
           cache-dependency-glob: services/ai-worker/uv.lock
+      - name: Install FFmpeg (synthetic test videos)
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: uv sync --locked
       - run: uv run ruff check .
       - run: uv run ruff format --check .
@@ -117,21 +121,29 @@ jobs:
           cargo fmt --check
           cargo clippy --all-targets -- -D warnings
           cargo test
-      - name: Rust ↔ Python worker round-trip
+      - name: Install FFmpeg
+        run: sudo apt-get install -y ffmpeg
+      - name: Rust ↔ Python worker round-trips (mock adapters, no model downloads)
         working-directory: apps/desktop/src-tauri
-        run: cargo test -- --ignored
+        run: cargo test -- --ignored health_round_trip long_lived_worker analyze_video_end_to_end reef_match_end_to_end
 
   infra:
-    name: Infra (Compose + API image)
+    name: Infra (Compose + API image + integration tests)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: services/api/go.mod
+          cache-dependency-path: services/api/go.sum
       - name: Validate compose file
         run: docker compose --project-directory . -f infra/docker/compose.yaml config --quiet
       - name: Start PostgreSQL/PostGIS and MinIO
         run: docker compose --project-directory . -f infra/docker/compose.yaml up -d --wait
       - name: Build API image
         run: docker build --build-arg VERSION=${{ github.sha }} -t reefchronicle-api:ci services/api
+      - name: API integration tests against PostGIS + MinIO
+        run: sh infra/scripts/api-integration-test.sh
       - name: API is ready against PostGIS
         run: |
           docker run -d --name api --network host \

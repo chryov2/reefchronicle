@@ -11,7 +11,7 @@ Local file import works without any of this.
 
 1. Open <https://console.cloud.google.com/>, create or pick a project.
 2. **APIs & Services → Library**: enable the **Google Drive API**.
-3. **APIs & Services → OAuth consent screen**: choose *External*, fill the app name, add your
+3. **APIs & Services → OAuth consent screen**: choose _External_, fill the app name, add your
    own Google account as a test user, and add the scope
    `https://www.googleapis.com/auth/drive.readonly`.
 4. **APIs & Services → Credentials → Create credentials → OAuth client ID**, application type

@@ -2,7 +2,7 @@
 
 Local-first marine video and reef-monitoring platform. Heavy video/AI processing runs **only**
 on the diver's desktop. The cloud backend handles metadata, orgs, projects and collaboration.
-**Current phase: Phase 0 (foundation). Do not start Phase 1 work unless asked.**
+**Status: MVP implemented (phases 0–15). Read `DEVELOPMENT_PROGRESS.md` first; it lists what is verified and what is left.**
 
 ## Layout
 
@@ -18,6 +18,7 @@ on the diver's desktop. The cloud backend handles metadata, orgs, projects and c
 
 ```sh
 pnpm install                 # JS deps (pnpm 12; release-age policy on)
+pnpm dev:stack               # infra + migrations + seed + API in one command
 pnpm dev:infra               # Postgres/PostGIS + MinIO (Docker)
 pnpm dev:api | dev:web | dev:desktop | dev:mobile
 pnpm worker:health           # NDJSON health round-trip with the Python worker
@@ -63,5 +64,8 @@ Scoped: `pnpm --filter @reefchronicle/<web|desktop|mobile> <script>`; `go -C ser
 - Mobile: use `pnpm expo install <pkg>` for Expo-managed deps. Mobile pins ESLint 9 (ADR-0008).
 - Keep every API route in `openapi.yaml`. A Go test enforces it, and CI checks the generated TS client is current.
 - Rust checks need `apps/desktop/build` (Tauri embeds it). The root scripts build it if missing.
-- Phase 0 out of scope: models/checkpoints, recognition, matching, 3D/SLAM, taxonomy API calls, SQLite schema, FFmpeg pipelines, sync, auth enforcement, Redis, queues, Kubernetes, microservices, cloud AI.
+- Still out of scope (future versions): 3D/SLAM, COLMAP, acoustic/DVL positioning, calibrated growth, custom model training, Redis, external queues, Kubernetes, microservices, cloud AI.
+- The worker venv may hold the optional `ml` extra: use `uv run --no-sync` so it is not uninstalled.
+- Desktop SQLite migrations live in `apps/desktop/src-tauri/src/db/migrations` (append only); API migrations in `services/api/migrations`.
+- Ignored Rust tests need extra setup: worker round trips need `uv`; `live_sync` needs the API on :8080; `definition_of_completion` needs real models, network and the API.
 - Record significant decisions as ADRs in `docs/adr/`.

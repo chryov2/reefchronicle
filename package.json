@@ -29,9 +29,15 @@
 		"test:go": "go -C services/api test -race ./...",
 		"test:py": "uv run --directory services/ai-worker pytest",
 		"test:rust": "sh infra/scripts/ensure-desktop-frontend.sh && cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml",
-		"test:worker-bridge": "sh infra/scripts/ensure-desktop-frontend.sh && cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml -- --ignored",
+		"test:worker-bridge": "sh infra/scripts/ensure-desktop-frontend.sh && cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml -- --ignored health_round_trip long_lived_worker analyze_video_end_to_end reef_match_end_to_end",
 		"build": "pnpm --filter @reefchronicle/web --filter @reefchronicle/desktop build && go -C services/api build -o bin/api ./cmd/api",
-		"build:desktop-app": "pnpm --filter @reefchronicle/desktop tauri build"
+		"build:desktop-app": "pnpm --filter @reefchronicle/desktop tauri build",
+		"dev:stack": "sh infra/scripts/dev-stack.sh",
+		"test:e2e:web": "pnpm --filter @reefchronicle/web test:e2e",
+		"test:api-integration": "sh infra/scripts/api-integration-test.sh",
+		"test:worker-ml": "REEFCHRONICLE_ML_TESTS=1 uv run --no-sync --directory services/ai-worker pytest -m ml",
+		"test:e2e:desktop": "sh infra/scripts/ensure-desktop-frontend.sh && REEFCHRONICLE_ML_TESTS=1 cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml -- --ignored --nocapture definition_of_completion",
+		"validate": "uv run --no-sync --directory services/ai-worker reefchronicle-validate"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",

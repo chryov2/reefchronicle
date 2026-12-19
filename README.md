@@ -1,125 +1,102 @@
 # ReefChronicle
 
-A local-first marine video and reef-monitoring platform. It connects recreational and
-professional divers, dive operators, conservation organizations, researchers and expert
-reviewers.
+A local-first marine video, recreational diving, citizen-science and coral-conservation
+platform. Divers import underwater video on their **desktop**, where **local AI** detects,
+segments, tracks and proposes identifications for marine life and reef structures. They review
+the results, build a personal **Marine Life Passport**, and can contribute **reef observations**
+to conservation projects that follow individual coral colonies over years. A cloud-neutral
+backend shares only what the diver selects. **Original video never leaves the diver's computer
+unless they explicitly upload it.**
 
-Divers import underwater video on their **desktop**, where **local AI** detects, segments,
-tracks and proposes identifications for marine life and reef structures, with confidence and
-provenance. A shared **cloud-neutral backend** synchronizes derived metadata, organizations,
-conservation projects and shared content. **Original video stays on the diver's computer by
-default.**
+> **Status: MVP implemented.** All 16 development phases have working code and automated tests.
+> See [DEVELOPMENT_PROGRESS.md](DEVELOPMENT_PROGRESS.md) for exactly what was verified, how, and
+> what remains.
 
-> **Status: Phase 0 (foundation).** Scaffolding, health checks, boundaries, CI and
-> architecture docs exist. No computer vision, matching or recognition is implemented yet.
+## What it does
 
-## Architecture at a glance
+| Area                    | Highlights                                                                                                                                                                                        |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Media library (desktop) | MP4/MOV/GoPro import by reference (never copied), streaming SHA-256, duplicate detection, ffprobe metadata, thumbnails, filmstrips, 720p proxies, relinking, Google Drive download-then-import    |
+| Dive log                | Every field editable, per-field provenance, FIT/UDDF/CSV dive-computer import, GoPro GPMF extraction, clock-based video alignment with manual offset, synced depth/temperature profile            |
+| Local AI                | Long-lived Python worker, jobs with progress, cancel, resume and retries; OWLv2 / Grounding DINO detection, SAM 2.1 segmentation and tracking, DINOv2 embeddings, BioCLIP taxonomy (MPS/CUDA/CPU) |
+| Player                  | Frame stepping, speed, fullscreen, encounter timeline, outline / fill / spotlight / box overlays synced by presentation time, click-to-track                                                      |
+| Identification          | Per-rank confidence shown honestly ("Acropora sp."), confirm / correct / reject with append-only history, sourced WoRMS/OBIS biology with "Unknown" where nothing is sourced                      |
+| Passport                | Species and genera with first/last sighting, encounters, locations, bucket list; AI-unverified sightings kept separate                                                                            |
+| Reef monitoring         | Projects, sites, plots, surveys, observations, persistent entities (`COR-0001`), ranked match candidates with component scores, explicit decisions, longitudinal history and comparison           |
+| Sync                    | Offline-first outbox, idempotent push, versioned conflicts resolved explicitly, pull feed, consented thumbnails; only selected dives; mock results never sync                                     |
+| Backend                 | Go modular monolith, PostgreSQL + PostGIS, S3 (MinIO), OIDC (dev issuer locally), server-side authorization and location generalization, OpenAPI with generated TS client                         |
+| Web                     | Public and organization site: shared dives, species, site map, reef histories, projects, org dashboards, review queue, impact, passport                                                           |
+| Mobile                  | Expo companion: log, stats, passport, explore, shared clips with overlays, offline cache                                                                                                          |
+| Research                | Validation module comparing appearance-only, location-only and combined re-identification with leakage-safe survey splits, bootstrap CIs, CSV and charts                                          |
+
+## Quick start
+
+```sh
+cp .env.example .env
+pnpm install
+uv sync --directory services/ai-worker
+pnpm dev:stack          # Docker PostgreSQL/PostGIS + MinIO, migrations, demo seed, API on :8080
+pnpm dev:desktop        # in another terminal
+pnpm dev:web            # http://localhost:5173
+pnpm dev:mobile         # Expo
+```
+
+Real AI models, the first desktop session, tests and ports:
+**[docs/setup/getting-started.md](docs/setup/getting-started.md)**. Problems:
+**[docs/setup/troubleshooting.md](docs/setup/troubleshooting.md)**.
+
+## Architecture
 
 | Part      | Path                 | Stack                                       | Role                                                                   |
 | --------- | -------------------- | ------------------------------------------- | ---------------------------------------------------------------------- |
-| Desktop   | `apps/desktop`       | Tauri 2 (Rust) + Svelte 5 / SvelteKit 2 SPA | Primary app: import, local processing, review                          |
-| AI worker | `services/ai-worker` | Python 3.13, uv                             | Local inference behind swappable adapters; NDJSON over stdin/stdout    |
-| API       | `services/api`       | Go, chi, pgx, slog, OpenAPI                 | Modular monolith: sync, orgs, projects, sharing. Never processes video |
-| Web       | `apps/web`           | Svelte 5 / SvelteKit 2 (adapter-node)       | Public reef pages, dashboards, administration                          |
-| Mobile    | `apps/mobile`        | Expo SDK 58 / React Native                  | Passive companion: logbook, species passport, shared dives             |
+| Desktop   | `apps/desktop`       | Tauri 2 (Rust) + Svelte 5 / SvelteKit 2 SPA | Workstation: import, local processing, review, local SQLite, sync      |
+| AI worker | `services/ai-worker` | Python 3.13, PyTorch, OpenCV, uv            | Local inference behind swappable adapters; NDJSON jobs protocol        |
+| API       | `services/api`       | Go, chi, pgx, PostGIS, S3, OIDC             | Accounts, orgs, projects, sharing, sync, taxonomy cache. Never runs AI |
+| Web       | `apps/web`           | SvelteKit 2, Tailwind 4, daisyUI 5          | Public pages and organization dashboards                               |
+| Mobile    | `apps/mobile`        | Expo SDK 58, React Native                   | Passive companion; never imports or processes full videos              |
 | Shared TS | `packages/*`         | TypeScript 6                                | `shared-types`, `validation` (zod), `api-client` (generated)           |
-| Infra     | `infra/docker`       | Docker Compose                              | PostgreSQL 18 + PostGIS 3.7, MinIO-compatible S3                       |
+| Infra     | `infra/`             | Docker Compose                              | PostgreSQL 18 + PostGIS, MinIO-compatible S3                           |
 
-Read more: [system](docs/architecture/system.md) · [data flow](docs/architecture/data-flow.md) ·
+Docs: [product requirements](docs/product/requirements.md) ·
+[system](docs/architecture/system.md) · [domain model](docs/architecture/domain-model.md) ·
 [local processing](docs/architecture/local-processing.md) · [AI](docs/architecture/ai.md) ·
-[privacy](docs/architecture/privacy.md) · [sync](docs/architecture/sync.md) ·
-[ADRs](docs/adr/README.md) · [worker protocol](docs/ai/worker-protocol.md) · [API](docs/api/README.md)
-
-## Prerequisites
-
-| Tool                                                        | Version                                                                                  | Used for                                    |
-| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------- |
-| Node.js                                                     | 26 (see `.nvmrc`; ≥ 24.3)                                                                | All JS/TS apps                              |
-| pnpm                                                        | 12.21.0 (`packageManager`)                                                               | Workspace management                        |
-| Go                                                          | 1.27+ (an older Go with `GOTOOLCHAIN=auto` downloads it)                                 | API                                         |
-| Rust                                                        | stable (1.90+) via rustup, plus `rustfmt`, `clippy`                                      | Tauri desktop host                          |
-| uv                                                          | 0.13+                                                                                    | Python worker (uv installs Python 3.13)     |
-| Docker with Compose v2 (Docker Desktop, OrbStack or Colima) | recent                                                                                   | PostgreSQL/PostGIS and MinIO                |
-| Xcode / Android Studio                                      | optional                                                                                 | Running mobile builds on simulators/devices |
-| Linux only                                                  | WebKitGTK 4.1 and other [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) | Desktop builds                              |
-
-## Setup
-
-```sh
-cp .env.example .env            # optional: every value has a dev default
-pnpm install
-uv sync --directory services/ai-worker
-pnpm dev:infra                  # PostgreSQL/PostGIS + MinIO (requires Docker)
-pnpm dev:api                    # http://localhost:8080/health
-```
-
-Then in separate terminals: `pnpm dev:web`, `pnpm dev:desktop` or `pnpm dev:mobile`.
+[models](docs/ai/models.md) · [worker protocol](docs/ai/worker-protocol.md) ·
+[telemetry](docs/architecture/telemetry.md) · [privacy](docs/architecture/privacy.md) ·
+[sync](docs/architecture/sync.md) · [web](docs/architecture/web.md) ·
+[mobile](docs/architecture/mobile.md) · [API](docs/api/README.md) · [ADRs](docs/adr/README.md) ·
+[Google Drive setup](docs/setup/google-drive.md)
 
 ## Commands
 
-| Command                          | What it does                                                    |
-| -------------------------------- | --------------------------------------------------------------- |
-| `pnpm dev:web`                   | Web app on http://localhost:5173                                |
-| `pnpm dev:desktop`               | Tauri desktop app (frontend on :1420)                           |
-| `pnpm dev:mobile`                | Expo dev server (Metro :8081)                                   |
-| `pnpm dev:api`                   | Go API on :8080 (loads root `.env`)                             |
-| `pnpm dev:infra`                 | Start PostgreSQL/PostGIS + MinIO and wait until healthy         |
-| `pnpm infra:down` / `infra:logs` | Stop infra / follow logs                                        |
-| `pnpm infra:reset`               | **Deletes** local DB and object-storage volumes                 |
-| `pnpm worker:health`             | Send a protocol `health` request to the Python worker           |
-| `pnpm lint`                      | Prettier, ESLint (+ expo lint), gofmt/vet, ruff, rustfmt/clippy |
-| `pnpm format`                    | Format everything (prettier, gofmt, ruff, rustfmt)              |
-| `pnpm check`                     | Type-check all TS projects (svelte-check / tsc)                 |
-| `pnpm test`                      | Vitest, `go test -race`, pytest, `cargo test`                   |
-| `pnpm test:worker-bridge`        | Rust ↔ Python worker round-trip (needs uv)                      |
-| `pnpm build`                     | Build web, desktop frontend and API binary                      |
-| `pnpm build:desktop-app`         | Full Tauri bundle for the current OS                            |
-| `pnpm generate:api`              | Regenerate the TS API types from `services/api/openapi.yaml`    |
+| Command                     | What it does                                                     |
+| --------------------------- | ---------------------------------------------------------------- |
+| `pnpm dev:stack`            | Infra + migrations + seed + API (one command)                    |
+| `pnpm dev:desktop`          | Tauri desktop app                                                |
+| `pnpm dev:web`              | Web app on :5173                                                 |
+| `pnpm dev:mobile`           | Expo dev server                                                  |
+| `pnpm lint` / `pnpm check`  | Prettier, ESLint, gofmt/vet, ruff, rustfmt/clippy / type checks  |
+| `pnpm test`                 | Vitest, Go, pytest, cargo unit tests                             |
+| `pnpm test:worker-bridge`   | Rust ↔ Python worker round trips with mock adapters              |
+| `pnpm test:api-integration` | Go API against Docker PostgreSQL + MinIO                         |
+| `pnpm test:e2e:web`         | Playwright against the running stack                             |
+| `pnpm test:worker-ml`       | Real-model tests on local hardware                               |
+| `pnpm test:e2e:desktop`     | Full definition-of-completion run (real models, WoRMS, live API) |
+| `pnpm validate …`           | Scientific validation CLI                                        |
+| `pnpm generate:api`         | Regenerate the TS client from `services/api/openapi.yaml`        |
+| `pnpm infra:reset`          | **Deletes** local database and object storage                    |
 
-Each part also has its own commands (for example `pnpm --filter @reefchronicle/mobile export:bundle`,
-or `uv run pytest` in `services/ai-worker`).
+## Principles
 
-## Service ports
+Local-first processing; no AI or video processing in the cloud. Original video local by default.
+Model-agnostic adapters. Every AI output is a claim with a verification state and provenance;
+scientific history is append-only. Uncertainty shown honestly; no invented biology. Private by
+default, authorization enforced server-side, sensitive reef coordinates never public
+automatically. Details: [CLAUDE.md](CLAUDE.md) and the [ADRs](docs/adr/README.md).
 
-| Service                                    | Port            |
-| ------------------------------------------ | --------------- |
-| Web (Vite dev)                             | 5173            |
-| Desktop frontend (Vite dev / Tauri devUrl) | 1420 (HMR 1421) |
-| API                                        | 8080            |
-| PostgreSQL/PostGIS                         | 5432            |
-| MinIO S3 API / console                     | 9000 / 9001     |
-| Expo Metro                                 | 8081            |
+## Licences of bundled data
 
-Compose binds ports to `127.0.0.1`. Override them in `.env`.
-
-## Repository layout
-
-```
-apps/
-  desktop/          SvelteKit 2 SPA + src-tauri/ (Rust host, worker bridge)
-  web/              SvelteKit 2 (adapter-node)
-  mobile/           Expo / expo-router
-services/
-  api/              Go API: cmd/api, internal/{config,httpapi,platform/postgres}, openapi.yaml
-  ai-worker/        Python worker: src/reefchronicle_worker, tests
-packages/
-  shared-types/     Domain enums and protocol types (no deps)
-  validation/       zod schemas for trust boundaries
-  api-client/       openapi-typescript types + openapi-fetch client
-infra/
-  docker/           compose.yaml
-  scripts/          with-env.sh, worker-health.sh, ensure-desktop-frontend.sh
-docs/
-  architecture/     system, data-flow, local-processing, privacy, ai, sync
-  adr/              Architecture Decision Records
-  api/              API contract notes
-  ai/               Worker protocol spec
-.github/workflows/  CI
-```
-
-## Non-negotiables
-
-Local-first processing. No AI or video processing in the cloud, Go or web. Original video
-local by default. Model-agnostic adapters. Provenance and verification states on every claim.
-Server-side authorization. Sensitive coordinates never public by default. Details are in
-[CLAUDE.md](CLAUDE.md) and the [ADRs](docs/adr/README.md).
+Real-footage test fixtures are downloaded on demand, not committed (CC BY 4.0, Dominique
+Pelletier / Ifremer, via Wikimedia Commons; see
+[ATTRIBUTION.md](services/ai-worker/fixtures/real/ATTRIBUTION.md)). Taxonomy data comes from
+WoRMS (CC BY 4.0) and OBIS at run time with attribution. Model licences are listed in
+[docs/ai/models.md](docs/ai/models.md).

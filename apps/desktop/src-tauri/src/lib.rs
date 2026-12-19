@@ -1,6 +1,7 @@
 mod analysis;
 mod commands;
 mod db;
+mod e2e_workflow;
 mod error;
 mod gdrive;
 mod jobs;
