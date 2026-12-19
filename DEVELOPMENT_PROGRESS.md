@@ -1,161 +1,171 @@
 # ReefChronicle development progress
 
 Resume guide for any Claude Code session. Read this first, then `CLAUDE.md`,
-`docs/product/requirements.md` (product brief), `docs/architecture/domain-model.md`,
-`docs/architecture/telemetry.md` and `docs/ai/worker-protocol.md`.
+`docs/product/requirements.md`, `docs/architecture/domain-model.md` and
+`docs/setup/getting-started.md`.
 
-Last updated: 2026-12-19 (session 1, stopped at the usage limit mid-Phase 2).
+Last updated: 2026-12-19 (end of session 1).
+
+## Summary
+
+All sixteen phases (0–15) have working, tested code. The full "definition of completion"
+workflow runs headlessly end to end with real models on Apple MPS, real WoRMS lookups and the
+live API (see "End-to-end verification"). What has **not** been verified is listed under
+"Not verified" below; the most important gap is that no person has clicked through the desktop,
+web and mobile UIs with this data yet.
 
 ## Environment verified on this machine
 
 - macOS, Apple M5 (arm64), 24 GB RAM, Xcode 27.3.
-- Node 26.13.1, pnpm 12.21.0, Go 1.27.4, Rust 1.100, uv 0.13.8 (Python 3.13.5 managed by uv),
-  FFmpeg/ffprobe 9.0.2, sqlite3 3.54.
-- Docker Desktop 29.9.3 is installed; the CLI is **not** on PATH by default:
-  `export PATH="/Applications/Docker.app/Contents/Resources/bin:$PATH"`. It was running.
-- Network access is available (PyPI, Hugging Face, WoRMS, npm reachable).
-- No underwater footage on disk; synthetic fixtures are generated with FFmpeg
-  (`apps/desktop/src-tauri/src/media/ffmpeg.rs` → `testutil::synth_video`).
+- Node 26.13.1, pnpm 12.21.0, Go 1.27.4, Rust 1.100, uv 0.13.8 (Python 3.13.5), FFmpeg 9.0.2.
+- Docker Desktop 29.9.3 (CLI at `/Applications/Docker.app/Contents/Resources/bin`).
+- Worker venv has the `ml` extra (torch 2.16.0, transformers 5.27.1). Installed models
+  (2.6 GB) live in `~/Library/Application Support/org.reefchronicle.desktop/models`.
+- Real-footage fixtures (CC BY 4.0, Ifremer via Wikimedia Commons) in
+  `services/ai-worker/fixtures/real/` (gitignored; re-fetch with `scripts/fetch_real_fixtures.py`).
 
 ## Phase status
 
-| Phase | Scope                                             | Status                                                                                        |
-| ----- | ------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| 0     | Repository foundation                             | ✅ verified, commit `7e21e77`                                                                 |
-| 1     | SQLite, media library, ingestion, playback        | ✅ done, commit `4deb9ee` (Rust 31 tests, UI built; see "Verification gaps")                  |
-| 2     | Camera metadata, dive log, telemetry              | 🔄 backend done (crate + host wiring + 3 tests); UI components written but **not yet wired**  |
-| 3     | Worker lifecycle, jobs, adapters                  | 🔄 delegated to a subagent (services/ai-worker), **uncommitted work in progress on disk**     |
-| 4     | Real detection, segmentation, tracking            | 🔄 same subagent (was verifying real inference on MPS when the session stopped)               |
-| 5     | Interactive player and encounter timeline         | ⏳ player + filmstrip timeline exist; overlays/encounters pending                             |
-| 6     | Taxonomy and biological knowledge                 | ⏳ classifier adapters in the worker subagent's scope; WoRMS/OBIS providers in Go agent scope |
-| 7     | Species passport                                  | ⏳                                                                                            |
-| 8     | Projects, sites, plots, persistent entities       | ⏳ server entities in Go agent scope; desktop side pending                                    |
-| 9     | Cross-dive matching, longitudinal comparison      | ⏳ ReIdentifier in worker scope; UI pending                                                   |
-| 10    | Go backend, auth, PostGIS, object storage         | 🔄 delegated to a subagent (services/api), **uncommitted work in progress on disk**           |
-| 11    | Sync, privacy, permissions, provenance            | ⏳ server side in Go agent scope; desktop sync client pending                                 |
-| 12    | Web application                                   | ⏳                                                                                            |
-| 13    | Mobile companion                                  | ⏳                                                                                            |
-| 14    | Integration, performance, accessibility, security | ⏳                                                                                            |
-| 15    | Docs, demo dataset, scientific validation         | ⏳                                                                                            |
+| Phase | Scope                                             | Status                 | Where                                                                         |
+| ----- | ------------------------------------------------- | ---------------------- | ----------------------------------------------------------------------------- |
+| 0     | Foundation                                        | ✅                     | repo scaffold, CI, ADRs 0001–0011                                             |
+| 1     | SQLite, media library, ingestion, playback        | ✅                     | `apps/desktop/src-tauri/src/{db,media,jobs}`, `src/routes/{dives,media}`      |
+| 2     | Camera metadata, dive log, telemetry              | ✅                     | `crates/dive-telemetry`, `src/telemetry.rs`, `TelemetryPanel`, `DepthProfile` |
+| 3     | Worker lifecycle, jobs, adapters                  | ✅                     | `services/ai-worker`, `src/worker_manager.rs`, `src/jobs/worker_jobs.rs`      |
+| 4     | Detection, segmentation, tracking                 | ✅                     | worker adapters (OWLv2, GDINO, SAM 2.1, OpenCV), `analyze_video`              |
+| 5     | Interactive player and encounter timeline         | ✅                     | `VideoPlayer`, `OverlayLayer`, `Timeline`, `EncounterList/Inspector`          |
+| 6     | Taxonomy and biological knowledge                 | ✅                     | BioCLIP/CLIP adapters, `src/taxonomy.rs` (WoRMS/OBIS), `BiologyPanel`         |
+| 7     | Marine Life Passport                              | ✅                     | `src/passport.rs`, `src/routes/passport`                                      |
+| 8     | Projects, sites, plots, persistent entities       | ✅                     | `src/reef.rs`, `src/db/reef.rs`, `src/routes/{projects,sites,reef}`           |
+| 9     | Cross-dive matching, longitudinal comparison      | ✅                     | `reef_match` job, `MatchCandidates`, `ReefComparison`, `/reef/[id]`           |
+| 10    | Go backend, auth, PostGIS, object storage         | ✅                     | `services/api` (73 paths, dev OIDC issuer, MinIO)                             |
+| 11    | Sync, privacy, permissions, provenance            | ✅                     | `src/sync/`, `src/routes/sync`, API authz + location generalization           |
+| 12    | Web application                                   | ✅                     | `apps/web`                                                                    |
+| 13    | Mobile companion                                  | ✅                     | `apps/mobile`                                                                 |
+| 14    | Integration, performance, accessibility, security | ✅ (partial, see gaps) | e2e tests, axe WCAG tests, provenance/privacy tests                           |
+| 15    | Docs, demo data, scientific validation            | ✅                     | `docs/setup/*`, Go seed, `validation.py`, `src/routes/research`               |
 
-## What exists and works (verified by running it)
+## Test results (all actually executed on 2026-12-19)
 
-- **Rust host** (`apps/desktop/src-tauri`): `cargo test` 34 passed, clippy clean.
-  - `db/`: rusqlite + WAL, migrations `0001_init`, `0002_telemetry`; repos for dives (patch with
-    per-field provenance), media, jobs, provenance events, settings, telemetry streams and
-    media↔telemetry alignments.
-  - `media/`: ffprobe summary (GoPro firmware → model, Apple tags, rotation, ISO 6709 GPS,
-    GPMF detection), streaming SHA-256 with cancel, thumbnails, 48-frame filmstrip, 720p proxy
-    (`h264_videotoolbox` → `libx264` fallback) with progress and cancellation.
-  - `jobs/`: persistent job manager (2 concurrent), `job:update`/`media:update` events, cancel,
-    retry, resume on startup; `media_ingest` = hash → duplicate check → thumb/filmstrip →
-    GPMF extraction → proxy. Ingest test with a duplicate copy passes.
-  - `telemetry.rs`: import FIT/UDDF/CSV, extract GPMF from videos, fill empty dive fields with
-    provenance (`DIVE_COMPUTER_FIT`, `CSV`, `GPMF`, …), clock-based auto alignment per video,
-    manual offsets, video-time profiles.
-  - `crates/dive-telemetry`: 45 tests (FIT, UDDF, CSV, GPMF parsers, alignment, summaries).
-  - Commands registered in `lib.rs` (library, dives, media, jobs, telemetry, worker_health).
-- **Desktop UI** (`apps/desktop/src`): svelte-check and eslint clean, `vite build` succeeds.
-  Routes: `/dives`, `/dives/[id]` (dive log form with provenance labels, footage grid, import
-  dialog), `/media`, `/media/[id]` (workstation: frame-accurate player, filmstrip timeline,
-  inspector with relink/reprocess/remove/sharing/history), `/jobs`, `/settings`.
-  Tokens in `src/lib/styles/tokens.css` (light/dark). `tauri dev` launched successfully with
-  `REEFCHRONICLE_LIBRARY_DIR` pointing at a scratch dir (migrations applied, window opened).
-- **Shared types** (`packages/shared-types`): domain records, telemetry types, `sampleAt`,
-  formatters.
+| Suite                                                                      | Result                                         |
+| -------------------------------------------------------------------------- | ---------------------------------------------- |
+| `pnpm lint` (prettier, eslint, expo lint, gofmt/vet, ruff, rustfmt/clippy) | pass                                           |
+| `pnpm check` (svelte-check, tsc for all packages and apps)                 | pass, 0 errors                                 |
+| Rust desktop host (`cargo test --workspace`)                               | 57 passed, 8 ignored (opt-in, see below)       |
+| Rust `dive-telemetry` crate                                                | 45 passed, 1 ignored (needs a real GoPro file) |
+| Python worker (`pytest`)                                                   | 58 passed, 2 skipped (ML-gated)                |
+| Python ML tests (`REEFCHRONICLE_ML_TESTS=1 pytest -m ml`)                  | 2 passed (real models, MPS)                    |
+| Go API unit tests (`go test -race ./...`)                                  | pass                                           |
+| Go API integration (`pnpm test:api-integration`, Docker PG + MinIO)        | pass                                           |
+| Vitest: desktop 8, web 11, validation 4, api-client 2                      | all pass                                       |
+| Jest mobile                                                                | 23 passed (5 suites)                           |
+| Playwright web functional                                                  | 5 passed against live API + seed               |
+| Playwright web accessibility (axe, WCAG 2.1 A/AA, light+dark)              | 12 passed after contrast fixes                 |
+| `pnpm build` (web, desktop frontend, API binary)                           | pass                                           |
+| Ignored Rust: worker health / long-lived worker round trips                | pass                                           |
+| Ignored Rust: analyze_video e2e (mock adapters, real worker)               | pass                                           |
+| Ignored Rust: reef_match e2e (real worker)                                 | pass                                           |
+| Ignored Rust: real-model analysis on CC clip (MPS)                         | pass (3 encounters, 73 s for 6 s of video)     |
+| Ignored Rust: WoRMS/OBIS live lookup                                       | pass                                           |
+| Ignored Rust: live sync round trip against local API                       | pass                                           |
+| Ignored Rust: `definition_of_completion` (all 20 steps)                    | pass (248 s)                                   |
+| Playwright web: desktop-synced dive renders for owner, 404 anonymous       | pass                                           |
 
-## Verification gaps (be honest about these)
+## End-to-end verification (`pnpm test:e2e:desktop`)
 
-- The UI was only launched, not clicked through: no import/playback run was observed in the
-  real window yet. Backend paths are covered by Rust tests. Add Playwright (Phase 14) with a
-  mocked `invoke` layer.
-- Synthetic test videos were generated at `scratchpad/videos/` (GX010001.MP4, a byte-identical
-  copy, clip2.mov) but not yet imported through the app.
-- No real GoPro file was available, so GPMF extraction from MP4 is only tested on the negative
-  path; the KLV parser itself is fixture-tested.
+`apps/desktop/src-tauri/src/e2e_workflow.rs` walks all twenty steps of requirement 29 with the
+real host code, the real worker and models on MPS, WoRMS and the live API, and writes
+`$TMPDIR/reefchronicle-e2e-report.json`. Honest scope: the two "dives" are halves of one CC
+clip; the dive-computer CSV is a hand-written test file; the detector found fish but no coral
+in this clip, so the reef steps use an explicit, recorded "mark as reef feature"
+reclassification.
 
-## Exact next steps (resume here)
+Result of the final run (248 s total), all 20 steps passed:
 
-1. **Wire the written telemetry components** (both compile, neither is mounted yet):
-   - `apps/desktop/src/routes/dives/[id]/+page.svelte`: add
-     `<TelemetryPanel diveId={id} {media} />` between the Footage and Dive log panels
-     (`import TelemetryPanel from '$lib/components/TelemetryPanel.svelte'`).
-   - `apps/desktop/src/routes/media/[id]/+page.svelte`: load `mediaTelemetry(id)` in the
-     `$effect`, keep `profiles` in state, render `<DepthProfile {profiles} duration={…}
-{currentTime} onseek={(t) => player?.seek(t)} onoffset={async (s, o) => {
-await setTelemetryAlignment(id, s, o); profiles = await mediaTelemetry(id); }}
-onsuggest={(s) => suggestTelemetryAlignment(id, s)} />` under the `<Timeline>`, replacing
-     the placeholder text; show depth/temp in the player status chip.
-2. Run `pnpm check && pnpm --filter @reefchronicle/desktop lint && cargo test
---manifest-path apps/desktop/src-tauri/Cargo.toml`, commit Phase 2, update this file.
-3. **Collect subagent output.** Two forks were still running when the session stopped:
-   - Python worker (`services/ai-worker/**`, `docs/ai/models.md`): protocol v1 jobs/events,
-     adapters (mock + Grounding DINO/OWLv2, SAM 2.1, DINOv2, BioCLIP/CLIP, ReIdentifier),
-     `uv sync --extra ml`, real-inference verification on MPS. Check `git status
-services/ai-worker`, run `uv run --directory services/ai-worker pytest` and `ruff check`,
-     read its README, then commit.
-   - Go backend (`services/api/**`, `infra/docker`, `packages/api-client/src/schema.d.ts`,
-     `docs/api`, `docs/adr/0011-dev-oidc-issuer.md`, `.env.example` additions): migrations,
-     modules, dev OIDC issuer, authz, sync, S3 pre-signed URLs, seed, tests. Check `git status
-services/api`, run `go -C services/api test -race ./...` (integration tests need
-     `TEST_DATABASE_URL`, infra via `pnpm dev:infra`), `pnpm generate:api`, then commit.
-     Neither agent runs git; anything they produced is uncommitted on disk.
-4. Phase 3 host side: replace `worker.rs` one-shot health with a long-lived `WorkerManager`
-   (spawn once, request/response map, forward `job.*` events to `JobManager` records, job
-   workspaces under `<library>/jobs/<job_id>`), plus commands `analyze_media`,
-   `hardware_info`, `models_list/install`, `adapters_list`.
-5. Phases 4–5 UI: migration `0003_analysis` (analysis_runs, video_tracks, encounters,
-   taxonomic_identifications, taxa, biological_facts), load `tracks/<id>.json` via a command,
-   overlay snippet in `VideoPlayer` (outline / fill / spotlight / bbox / none; polygons are
-   normalized so multiply by the rendered rect), encounter markers in `Timeline`, encounter
-   list with thumbnails, click-to-segment via `segment_point`, identification panel with
-   per-rank confidence and correction UI (append-only identifications + reviews).
-6. Then Phases 6–9 (taxonomy cache + WoRMS/OBIS through the API with desktop cache, passport,
-   projects/sites/plots/entities, matching + longitudinal view), 10–11 (desktop sync client
-   with outbox/idempotency/conflicts, PKCE loopback login), 12 web (Tailwind + daisyUI), 13
-   mobile, 14 QA, 15 docs/demo/validation module.
+| Step                       | Outcome                                                                                                                                                                  |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1 Launch                   | worker 0.2.0 on MPS, real adapters (`mock: false`)                                                                                                                       |
+| 2–3 Dive + import          | 2 dives; SHA-256, thumbnail, filmstrip and 720p proxy generated                                                                                                          |
+| 4 Metadata                 | 1920×1080, recording time from the container; no camera GPS (correctly empty); CSV filled duration, max/avg depth, temperature; clock alignment offset 30 s              |
+| 5 Play                     | proxy file present (what the webview plays)                                                                                                                              |
+| 6–8 Detect, track, markers | 4 + 4 encounters, 175 track keyframes with polygons in dive A, 239 s of model time for 18.8 s of video                                                                   |
+| 9–11 Select + identify     | per-rank scores, shown as "Tetraodontiformes (order)" because species (Odonus niger, 0.48) and genus were below threshold; `calibrated: false`                           |
+| 12 Biology                 | WoRMS AphiaID 10332, sourced facts; 9 of 10 fields explicitly unknown                                                                                                    |
+| 13 Passport                | confirmed sighting added (`USER_CONFIRMED`; the AI proposal kept as `AI_UNVERIFIED`)                                                                                     |
+| 14 Reef observation        | animal sighting refused; explicit reclassification; plot P01, entity COR-0001, depth 12.5 m from telemetry                                                               |
+| 15 Candidates              | three ranked lists (appearance 66, combined 66, location 100) with component scores, all UNVERIFIED                                                                      |
+| 16 Longitudinal            | COR-0001 history: 2027-07-14 and 2028-01-14                                                                                                                              |
+| 17 Sync                    | 17 records applied, 0 conflicts, 0 rejected; unselected dive B not uploaded                                                                                              |
+| 18–19 Web/mobile data      | API returns the dive and its 4 encounters to the owner; Playwright confirms the web page renders it (`apps/web/e2e/desktop-sync.spec.ts`) and that it is 404 anonymously |
+| 20 Original local          | no original upload, no local path on the server, file still on disk                                                                                                      |
 
-## Architectural decisions (this session)
+Mobile reads the same API endpoints (verified by the mobile agent with a real token) but was not
+run on a device against this dive.
 
-1. SQLite lives in the Rust host (rusqlite, bundled, WAL). The frontend only calls commands.
-2. Library layout: `<root>/reefchronicle.sqlite`, `derived/<asset>/{thumb,filmstrip,proxy}`,
-   `jobs/<job>/`, `models/`, `telemetry/<stream>.json`; root = `REEFCHRONICLE_LIBRARY_DIR` or
-   the app-data dir. Originals are never copied.
-3. FFmpeg is an external binary (PATH, Homebrew dirs, or `REEFCHRONICLE_FFMPEG`/`FFPROBE`).
-   Proxies preserve timestamps so proxy time == original time; the worker should analyze the
-   proxy when present.
-4. Playback via Tauri asset protocol; originals are added to the scope dynamically.
-5. Worker protocol v1 extended additively with jobs and events (long-lived worker).
-6. Model choices (Apple Silicon first): Grounding DINO tiny / OWLv2, SAM 2.1 hiera tiny via
-   transformers, DINOv2 small, BioCLIP via open_clip, CLIP fallback. ML deps are an optional
-   extra; CI runs mock adapters only.
-7. UUIDv7 ids everywhere; readable entity codes allocated by the creator, verified per
-   project on sync.
-8. Dev auth: embedded dev OIDC issuer in the Go API behind `AUTH_MODE=dev`, refused in
-   production (ADR-0011, written by the Go agent).
-9. Telemetry: `telemetry_t = video_t + offset_s`; camera streams (GPMF) use offset 0, method
-   `CAMERA`; dive-computer streams get `AUTO_CLOCK` from `recorded_at` vs `started_at`, user
-   edits become `MANUAL`. Dive-log fields are filled only when empty unless the user chooses
-   "Overwrite log"; `water_temp_c` = minimum (bottom) temperature.
-10. ESLint rule `svelte/no-navigation-without-resolve` is off for the desktop SPA (no base
-    path).
+## Bugs found and fixed by the end-to-end runs
 
-## Test results
+- Confirming an AI identification edited the AI record (state → USER_CONFIRMED). Now a new user
+  identification supersedes it; the AI proposal stays `AI_UNVERIFIED`. The API rejected the old
+  behaviour, which is how it was found.
+- Animal sightings could be turned into persistent reef entities. Now refused unless the
+  encounter is a reef feature; reclassification is an explicit, provenance-recorded action.
+- The API returned 500 when a synced record referenced a missing parent; now 422.
+- Light-theme teal text failed WCAG AA contrast (3.9:1); now `#22736f` (≈5.4:1) on web and desktop.
 
-- 2026-12-19 Phase 0 baseline: pnpm check ✅, test:js ✅ (6), go test ✅, pytest ✅ (14), cargo test ✅.
-- 2026-12-19 Phase 1/2: `cargo test` ✅ 34 passed, 1 ignored (worker round-trip); clippy ✅;
-  dive-telemetry crate ✅ 45 passed; desktop `svelte-check` ✅ 0 errors; eslint ✅; vitest ✅ (2);
-  `vite build` ✅; `tauri dev` launched ✅.
+## Not verified / known limitations
 
-## Known bugs
+- **No manual UI walk-through.** The desktop app was launched (`tauri dev`) but not clicked
+  through; the e2e test calls the same Rust functions the commands call. Web is verified by
+  Playwright; mobile by Jest and API checks, not on a simulator or device.
+- **Coral detection** on real footage was not demonstrated: the available CC clips show fish
+  over reef, and OWLv2 returned fish only. Coral prompts and the reef pipeline work, but no
+  coral clip was tested.
+- **Track geometry is not synced**: the API stores each track's first box and time span, not
+  per-frame shapes, so web/mobile overlays hold one box per track. The desktop has full masks.
+- **Google Drive** is implemented and tested against a fake Drive server only (no OAuth client).
+- **CUDA** code paths were not run (no NVIDIA hardware).
+- **GPMF positive path**: no real GoPro file with telemetry was available.
+- **Release packaging**: the worker is not bundled as a Tauri sidecar; release builds need
+  `REEFCHRONICLE_WORKER_CMD`. `pnpm build:desktop-app` was not run.
+- Pulled server changes are stored (`remote_records`) but not merged into local records beyond
+  conflict resolution. Sync does not delete remote data when a dive is unselected.
+- SAM 2 tracking speed: about 15 GPU-seconds per tracked second per encounter at 480 px on M5.
+- BioCLIP rarely reaches species level on small crops (identifications stay at order/family).
+- The web shows dive times in the viewer's time zone, not the dive's recorded time zone.
+- The e2e runs leave demo dives owned by `dev-diver` in the dev database (`pnpm infra:reset` clears them).
+- Web: review queue spans all visible organizations; bucket list has no taxon picker; OSM tiles
+  are fetched live; logout does not end the issuer session.
+- Mobile: native map, Android auth redirect and video need a development build.
 
-- None recorded. Watch: `tauri-plugin-dialog` Rust crate was bumped to 2.9 to match the npm
-  plugin (`cargo add tauri-plugin-dialog@2.9`); confirm `cargo build` after `Cargo.lock` update.
+## Blockers needing the owner
 
-## Blockers
+- Google OAuth "Desktop app" client ID/secret to verify Drive import against Google
+  (`docs/setup/google-drive.md`).
+- A production OIDC issuer and S3 bucket for any deployment (not requested; nothing deployed).
+- Underwater footage with coral (ideally the same colonies on two dates) and, for research, an
+  independently established ground truth.
 
-- Google Drive import needs Google OAuth client credentials (not available). Plan: implement
-  the provider boundary (`source = GOOGLE_DRIVE`, `source_ref = file id`) with a fake provider
-  test and document setup.
-- No real GoPro/underwater footage on this machine for end-to-end verification; the worker
-  agent was asked to fetch a short CC-licensed clip into `fixtures/real/` (gitignored).
+## Architectural decisions
+
+ADRs 0001–0014 in `docs/adr/`. Added this session: 0011 dev OIDC issuer, 0012 desktop SQLite in
+the Rust host, 0013 offline-first sync, 0014 default model adapters. Other notes:
+
+- Worker venv: always `uv run --no-sync` once the `ml` extra is installed (plain `uv run`
+  uninstalls it). The desktop host does this automatically.
+- Mock (demonstration) results are flagged at every layer and never sync.
+- Identifications, reviews, provenance and match decisions are append-only.
+- Telemetry: `telemetry_t = video_t + offset_s`; camera GPMF offset 0; dive computers aligned by
+  clock, adjustable.
+
+## Exact next steps
+
+1. Manual pass through the desktop UI with real dive footage (import, analysis, review,
+   passport, reef observation, sync), fixing any UX issues found.
+2. Obtain coral footage (two dates, same plot) and verify coral detection prompts; tune
+   `detection_threshold` and categories if needed.
+3. Sync per-frame track geometry (new API field or object-storage JSON) so web/mobile overlays
+   follow shapes.
+4. Package the worker as a Tauri sidecar with a relocatable Python env; run
+   `pnpm build:desktop-app`.
+5. Run the mobile app on iOS/Android development builds against the API.
+6. Merge pulled remote records (others' reviews, entity updates) into the local reef views.
