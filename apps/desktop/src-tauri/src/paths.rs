@@ -62,7 +62,6 @@ impl LibraryPaths {
     pub fn jobs_dir(&self) -> PathBuf {
         self.root.join("jobs")
     }
-    #[allow(dead_code)]
     pub fn job_dir(&self, job_id: &str) -> PathBuf {
         self.jobs_dir().join(job_id)
     }

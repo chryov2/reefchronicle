@@ -49,6 +49,7 @@ pub async fn assign_media_dive(
     dive_id: Option<String>,
 ) -> AppResult<MediaAsset> {
     media::assign_dive(&state.db, &id, dive_id.as_deref())?;
+    crate::db::analysis::set_encounter_dive(&state.db, &id, dive_id.as_deref())?;
     // Camera telemetry extracted from this file follows it to the new dive.
     for stream in crate::db::telemetry::list_for_media(&state.db, &id)? {
         crate::db::telemetry::set_dive(&state.db, &stream.id, dive_id.as_deref())?;

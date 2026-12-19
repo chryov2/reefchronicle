@@ -18,7 +18,6 @@ pub enum AppError {
     #[error("{0}")]
     Ffmpeg(String),
     #[error("{0}")]
-    #[allow(dead_code)]
     Worker(String),
     #[error("{0}")]
     Internal(String),

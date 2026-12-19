@@ -1,5 +1,6 @@
 //! Local SQLite database owned by the Rust host. The frontend never opens it directly.
 
+pub mod analysis;
 pub mod dives;
 pub mod jobs;
 pub mod media;
@@ -21,6 +22,10 @@ const MIGRATIONS: &[(&str, &str)] = &[
     (
         "0002_telemetry",
         include_str!("migrations/0002_telemetry.sql"),
+    ),
+    (
+        "0003_analysis",
+        include_str!("migrations/0003_analysis.sql"),
     ),
 ];
 
@@ -123,10 +128,10 @@ mod tests {
         let db = Db::open_in_memory().unwrap();
         assert_eq!(
             db.applied_migrations().unwrap(),
-            vec!["0001_init", "0002_telemetry"]
+            vec!["0001_init", "0002_telemetry", "0003_analysis"]
         );
         db.migrate().unwrap();
-        assert_eq!(db.applied_migrations().unwrap().len(), 2);
+        assert_eq!(db.applied_migrations().unwrap().len(), 3);
         let conn = db.lock();
         let n: i64 = conn
             .query_row("SELECT COUNT(*) FROM media_assets", [], |r| r.get(0))

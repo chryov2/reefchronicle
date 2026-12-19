@@ -1,3 +1,4 @@
+mod analysis;
 mod commands;
 mod db;
 mod error;
@@ -7,6 +8,7 @@ mod paths;
 mod state;
 mod telemetry;
 mod worker;
+mod worker_manager;
 
 use std::sync::Arc;
 
@@ -50,7 +52,26 @@ fn init_state(app: &tauri::AppHandle) -> Result<AppState, String> {
         }
     });
     let ffmpeg = Arc::new(RwLock::new(None));
+    let event_handle = app.clone();
+    let worker = worker_manager::WorkerManager::new(
+        paths.clone(),
+        Arc::new(move |ev| {
+            let _ = event_handle.emit("worker:event", ev);
+        }),
+    );
     let manager = JobManager::new(db.clone(), paths.clone(), emit, 2);
+    let worker_runner: Arc<dyn jobs::JobRunner> = Arc::new(jobs::worker_jobs::WorkerJobRunner {
+        worker: worker.clone(),
+    });
+    for kind in [
+        jobs::worker_jobs::ANALYZE,
+        jobs::worker_jobs::TRACK_OBJECT,
+        jobs::worker_jobs::SEGMENT_POINT,
+        jobs::worker_jobs::MODEL_INSTALL,
+        jobs::worker_jobs::MATCH_CANDIDATES,
+    ] {
+        manager.register(kind, worker_runner.clone());
+    }
     manager.register(
         jobs::ingest::KIND,
         Arc::new(jobs::ingest::IngestRunner {
@@ -63,6 +84,7 @@ fn init_state(app: &tauri::AppHandle) -> Result<AppState, String> {
         ffmpeg,
         ffmpeg_error: Arc::new(RwLock::new(None)),
         jobs: manager,
+        worker,
     })
 }
 
@@ -139,7 +161,36 @@ pub fn run() {
             commands::telemetry::suggest_telemetry_alignment,
             commands::telemetry::apply_telemetry_to_dive,
             commands::telemetry::delete_telemetry,
+            commands::analysis::worker_status,
+            commands::analysis::worker_health_live,
+            commands::analysis::worker_hardware,
+            commands::analysis::worker_models,
+            commands::analysis::worker_adapters,
+            commands::analysis::worker_restart,
+            commands::analysis::install_model,
+            commands::analysis::analyze_media,
+            commands::analysis::track_object,
+            commands::analysis::analysis_runs,
+            commands::analysis::list_encounters,
+            commands::analysis::dive_encounters,
+            commands::analysis::get_encounter,
+            commands::analysis::list_tracks,
+            commands::analysis::track_geometry,
+            commands::analysis::review_identification,
+            commands::analysis::identification_history,
+            commands::analysis::encounter_reviews,
+            commands::analysis::set_encounter_notes,
+            commands::analysis::set_encounter_passport,
+            commands::analysis::delete_encounter,
+            commands::analysis::get_detection_categories,
+            commands::analysis::set_detection_categories,
         ])
-        .run(tauri::generate_context!())
-        .expect("error while running ReefChronicle desktop");
+        .build(tauri::generate_context!())
+        .expect("error while building ReefChronicle desktop")
+        .run(|app, event| {
+            if let tauri::RunEvent::ExitRequested { .. } = event {
+                let worker = app.state::<AppState>().worker.clone();
+                tauri::async_runtime::block_on(async move { worker.shutdown().await });
+            }
+        });
 }

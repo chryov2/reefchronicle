@@ -1,6 +1,7 @@
 //! Tauri commands: the only surface the Svelte frontend can call. Every command returns small
 //! JSON; large data (video, frames, masks) stays on disk and is referenced by path.
 
+pub mod analysis;
 pub mod dives;
 pub mod jobs;
 pub mod library;

@@ -9,6 +9,7 @@ use crate::db::Db;
 use crate::jobs::JobManager;
 use crate::media::ffmpeg::Ffmpeg;
 use crate::paths::LibraryPaths;
+use crate::worker_manager::WorkerManager;
 
 pub struct AppState {
     pub db: Db,
@@ -17,6 +18,7 @@ pub struct AppState {
     pub ffmpeg: Arc<RwLock<Option<Ffmpeg>>>,
     pub ffmpeg_error: Arc<RwLock<Option<String>>>,
     pub jobs: Arc<JobManager>,
+    pub worker: Arc<WorkerManager>,
 }
 
 #[derive(Debug, Clone, Serialize)]

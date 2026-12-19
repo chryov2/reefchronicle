@@ -4,6 +4,7 @@
 //! the app starts. Progress is pushed to the frontend as `job:update` events.
 
 pub mod ingest;
+pub mod worker_jobs;
 
 use std::collections::HashMap;
 use std::future::Future;
@@ -156,6 +157,19 @@ impl JobManager {
         self.emit_job(&job);
         self.spawn(job.clone());
         Ok(job)
+    }
+
+    /// True when a queued or running job of `kind` exists for the subject.
+    pub fn has_active_for(&self, subject_type: &str, subject_id: &str, kind: &str) -> bool {
+        repo::unfinished(&self.db)
+            .map(|jobs| {
+                jobs.iter().any(|j| {
+                    j.kind == kind
+                        && j.subject_type.as_deref() == Some(subject_type)
+                        && j.subject_id.as_deref() == Some(subject_id)
+                })
+            })
+            .unwrap_or(false)
     }
 
     pub fn running_count(&self) -> usize {

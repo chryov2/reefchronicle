@@ -4,7 +4,6 @@ use serde_json::Value;
 use super::{Db, now};
 use crate::error::AppResult;
 
-#[allow(dead_code)]
 pub fn get(db: &Db, key: &str) -> AppResult<Option<Value>> {
     let conn = db.lock();
     let raw: Option<String> = conn
