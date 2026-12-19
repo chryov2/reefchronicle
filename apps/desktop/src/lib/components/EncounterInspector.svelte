@@ -11,6 +11,7 @@
 	import { ui } from '$lib/state/ui.svelte';
 	import Icon from './Icon.svelte';
 	import BiologyPanel from './BiologyPanel.svelte';
+	import ObservationPanel from './ObservationPanel.svelte';
 
 	let { encounter, onseek }: { encounter: Encounter; onseek?: (t: number) => void } = $props();
 
@@ -354,6 +355,8 @@
 			><Icon name="trash" size={12} /> Remove encounter</button
 		>
 	</section>
+
+	<ObservationPanel {encounter} />
 </div>
 
 <style>

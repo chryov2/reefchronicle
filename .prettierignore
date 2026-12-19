@@ -23,3 +23,7 @@ apps/mobile/expo-env.d.ts
 
 # Generated from services/api/openapi/generate.py
 services/api/openapi.yaml
+
+# Playwright output
+test-results/
+playwright-report/

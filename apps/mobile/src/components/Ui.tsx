@@ -42,7 +42,11 @@ export function Screen({
 			contentContainerStyle={inner}
 			refreshControl={
 				onRefresh ? (
-					<RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={t.accent} />
+					<RefreshControl
+						refreshing={!!refreshing}
+						onRefresh={onRefresh}
+						tintColor={t.accent}
+					/>
 				) : undefined
 			}
 		>
@@ -61,7 +65,11 @@ export function H2({ children, style }: { children: ReactNode; style?: StyleProp
 }
 export function Muted({ children, small }: { children: ReactNode; small?: boolean }) {
 	const t = useTheme();
-	return <Text style={{ color: t.muted, fontSize: small ? 12 : 14, lineHeight: small ? 16 : 20 }}>{children}</Text>;
+	return (
+		<Text style={{ color: t.muted, fontSize: small ? 12 : 14, lineHeight: small ? 16 : 20 }}>
+			{children}
+		</Text>
+	);
 }
 export function Body({ children }: { children: ReactNode }) {
 	const t = useTheme();
@@ -109,7 +117,9 @@ export function Badge({ children, tone = 'neutral' }: { children: ReactNode; ton
 	const c = colors[tone];
 	return (
 		<View style={[styles.badge, { backgroundColor: c.bg }]}>
-			<Text style={{ color: c.fg, fontSize: 11, fontWeight: '700', letterSpacing: 0.3 }}>{children}</Text>
+			<Text style={{ color: c.fg, fontSize: 11, fontWeight: '700', letterSpacing: 0.3 }}>
+				{children}
+			</Text>
 		</View>
 	);
 }
@@ -149,7 +159,14 @@ export function Button({
 	accessibilityLabel?: string;
 }) {
 	const t = useTheme();
-	const bg = kind === 'primary' ? t.accent : kind === 'danger' ? t.coralSoft : kind === 'ghost' ? 'transparent' : t.panel;
+	const bg =
+		kind === 'primary'
+			? t.accent
+			: kind === 'danger'
+				? t.coralSoft
+				: kind === 'ghost'
+					? 'transparent'
+					: t.panel;
 	const fg = kind === 'primary' ? t.accentContrast : kind === 'danger' ? t.danger : t.text;
 	return (
 		<Pressable
@@ -160,12 +177,19 @@ export function Button({
 			accessibilityState={{ disabled: !!disabled || !!busy, busy: !!busy }}
 			style={({ pressed }) => [
 				styles.button,
-				{ backgroundColor: bg, borderColor: kind === 'secondary' ? t.border : 'transparent' },
+				{
+					backgroundColor: bg,
+					borderColor: kind === 'secondary' ? t.border : 'transparent'
+				},
 				(disabled || busy) && { opacity: 0.5 },
 				pressed && { opacity: 0.8 }
 			]}
 		>
-			{busy ? <ActivityIndicator color={fg} /> : <Text style={{ color: fg, fontWeight: '600', fontSize: 15 }}>{title}</Text>}
+			{busy ? (
+				<ActivityIndicator color={fg} />
+			) : (
+				<Text style={{ color: fg, fontWeight: '600', fontSize: 15 }}>{title}</Text>
+			)}
 		</Pressable>
 	);
 }
@@ -196,7 +220,11 @@ export function EmptyState({
 				<Text style={{ fontSize: 22 }}>🐠</Text>
 			</View>
 			<Text style={[styles.h2, { color: t.text, textAlign: 'center' }]}>{title}</Text>
-			{description ? <Text style={{ color: t.muted, textAlign: 'center', lineHeight: 20 }}>{description}</Text> : null}
+			{description ? (
+				<Text style={{ color: t.muted, textAlign: 'center', lineHeight: 20 }}>
+					{description}
+				</Text>
+			) : null}
 			{action}
 		</View>
 	);
@@ -205,7 +233,10 @@ export function EmptyState({
 export function ErrorView({ message, onRetry }: { message: string; onRetry?: () => void }) {
 	const t = useTheme();
 	return (
-		<View style={[styles.errorBox, { borderColor: t.danger, backgroundColor: t.coralSoft }]} accessibilityRole="alert">
+		<View
+			style={[styles.errorBox, { borderColor: t.danger, backgroundColor: t.coralSoft }]}
+			accessibilityRole="alert"
+		>
 			<Text style={{ color: t.danger, fontWeight: '600' }}>Something went wrong</Text>
 			<Text style={{ color: t.text, marginTop: 4 }}>{message}</Text>
 			{onRetry ? (
@@ -231,8 +262,19 @@ export function StatTile({ label, value, hint }: { label: string; value: string;
 	const t = useTheme();
 	return (
 		<View style={[styles.tile, { backgroundColor: t.panel, borderColor: t.border }]}>
-			<Text style={{ color: t.muted, fontSize: 12, textTransform: 'uppercase', letterSpacing: 0.6 }}>{label}</Text>
-			<Text style={{ color: t.text, fontSize: 24, fontWeight: '700', marginTop: 2 }}>{value}</Text>
+			<Text
+				style={{
+					color: t.muted,
+					fontSize: 12,
+					textTransform: 'uppercase',
+					letterSpacing: 0.6
+				}}
+			>
+				{label}
+			</Text>
+			<Text style={{ color: t.text, fontSize: 24, fontWeight: '700', marginTop: 2 }}>
+				{value}
+			</Text>
 			{hint ? <Text style={{ color: t.faint, fontSize: 12 }}>{hint}</Text> : null}
 		</View>
 	);
@@ -248,7 +290,9 @@ export function KV({ label, value }: { label: string; value: ReactNode }) {
 		<View style={styles.kv}>
 			<Text style={{ color: t.muted, fontSize: 13, flex: 1 }}>{label}</Text>
 			{typeof value === 'string' || typeof value === 'number' ? (
-				<Text style={{ color: t.text, fontSize: 13, flex: 2, textAlign: 'right' }}>{value}</Text>
+				<Text style={{ color: t.text, fontSize: 13, flex: 2, textAlign: 'right' }}>
+					{value}
+				</Text>
 			) : (
 				<View style={{ flex: 2, alignItems: 'flex-end' }}>{value}</View>
 			)}
@@ -258,14 +302,27 @@ export function KV({ label, value }: { label: string; value: ReactNode }) {
 
 export function Divider() {
 	const t = useTheme();
-	return <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: t.border, marginVertical: space.md }} />;
+	return (
+		<View
+			style={{
+				height: StyleSheet.hairlineWidth,
+				backgroundColor: t.border,
+				marginVertical: space.md
+			}}
+		/>
+	);
 }
 
 const styles = StyleSheet.create({
 	h1: { fontSize: 26, fontWeight: '700', letterSpacing: -0.3, marginBottom: space.sm },
 	h2: { fontSize: 17, fontWeight: '600', marginBottom: space.xs },
 	card: { borderWidth: 1, borderRadius: radius.lg, padding: space.md, marginBottom: space.md },
-	badge: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.pill, alignSelf: 'flex-start' },
+	badge: {
+		paddingHorizontal: 8,
+		paddingVertical: 3,
+		borderRadius: radius.pill,
+		alignSelf: 'flex-start'
+	},
 	button: {
 		minHeight: TOUCH,
 		paddingHorizontal: space.lg,
@@ -274,9 +331,26 @@ const styles = StyleSheet.create({
 		alignItems: 'center',
 		justifyContent: 'center'
 	},
-	center: { alignItems: 'center', justifyContent: 'center', padding: space.xl, gap: space.sm, minHeight: 160 },
-	glyph: { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' },
-	errorBox: { borderWidth: 1, borderRadius: radius.md, padding: space.md, marginBottom: space.md },
+	center: {
+		alignItems: 'center',
+		justifyContent: 'center',
+		padding: space.xl,
+		gap: space.sm,
+		minHeight: 160
+	},
+	glyph: {
+		width: 52,
+		height: 52,
+		borderRadius: 26,
+		alignItems: 'center',
+		justifyContent: 'center'
+	},
+	errorBox: {
+		borderWidth: 1,
+		borderRadius: radius.md,
+		padding: space.md,
+		marginBottom: space.md
+	},
 	tile: { flex: 1, minWidth: 140, borderWidth: 1, borderRadius: radius.lg, padding: space.md },
 	row: { flexDirection: 'row', alignItems: 'center', gap: space.sm, flexWrap: 'wrap' },
 	kv: { flexDirection: 'row', justifyContent: 'space-between', paddingVertical: 5, gap: space.sm }

@@ -58,11 +58,16 @@ export class ResponseCache {
 	async swr<T>(
 		key: string,
 		fetcher: () => Promise<T>,
-		opts: { maxAgeMs?: number; onStale?: (v: T, storedAt: number) => void; online?: boolean } = {}
+		opts: {
+			maxAgeMs?: number;
+			onStale?: (v: T, storedAt: number) => void;
+			online?: boolean;
+		} = {}
 	): Promise<{ value: T; stale: boolean; storedAt: number }> {
 		const cached = await this.get<T>(key);
 		if (cached) opts.onStale?.(cached.value, cached.storedAt);
-		const fresh = cached && opts.maxAgeMs != null && this.now() - cached.storedAt < opts.maxAgeMs;
+		const fresh =
+			cached && opts.maxAgeMs != null && this.now() - cached.storedAt < opts.maxAgeMs;
 		if (fresh || opts.online === false) {
 			if (cached) return { value: cached.value, stale: !fresh, storedAt: cached.storedAt };
 		}
@@ -109,7 +114,11 @@ export class MutationQueue {
 		await this.storage.setItem(QUEUE_KEY, JSON.stringify(items));
 	}
 
-	async enqueue(kind: string, payload: Record<string, unknown>, id = uuid()): Promise<QueuedMutation> {
+	async enqueue(
+		kind: string,
+		payload: Record<string, unknown>,
+		id = uuid()
+	): Promise<QueuedMutation> {
 		const items = await this.list();
 		const m: QueuedMutation = { id, kind, payload, queuedAt: this.now(), attempts: 0 };
 		items.push(m);
@@ -128,7 +137,11 @@ export class MutationQueue {
 	async replay(
 		replayer: Replayer,
 		isTransient: (e: unknown) => boolean
-	): Promise<{ applied: string[]; rejected: { id: string; error: string }[]; remaining: number }> {
+	): Promise<{
+		applied: string[];
+		rejected: { id: string; error: string }[];
+		remaining: number;
+	}> {
 		const applied: string[] = [];
 		const rejected: { id: string; error: string }[] = [];
 		let items = await this.list();

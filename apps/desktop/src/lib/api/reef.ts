@@ -15,7 +15,8 @@ import { call } from './client';
 // Projects
 export const listProjects = () => call<Project[]>('list_projects');
 export const getProject = (id: string) => call<Project>('get_project', { id });
-export const createProject = (project: Partial<Project>) => call<Project>('create_project', { project });
+export const createProject = (project: Partial<Project>) =>
+	call<Project>('create_project', { project });
 export const updateProject = (id: string, patch: Partial<Project>) =>
 	call<Project>('update_project', { id, patch });
 export const deleteProject = (id: string) => call<void>('delete_project', { id });
@@ -30,14 +31,20 @@ export const deleteSite = (id: string) => call<void>('delete_site', { id });
 
 // Plots and surveys
 export const listPlots = (opts: { projectId?: string; siteId?: string } = {}) =>
-	call<MonitoringPlot[]>('list_plots', { projectId: opts.projectId ?? null, siteId: opts.siteId ?? null });
+	call<MonitoringPlot[]>('list_plots', {
+		projectId: opts.projectId ?? null,
+		siteId: opts.siteId ?? null
+	});
 export const createPlot = (projectId: string, plot: Partial<MonitoringPlot>) =>
 	call<MonitoringPlot>('create_plot', { projectId, plot });
 export const updatePlot = (id: string, patch: Partial<MonitoringPlot>) =>
 	call<MonitoringPlot>('update_plot', { id, patch });
 export const deletePlot = (id: string) => call<void>('delete_plot', { id });
 export const listSurveys = (opts: { projectId?: string; diveId?: string } = {}) =>
-	call<Survey[]>('list_surveys', { projectId: opts.projectId ?? null, diveId: opts.diveId ?? null });
+	call<Survey[]>('list_surveys', {
+		projectId: opts.projectId ?? null,
+		diveId: opts.diveId ?? null
+	});
 export const createSurvey = (survey: Partial<Survey>) => call<Survey>('create_survey', { survey });
 export const updateSurvey = (id: string, patch: Partial<Survey>) =>
 	call<Survey>('update_survey', { id, patch });
@@ -80,7 +87,8 @@ export const listObservations = (
 		plotId: opts.plotId ?? null,
 		diveId: opts.diveId ?? null
 	});
-export const findMatches = (observationId: string) => call<string>('find_matches', { observationId });
+export const findMatches = (observationId: string) =>
+	call<string>('find_matches', { observationId });
 export const matchProposals = (observationId: string) =>
 	call<MatchProposal[]>('match_proposals', { observationId });
 export const unverifiedMatchProposals = () => call<MatchProposal[]>('unverified_match_proposals');

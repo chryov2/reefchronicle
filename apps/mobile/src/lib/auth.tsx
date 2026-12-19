@@ -14,7 +14,13 @@ import {
 } from 'react';
 import { Platform } from 'react-native';
 import { ApiError, createApi, unwrap, type Api, type Me } from './api';
-import { OIDC_CLIENT_ID, OIDC_ISSUER_URL, OIDC_REDIRECT_PATH, OIDC_REDIRECT_SCHEME, OIDC_SCOPES } from './config';
+import {
+	OIDC_CLIENT_ID,
+	OIDC_ISSUER_URL,
+	OIDC_REDIRECT_PATH,
+	OIDC_REDIRECT_SCHEME,
+	OIDC_SCOPES
+} from './config';
 import { decodeJwtPayload, needsRefresh, tokensFromResponse, type StoredTokens } from './pkce';
 
 WebBrowser.maybeCompleteAuthSession();
@@ -70,10 +76,16 @@ async function saveTokens(t: StoredTokens | null): Promise<void> {
 export function AuthProvider({ children }: { children: ReactNode }) {
 	const discovery = AuthSession.useAutoDiscovery(OIDC_ISSUER_URL);
 	const redirectUri = useMemo(
-		() => AuthSession.makeRedirectUri({ scheme: OIDC_REDIRECT_SCHEME, path: OIDC_REDIRECT_PATH }),
+		() =>
+			AuthSession.makeRedirectUri({ scheme: OIDC_REDIRECT_SCHEME, path: OIDC_REDIRECT_PATH }),
 		[]
 	);
-	const [state, setState] = useState<AuthState>({ status: 'loading', me: null, tokens: null, error: null });
+	const [state, setState] = useState<AuthState>({
+		status: 'loading',
+		me: null,
+		tokens: null,
+		error: null
+	});
 	const tokensRef = useRef<StoredTokens | null>(null);
 	const refreshing = useRef<Promise<string | null> | null>(null);
 
@@ -133,8 +145,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 	const refreshMe = useCallback(async () => {
 		try {
-			const me = await unwrap(api.GET('/me'));
-			setState((s) => ({ ...s, status: 'signedIn', me, tokens: tokensRef.current, error: null }));
+			const me = (await unwrap(api.GET('/me'))) as Me;
+			setState((s) => ({
+				...s,
+				status: 'signedIn',
+				me,
+				tokens: tokensRef.current,
+				error: null
+			}));
 		} catch (e) {
 			if (e instanceof ApiError && e.isAuth) {
 				await setTokens(null);
@@ -202,7 +220,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 			);
 			await refreshMe();
 		} catch (e) {
-			setState((s) => ({ ...s, error: e instanceof Error ? e.message : 'Token exchange failed' }));
+			setState((s) => ({
+				...s,
+				error: e instanceof Error ? e.message : 'Token exchange failed'
+			}));
 		}
 	}, [request, discovery, promptAsync, redirectUri, setTokens, refreshMe]);
 

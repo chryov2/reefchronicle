@@ -46,13 +46,15 @@ export function TrackOverlay({
 				{tracks.map((track) => {
 					const shape = shapeAt(track.keyframes, time);
 					if (!shape || shape.presence === 0) return null;
-					const color = track.color ?? (track.selected ? palette.seafoam300 : palette.ocean300);
+					const color =
+						track.color ?? (track.selected ? palette.seafoam300 : palette.ocean300);
 					const opacity = shape.presence < 1 ? 0.45 : track.selected ? 1 : 0.8;
 					const strokeWidth = track.selected ? 3 : 2;
 					const box = shape.bbox ? boxToPixels(rect, shape.bbox) : null;
-					const usePolygon = mode !== 'bbox' && shape.polygon && shape.polygon.length >= 3;
+					const usePolygon =
+						mode !== 'bbox' && shape.polygon && shape.polygon.length >= 3;
 					return (
-						<Svg key={track.id} opacity={opacity}>
+						<Svg key={track.id} opacity={opacity} testID={`overlay-${track.id}`}>
 							{usePolygon ? (
 								<Polygon
 									points={polygonPoints(rect, shape.polygon!)}

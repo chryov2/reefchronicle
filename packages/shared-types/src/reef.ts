@@ -14,12 +14,7 @@ export type MatchMethod = 'APPEARANCE_ONLY' | 'LOCATION_ONLY' | 'COMBINED';
 export type ProposalStatus = 'UNVERIFIED' | 'CONFIRMED' | 'REJECTED' | 'SUPERSEDED';
 export type ObservationMatchStatus = 'UNMATCHED' | 'PROPOSED' | 'MATCHED' | 'NEW_ENTITY';
 export type ContributionStatus =
-	| 'OFFERED'
-	| 'ACCEPTED'
-	| 'DECLINED'
-	| 'UNDER_REVIEW'
-	| 'REVIEWED'
-	| 'USED';
+	'OFFERED' | 'ACCEPTED' | 'DECLINED' | 'UNDER_REVIEW' | 'REVIEWED' | 'USED';
 
 export const ENTITY_KIND_LABELS: Record<EntityKind, string> = {
 	CORAL_COLONY: 'Coral colony',
@@ -251,7 +246,13 @@ export interface EntityHistory {
 		reviewer_role: string | null;
 		created_at: string;
 	}[];
-	events: { id: string; event_type: string; actor_type: string; details: unknown; created_at: string }[];
+	events: {
+		id: string;
+		event_type: string;
+		actor_type: string;
+		details: unknown;
+		created_at: string;
+	}[];
 }
 
 export interface ProjectImpact {

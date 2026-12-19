@@ -75,7 +75,7 @@ export async function problemFrom(res: Response): Promise<Partial<Problem> | und
 export function createApi(getToken: TokenProvider, baseUrl = API_BASE_URL) {
 	const client = createClient<paths>({ baseUrl });
 	const auth: Middleware = {
-		async onRequest({ request }) {
+		async onRequest({ request }: { request: Request }) {
 			const token = await getToken();
 			if (token) request.headers.set('Authorization', `Bearer ${token}`);
 			request.headers.set('Accept', 'application/json, application/problem+json');
@@ -99,7 +99,10 @@ export async function unwrap<T>(
 	try {
 		r = await call;
 	} catch (e) {
-		throw new ApiError(0, { title: 'Offline', detail: e instanceof Error ? e.message : String(e) });
+		throw new ApiError(0, {
+			title: 'Offline',
+			detail: e instanceof Error ? e.message : String(e)
+		});
 	}
 	if (r.data !== undefined && r.response.ok) return r.data;
 	if (r.response.status === 204) return undefined as T;

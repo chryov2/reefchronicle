@@ -427,6 +427,9 @@ func toProblem(err error) *httpx.Problem {
 		return problem(http.StatusNotFound, "not-found", "The record does not exist or is not visible to you.")
 	case errors.Is(err, httpx.ErrUnauthorized):
 		return problem(http.StatusUnauthorized, "unauthorized", "Authentication is required.")
+	case postgres.IsForeignKeyViolation(err):
+		return problem(http.StatusUnprocessableEntity, "missing-reference",
+			"The change references a record that does not exist on the server (push the parent first).")
 	default:
 		return problem(http.StatusInternalServerError, "internal", "The change could not be applied.")
 	}

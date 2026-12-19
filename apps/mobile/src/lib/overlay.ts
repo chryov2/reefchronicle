@@ -85,7 +85,10 @@ export function shapeAt(keyframes: Keyframe[], t: number, holdS = 0.3): OverlayS
 	}
 	return {
 		bbox: a.bbox && b.bbox ? lerpBox(a.bbox, b.bbox, f) : (a.bbox ?? b.bbox),
-		polygon: a.polygon && b.polygon ? lerpPolygon(a.polygon, b.polygon, f) : (a.polygon ?? b.polygon),
+		polygon:
+			a.polygon && b.polygon
+				? lerpPolygon(a.polygon, b.polygon, f)
+				: (a.polygon ?? b.polygon),
 		presence: 1
 	};
 }

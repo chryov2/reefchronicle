@@ -34,6 +34,7 @@ const MIGRATIONS: &[(&str, &str)] = &[
         include_str!("migrations/0004_taxonomy_passport.sql"),
     ),
     ("0005_reef", include_str!("migrations/0005_reef.sql")),
+    ("0006_sync", include_str!("migrations/0006_sync.sql")),
 ];
 
 #[derive(Clone)]
@@ -135,13 +136,10 @@ mod tests {
         let db = Db::open_in_memory().unwrap();
         assert_eq!(
             db.applied_migrations().unwrap(),
-            vec![
-                "0001_init",
-                "0002_telemetry",
-                "0003_analysis",
-                "0004_taxonomy_passport",
-                "0005_reef"
-            ]
+            MIGRATIONS
+                .iter()
+                .map(|(n, _)| n.to_string())
+                .collect::<Vec<_>>()
         );
         db.migrate().unwrap();
         assert_eq!(db.applied_migrations().unwrap().len(), MIGRATIONS.len());

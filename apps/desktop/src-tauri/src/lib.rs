@@ -8,6 +8,7 @@ mod passport;
 mod paths;
 mod reef;
 mod state;
+mod sync;
 mod taxonomy;
 mod telemetry;
 mod worker;
@@ -203,6 +204,16 @@ pub fn run() {
             commands::taxonomy::bucket_achieve,
             commands::taxonomy::bucket_remove,
             commands::passport::passport,
+            commands::sync::sync_status,
+            commands::sync::sync_set_config,
+            commands::sync::sync_login,
+            commands::sync::sync_logout,
+            commands::sync::sync_select_dive,
+            commands::sync::sync_now,
+            commands::sync::sync_conflicts,
+            commands::sync::sync_resolve_conflict,
+            commands::sync::sync_retry_failed,
+            commands::sync::sync_preview,
             commands::reef::list_projects,
             commands::reef::get_project,
             commands::reef::create_project,

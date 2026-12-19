@@ -1,4 +1,10 @@
-import type { DiveSite, MonitoringPlot, Project, ReefEntity, Survey } from '@reefchronicle/shared-types';
+import type {
+	DiveSite,
+	MonitoringPlot,
+	Project,
+	ReefEntity,
+	Survey
+} from '@reefchronicle/shared-types';
 import * as api from '$lib/api/reef';
 import { onEvent } from '$lib/api/client';
 
@@ -64,7 +70,9 @@ class ReefStore {
 		return this.plots.filter((p) => p.project_id === projectId);
 	}
 	surveysFor(projectId: string, plotId?: string | null) {
-		return this.surveys.filter((s) => s.project_id === projectId && (!plotId || s.plot_id === plotId));
+		return this.surveys.filter(
+			(s) => s.project_id === projectId && (!plotId || s.plot_id === plotId)
+		);
 	}
 	entitiesFor(projectId: string) {
 		return this.entities.filter((e) => e.project_id === projectId);

@@ -8,6 +8,10 @@
 		{ href: '/dives', label: 'Dives', icon: 'dive' as const },
 		{ href: '/media', label: 'All media', icon: 'film' as const },
 		{ href: '/passport', label: 'Passport', icon: 'passport' as const },
+		{ href: '/projects', label: 'Projects', icon: 'project' as const },
+		{ href: '/sites', label: 'Reef sites', icon: 'site' as const },
+		{ href: '/reef', label: 'Reef entities', icon: 'gps' as const },
+		{ href: '/review', label: 'Review', icon: 'check' as const },
 		{ href: '/jobs', label: 'Processing', icon: 'jobs' as const },
 		{ href: '/settings', label: 'Settings', icon: 'settings' as const }
 	];

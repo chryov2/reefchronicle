@@ -7,11 +7,41 @@ export type Sha256 = (input: string) => Promise<ArrayBuffer | Uint8Array>;
 
 const UNRESERVED = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~';
 
+const B64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+
+/** Standard base64 without relying on btoa/Buffer (both vary across RN runtimes). */
+export function base64Encode(bytes: Uint8Array): string {
+	let out = '';
+	for (let i = 0; i < bytes.length; i += 3) {
+		const a = bytes[i]!;
+		const b = bytes[i + 1];
+		const c = bytes[i + 2];
+		const n = (a << 16) | ((b ?? 0) << 8) | (c ?? 0);
+		out += B64[(n >> 18) & 63]! + B64[(n >> 12) & 63]!;
+		out += b == null ? '=' : B64[(n >> 6) & 63]!;
+		out += c == null ? '=' : B64[n & 63]!;
+	}
+	return out;
+}
+
+export function base64Decode(b64: string): Uint8Array {
+	const clean = b64.replace(/[^A-Za-z0-9+/]/g, '');
+	const out: number[] = [];
+	for (let i = 0; i < clean.length; i += 4) {
+		const n =
+			(B64.indexOf(clean[i]!) << 18) |
+			(B64.indexOf(clean[i + 1] ?? 'A') << 12) |
+			(B64.indexOf(clean[i + 2] ?? 'A') << 6) |
+			B64.indexOf(clean[i + 3] ?? 'A');
+		out.push((n >> 16) & 255);
+		if (clean[i + 2] != null) out.push((n >> 8) & 255);
+		if (clean[i + 3] != null) out.push(n & 255);
+	}
+	return new Uint8Array(out);
+}
+
 export function base64UrlEncode(bytes: Uint8Array): string {
-	let bin = '';
-	for (const b of bytes) bin += String.fromCharCode(b);
-	const b64 = typeof btoa === 'function' ? btoa(bin) : Buffer.from(bin, 'binary').toString('base64');
-	return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+	return base64Encode(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
 /** Code verifier of `length` unreserved characters (43–128 per spec). */
@@ -91,9 +121,9 @@ export function decodeJwtPayload(token: string): Record<string, unknown> | null 
 	const part = token.split('.')[1];
 	if (!part) return null;
 	try {
-		const b64 = part.replace(/-/g, '+').replace(/_/g, '/').padEnd(Math.ceil(part.length / 4) * 4, '=');
-		const json = typeof atob === 'function' ? atob(b64) : Buffer.from(b64, 'base64').toString('binary');
-		return JSON.parse(decodeURIComponent(escape(json))) as Record<string, unknown>;
+		const b64 = part.replace(/-/g, '+').replace(/_/g, '/');
+		const json = new TextDecoder().decode(base64Decode(b64));
+		return JSON.parse(json) as Record<string, unknown>;
 	} catch {
 		return null;
 	}

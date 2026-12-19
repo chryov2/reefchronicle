@@ -216,3 +216,10 @@ func Exists(ctx context.Context, q Querier, table, id string) (bool, error) {
 	err := q.QueryRow(ctx, fmt.Sprintf(`SELECT EXISTS (SELECT 1 FROM %s WHERE id = $1 AND deleted_at IS NULL)`, table), id).Scan(&ok)
 	return ok, err
 }
+
+// IsForeignKeyViolation reports whether err is a PostgreSQL foreign-key violation (23503),
+// e.g. a synced record referencing a parent that was never pushed or was rejected.
+func IsForeignKeyViolation(err error) bool {
+	var pgErr *pgconn.PgError
+	return errors.As(err, &pgErr) && pgErr.Code == "23503"
+}

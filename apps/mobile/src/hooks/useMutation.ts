@@ -33,7 +33,10 @@ export async function replayRequest(
 			body: p.body == null ? undefined : JSON.stringify(p.body)
 		});
 	} catch (e) {
-		throw new ApiError(0, { title: 'Offline', detail: e instanceof Error ? e.message : String(e) });
+		throw new ApiError(0, {
+			title: 'Offline',
+			detail: e instanceof Error ? e.message : String(e)
+		});
 	}
 	if (!res.ok) {
 		let problem: Record<string, unknown> | undefined;
@@ -95,21 +98,33 @@ export function useQueueReplay() {
 	const { getToken, status } = useAuth();
 	const online = useOnline();
 	const [pending, setPending] = useState(0);
-	const [lastResult, setLastResult] = useState<{ applied: number; rejected: number } | null>(null);
+	const [lastResult, setLastResult] = useState<{ applied: number; rejected: number } | null>(
+		null
+	);
 	const running = useRef(false);
 
-	const refreshCount = useCallback(async () => setPending((await mutationQueue.list()).length), []);
+	const refreshCount = useCallback(
+		async () => setPending((await mutationQueue.list()).length),
+		[]
+	);
 
 	useEffect(() => {
-		void refreshCount();
-	}, [refreshCount]);
+		let active = true;
+		mutationQueue.list().then((l) => active && setPending(l.length));
+		return () => {
+			active = false;
+		};
+	}, []);
 
 	useEffect(() => {
 		if (!online || status !== 'signedIn' || running.current) return;
 		running.current = true;
 		(async () => {
 			try {
-				const r = await mutationQueue.replay((m) => replayRequest(getToken, m), isTransientError);
+				const r = await mutationQueue.replay(
+					(m) => replayRequest(getToken, m),
+					isTransientError
+				);
 				if (r.applied.length || r.rejected.length) {
 					setLastResult({ applied: r.applied.length, rejected: r.rejected.length });
 				}

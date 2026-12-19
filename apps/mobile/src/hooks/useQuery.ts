@@ -33,7 +33,9 @@ export function useQuery<T>(
 	const [stale, setStale] = useState(false);
 	const [storedAt, setStoredAt] = useState<number | null>(null);
 	const fetcherRef = useRef(fetcher);
-	fetcherRef.current = fetcher;
+	useEffect(() => {
+		fetcherRef.current = fetcher;
+	});
 	const scopedKey = key ? `${subject ?? 'anon'}:${key}` : null;
 	const enabled = opts.enabled !== false && scopedKey != null;
 
@@ -44,16 +46,21 @@ export function useQuery<T>(
 				return;
 			}
 			if (isRefresh) setRefreshing(true);
+			else setLoading(true);
 			try {
-				const result = await responseCache.swr<T>(scopedKey, () => fetcherRef.current(api), {
-					maxAgeMs: isRefresh ? 0 : opts.maxAgeMs,
-					online: online ?? undefined,
-					onStale: (v, at) => {
-						setData(v);
-						setStoredAt(at);
-						setLoading(false);
+				const result = await responseCache.swr<T>(
+					scopedKey,
+					() => fetcherRef.current(api),
+					{
+						maxAgeMs: isRefresh ? 0 : opts.maxAgeMs,
+						online: online ?? undefined,
+						onStale: (v, at) => {
+							setData(v);
+							setStoredAt(at);
+							setLoading(false);
+						}
 					}
-				});
+				);
 				setData(result.value);
 				setStale(result.stale);
 				setStoredAt(result.storedAt);
@@ -69,8 +76,9 @@ export function useQuery<T>(
 	);
 
 	useEffect(() => {
-		setLoading(true);
-		void run(false);
+		// Scheduled (not synchronous) so the effect itself never sets state.
+		const handle = setTimeout(() => void run(false), 0);
+		return () => clearTimeout(handle);
 	}, [run]);
 
 	// Re-validate when connectivity returns.
@@ -86,5 +94,8 @@ export function useQuery<T>(
 /** Invalidate cached queries whose key starts with `prefix` (for the current subject). */
 export function useInvalidate() {
 	const { subject } = useAuth();
-	return useCallback((prefix: string) => responseCache.invalidate(`${subject ?? 'anon'}:${prefix}`), [subject]);
+	return useCallback(
+		(prefix: string) => responseCache.invalidate(`${subject ?? 'anon'}:${prefix}`),
+		[subject]
+	);
 }

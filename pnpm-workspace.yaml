@@ -12,3 +12,7 @@ peerDependencyRules:
     # openapi-typescript 7.x declares typescript ^5 but generates correctly with TS 6
     # (verified by the api-client drift check in CI).
     openapi-typescript>typescript: '6'
+
+# Build scripts pnpm may run. @parcel/watcher (via Jest) ships prebuilt binaries.
+allowBuilds:
+  '@parcel/watcher': false
