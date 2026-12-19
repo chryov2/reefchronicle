@@ -254,6 +254,115 @@ export interface ImportOutcome {
 	message: string | null;
 }
 
+// ─── Telemetry (dive computers, GoPro GPMF) ────────────────────────────────────────────────
+
+export type TelemetrySource =
+	'DIVE_COMPUTER_FIT' | 'DIVE_COMPUTER_UDDF' | 'CSV' | 'GPMF' | 'MANUAL';
+
+/** One sample on a stream's own clock (`t_s` seconds from stream start). */
+export interface TelemetrySample {
+	t_s: number;
+	depth_m?: number;
+	temp_c?: number;
+	lat?: number;
+	lon?: number;
+	pressure_bar?: number;
+	heart_rate?: number;
+	camera_temp_c?: number;
+}
+
+export interface TelemetryStreamRecord {
+	id: string;
+	dive_id: string | null;
+	media_asset_id: string | null;
+	source: TelemetrySource;
+	format: string | null;
+	device_make: string | null;
+	device_model: string | null;
+	file_name: string | null;
+	sample_count: number;
+	started_at: string | null;
+	duration_s: number | null;
+	max_depth_m: number | null;
+	avg_depth_m: number | null;
+	min_temp_c: number | null;
+	max_temp_c: number | null;
+	has_depth: boolean;
+	has_temperature: boolean;
+	has_gps: boolean;
+	surface_latitude: number | null;
+	surface_longitude: number | null;
+	samples_path: string;
+	warnings: string[];
+	summary: unknown;
+	created_at: string;
+	updated_at: string;
+	version: number;
+}
+
+/** telemetry_t = video_t + offset_s */
+export interface TelemetryAlignment {
+	media_asset_id: string;
+	telemetry_stream_id: string;
+	offset_s: number;
+	method: 'AUTO_CLOCK' | 'MANUAL' | 'CAMERA';
+	updated_at: string;
+}
+
+export interface TelemetryImportResult {
+	stream: TelemetryStreamRecord;
+	applied_fields: string[];
+	skipped_fields: string[];
+	aligned_media: TelemetryAlignment[];
+	unaligned_media: string[];
+}
+
+/** A stream re-timed to one video's clock. */
+export interface VideoTelemetryProfile {
+	stream_id: string;
+	source: TelemetrySource;
+	offset_s: number;
+	method: TelemetryAlignment['method'];
+	samples: TelemetrySample[];
+	covered_range: [number, number] | null;
+}
+
+export const TELEMETRY_SOURCE_LABELS: Record<TelemetrySource, string> = {
+	DIVE_COMPUTER_FIT: 'Dive computer (FIT)',
+	DIVE_COMPUTER_UDDF: 'Dive computer (UDDF)',
+	CSV: 'CSV export',
+	GPMF: 'GoPro camera telemetry',
+	MANUAL: 'Manual'
+};
+
+/** Linear interpolation of a sorted sample series at `t`. */
+export function sampleAt(samples: TelemetrySample[], t: number): TelemetrySample | null {
+	if (samples.length === 0) return null;
+	const first = samples[0]!;
+	const last = samples[samples.length - 1]!;
+	if (t <= first.t_s) return t >= first.t_s - 5 ? first : null;
+	if (t >= last.t_s) return t <= last.t_s + 5 ? last : null;
+	let lo = 0;
+	let hi = samples.length - 1;
+	while (hi - lo > 1) {
+		const mid = (lo + hi) >> 1;
+		if (samples[mid]!.t_s <= t) lo = mid;
+		else hi = mid;
+	}
+	const a = samples[lo]!;
+	const b = samples[hi]!;
+	const span = b.t_s - a.t_s;
+	const f = span > 0 ? (t - a.t_s) / span : 0;
+	const lerp = (x?: number, y?: number) => (x != null && y != null ? x + (y - x) * f : (x ?? y));
+	return {
+		t_s: t,
+		depth_m: lerp(a.depth_m, b.depth_m),
+		temp_c: lerp(a.temp_c, b.temp_c),
+		lat: lerp(a.lat, b.lat),
+		lon: lerp(a.lon, b.lon)
+	};
+}
+
 // ─── Formatting helpers shared by all clients ───────────────────────────────────────────────
 
 /** `mm:ss` or `h:mm:ss` from seconds. */

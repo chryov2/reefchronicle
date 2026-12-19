@@ -5,6 +5,7 @@ mod jobs;
 mod media;
 mod paths;
 mod state;
+mod telemetry;
 mod worker;
 
 use std::sync::Arc;
@@ -129,6 +130,15 @@ pub fn run() {
             commands::jobs::cancel_job,
             commands::jobs::retry_job,
             commands::jobs::clear_finished_jobs,
+            commands::telemetry::import_telemetry_file,
+            commands::telemetry::extract_video_telemetry,
+            commands::telemetry::list_telemetry,
+            commands::telemetry::telemetry_profile,
+            commands::telemetry::media_telemetry,
+            commands::telemetry::set_telemetry_alignment,
+            commands::telemetry::suggest_telemetry_alignment,
+            commands::telemetry::apply_telemetry_to_dive,
+            commands::telemetry::delete_telemetry,
         ])
         .run(tauri::generate_context!())
         .expect("error while running ReefChronicle desktop");

@@ -6,6 +6,9 @@ edition = "2024"
 rust-version = "1.90"
 publish = false
 
+[workspace]
+members = ["crates/*"]
+
 [lib]
 name = "reefchronicle_desktop_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
@@ -26,8 +29,10 @@ sha2 = "0.11.3"
 chrono = { version = "0.4.46", features = ["serde"] }
 thiserror = "2.0.21"
 tokio-util = "0.7.20"
-tauri-plugin-dialog = "2.8.4"
+tauri-plugin-dialog = "2.9"
 tauri-plugin-opener = "2.7.3"
+
+dive-telemetry = { path = "crates/dive-telemetry" }
 
 [dev-dependencies]
 tempfile = "3.27.0"

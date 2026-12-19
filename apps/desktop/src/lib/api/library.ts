@@ -1,6 +1,11 @@
 import { convertFileSrc } from '@tauri-apps/api/core';
 import type {
 	Dive,
+	TelemetryAlignment,
+	TelemetryImportResult,
+	TelemetrySample,
+	TelemetryStreamRecord,
+	VideoTelemetryProfile,
 	DivePatch,
 	FfmpegStatus,
 	FieldProvenance,
@@ -66,6 +71,25 @@ export const jobsForSubject = (subjectType: string, subjectId: string) =>
 export const cancelJob = (id: string) => call<Job>('cancel_job', { id });
 export const retryJob = (id: string) => call<Job>('retry_job', { id });
 export const clearFinishedJobs = () => call<number>('clear_finished_jobs');
+
+// ── Telemetry ──────────────────────────────────────────────────────────────
+export const importTelemetryFile = (diveId: string, path: string, overwrite = false) =>
+	call<TelemetryImportResult>('import_telemetry_file', { diveId, path, overwrite });
+export const extractVideoTelemetry = (mediaId: string) =>
+	call<TelemetryImportResult | null>('extract_video_telemetry', { mediaId });
+export const listTelemetry = (diveId: string) =>
+	call<TelemetryStreamRecord[]>('list_telemetry', { diveId });
+export const telemetryProfile = (streamId: string, maxHz = 1) =>
+	call<TelemetrySample[]>('telemetry_profile', { streamId, maxHz });
+export const mediaTelemetry = (mediaId: string, maxHz = 1) =>
+	call<VideoTelemetryProfile[]>('media_telemetry', { mediaId, maxHz });
+export const setTelemetryAlignment = (mediaId: string, streamId: string, offsetS: number) =>
+	call<TelemetryAlignment>('set_telemetry_alignment', { mediaId, streamId, offsetS });
+export const suggestTelemetryAlignment = (mediaId: string, streamId: string) =>
+	call<number | null>('suggest_telemetry_alignment', { mediaId, streamId });
+export const applyTelemetryToDive = (streamId: string, overwrite: boolean) =>
+	call<[string[], string[]]>('apply_telemetry_to_dive', { streamId, overwrite });
+export const deleteTelemetry = (streamId: string) => call<void>('delete_telemetry', { streamId });
 
 /** URL the webview may load for a local file (thumbnails, proxies, originals). */
 export function fileUrl(path: string | null | undefined): string | null {

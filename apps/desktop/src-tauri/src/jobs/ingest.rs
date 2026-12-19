@@ -151,6 +151,22 @@ async fn run_ingest(
         return Err(AppError::internal("cancelled"));
     }
 
+    // Stage 2b: camera telemetry (GoPro GPMF). Failure here never fails the import.
+    if asset.kind == "VIDEO" && asset.has_gpmf {
+        ctx.progress
+            .report("telemetry", 0.8, Some("Extracting camera GPS telemetry"));
+        match crate::telemetry::extract_from_asset(&db, &ctx.paths, ffmpeg, asset_id).await {
+            Ok(Some(r)) => log::info!(
+                "{asset_id}: GPMF stream {} ({} samples)",
+                r.stream.id,
+                r.stream.sample_count
+            ),
+            Ok(None) => log::info!("{asset_id}: no usable GPMF samples"),
+            Err(e) => log::warn!("{asset_id}: GPMF extraction failed: {e}"),
+        }
+        emit_media(ctx, &db, asset_id);
+    }
+
     // Stage 3: playback proxy (skipped for images and duplicates).
     let proxy = out_dir.join("proxy.mp4");
     let is_duplicate = duplicate_of.is_some();

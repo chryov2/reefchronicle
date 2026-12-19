@@ -1,7 +1,9 @@
 # AI architecture
 
-Status: **design intent**. Phase 0 ships a mock worker (`health`/`shutdown` only), with no
-models and no inference.
+Status: **implemented in the local worker** (`services/ai-worker`). Real adapters run on
+Apple Silicon (MPS) and CUDA; mock adapters cover tests and machines without weights. Model
+sources, licences and measured performance: [docs/ai/models.md](../ai/models.md). Wire
+protocol: [docs/ai/worker-protocol.md](../ai/worker-protocol.md).
 
 ## Principles
 
@@ -12,22 +14,49 @@ models and no inference.
    No cloud AI.
 4. Every output carries provenance and a verification state.
 
-## Adapter interfaces (planned)
+## Adapter interfaces
 
-These live in the Python worker. Signatures are designed in Phase 1, together with the frame,
-mask and track data types. Large tensors and images are exchanged by file path.
+Defined in `services/ai-worker/src/reefchronicle_worker/adapters/base.py`. Large tensors and
+images never cross the protocol; jobs write artifacts to the workspace and return paths.
 
-| Interface            | Responsibility                                                        | Likely first implementations              |
-| -------------------- | --------------------------------------------------------------------- | ----------------------------------------- |
-| `Detector`           | Find candidate objects (animals, coral, structures, divers) in frames | Open-vocabulary detector                  |
-| `Segmenter`          | Masks for detected objects                                            | SAM 2 or equivalent                       |
-| `Tracker`            | Follow objects through **one video** → Video Tracks                   | Segmenter-propagated tracking             |
-| `TaxonomyClassifier` | Ranked taxa with per-rank confidence                                  | Marine-specific classifiers               |
-| `EmbeddingExtractor` | Visual embeddings for similarity and re-identification                | General vision backbones                  |
-| `ReIdentifier`       | Rank candidate Persistent Reef Entities for a new observation         | Embeddings + geometric/contextual scoring |
+| Interface            | Responsibility                                                        | Implementations (id)                                                    |
+| -------------------- | --------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `Detector`           | Find candidate objects (animals, coral, structures, divers) in frames | `owlv2` (default), `grounding-dino`, `mock`                             |
+| `Segmenter`          | Mask for one object in one frame (box or point prompt)                | `sam2`, `mock`                                                          |
+| `Tracker`            | Follow one object through **one video** → Video Track                 | `sam2-video` (mask propagation, chunked), `opencv-flow` (boxes), `mock` |
+| `TaxonomyClassifier` | Ranked taxa with per-rank confidence                                  | `bioclip` (default), `clip`, `mock`                                     |
+| `EmbeddingExtractor` | Visual embeddings for similarity and re-identification                | `dinov2`, `mock`                                                        |
+| `ReIdentifier`       | Rank candidate Persistent Reef Entities for a new observation         | `rule-based` (appearance / location / combined weighting)               |
 
-Each adapter reports its model family, exact checkpoint/version and parameters so results can
-be traced and reproduced.
+Selection (`adapters/registry.py`): a per-job override, else `REEFCHRONICLE_ADAPTER_<ROLE>`,
+else `auto` = the first real adapter whose dependencies and weights are present, else the
+mock. `adapters.list` reports the choice and why. Every adapter reports `family`,
+`checkpoint`, `version`, `params`, `device` and `mock`, which jobs copy into each artifact's
+`provenance`. Mock output is demonstration data and is stamped `"mock": true` everywhere
+(`health.mock` is true whenever a core role would run with a mock).
+
+## Pipeline (`analyze_video`)
+
+```
+sample frames by presentation time (OpenCV, CAP_PROP_POS_MSEC; default 1 fps, ≤ 720 px)
+  → Detector on each sampled frame → class-agnostic NMS
+  → group detections into encounters (same category, IoU/centre continuity, gap ≤ 3 s)
+  → for each encounter: Tracker from the best detection forward, then backward, stitched
+      (≤ 480 px, every n-th frame for ~5 tracked fps, 48-frame chunks, re-seeded by last mask)
+      → tracks/<id>.json with per-frame bbox + simplified polygon + RLE, thumbnail
+  → describe: 5 representative crops → EmbeddingExtractor (.npy), shape descriptor from the
+      best mask (Hu moments + contour ratios), TaxonomyClassifier → identification.json
+  → analysis.json (encounters, tracks, identifications, provenance, timings, mock flag)
+```
+
+Every stage checkpoints (`checkpoint.json`), cancellation checkpoints immediately, and
+`resume: true` continues from the last stage. Progress, partial results (tracks as they finish)
+and the terminal state are events. An accelerator failure makes the adapter retry on CPU once
+and note it in provenance; job failures carry `retryable`.
+
+Single-purpose jobs cover the interactive paths: `segment_point` (click → mask), `track_object`
+(manual seed → track, origin `MANUAL`), `classify_track`, `embed_track`, `match_candidates`,
+`model_install`.
 
 ## Domain terminology
 
@@ -42,8 +71,9 @@ be traced and reproduced.
 
 ## Uncertainty in identification
 
-Classifiers return per-rank confidence. The UI shows the **most specific rank that meets the
-display threshold**, not the top species guess.
+Classifiers score leaf candidates from the curated taxon list (`data/marine_taxa.json`, 223
+reef taxa resolved against WoRMS). `taxonomy.aggregate_ranks` sums leaf probabilities per rank
+and displays the **most specific rank that meets the threshold** (0.6; species needs 0.7):
 
 ```
 Genus:   Acropora             89%
@@ -51,23 +81,28 @@ Species: Acropora millepora   41%
 → displayed as "Acropora sp."
 ```
 
-Thresholds are configuration with provenance, not hard-coded constants.
+The scores are softmaxed model similarities, reported with `calibrated: false`; the UI must
+never present them as validated probabilities. Thresholds are stored in the identification
+payload so the decision is reproducible.
 
 ## Cross-dive matching
 
-Matching returns **ranked candidates with component scores**, never a single silent assignment.
+`RuleBasedReIdentifier` returns **ranked candidates with component scores** (visual cosine,
+shape, taxonomy, plot, depth, landmark), never a single silent assignment:
 
 ```
-COR-0027   overall 82%   UNVERIFIED
-  visual appearance       89%
-  shape                   76%
-  taxonomy compatibility  95%
-  plot compatibility     100%
-  depth compatibility     84%
+COR-0027   overall 82/100   UNVERIFIED
+  visual appearance       0.89
+  shape                   0.76
+  taxonomy compatibility  0.95
+  plot compatibility      1.00
+  depth compatibility     0.84
 ```
 
-Users may explore unverified matches. They must be clearly labeled, and expert confirmation is
-not required to view them.
+Three explicit weightings (`APPEARANCE_ONLY`, `LOCATION_ONLY`, `COMBINED`) exist so the
+scientific-validation module can compare them on the same candidates. Missing components are
+`null` and excluded from the weighted mean. Users may explore unverified matches; expert
+confirmation is not required to view them.
 
 ## Verification states
 
@@ -80,8 +115,8 @@ rationale. Earlier states are never overwritten
 
 - Source video (local identity: content hash plus path at processing time) and frame/timestamp
 - Diver/user who processed it
-- Model family and exact model/checkpoint/version, plus parameters
-- Confidence (overall and per component/rank)
+- Model family and exact model/checkpoint/version, plus parameters and device
+- Confidence (overall and per component/rank), `mock` flag
 - Date generated
 - Edits and review history, and current verification state
 - Source of manually entered information (user, dive computer file, video metadata, ...)
@@ -93,4 +128,5 @@ rationale. Earlier states are never overwritten
 - **Never generate biological facts with a language model.** Every fact carries its source
   (provider, record ID, retrieval date).
 - Unknown values are explicit: for example `lifespan: UNKNOWN`, not omitted or guessed.
-- Not implemented in Phase 0: no external taxonomy API calls.
+- The worker ships only the candidate list; biological facts are fetched by the desktop/API
+  taxonomy module, not by the worker.

@@ -6,6 +6,7 @@ pub mod media;
 pub mod models;
 pub mod provenance;
 pub mod settings;
+pub mod telemetry;
 
 use std::path::Path;
 use std::sync::{Arc, Mutex, MutexGuard};
@@ -15,7 +16,13 @@ use rusqlite::{Connection, OpenFlags};
 use crate::error::{AppError, AppResult};
 
 /// Ordered, embedded migrations. Append new files; never edit applied ones.
-const MIGRATIONS: &[(&str, &str)] = &[("0001_init", include_str!("migrations/0001_init.sql"))];
+const MIGRATIONS: &[(&str, &str)] = &[
+    ("0001_init", include_str!("migrations/0001_init.sql")),
+    (
+        "0002_telemetry",
+        include_str!("migrations/0002_telemetry.sql"),
+    ),
+];
 
 #[derive(Clone)]
 pub struct Db {
@@ -114,9 +121,12 @@ mod tests {
     #[test]
     fn migrations_apply_once_and_are_idempotent() {
         let db = Db::open_in_memory().unwrap();
-        assert_eq!(db.applied_migrations().unwrap(), vec!["0001_init"]);
+        assert_eq!(
+            db.applied_migrations().unwrap(),
+            vec!["0001_init", "0002_telemetry"]
+        );
         db.migrate().unwrap();
-        assert_eq!(db.applied_migrations().unwrap().len(), 1);
+        assert_eq!(db.applied_migrations().unwrap().len(), 2);
         let conn = db.lock();
         let n: i64 = conn
             .query_row("SELECT COUNT(*) FROM media_assets", [], |r| r.get(0))
