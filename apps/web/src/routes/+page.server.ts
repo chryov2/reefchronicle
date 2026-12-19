@@ -1,14 +1,24 @@
-import { env } from '$env/dynamic/private';
-import { createApiClient, getHealth } from '@reefchronicle/api-client';
 import type { PageServerLoad } from './$types';
+import { unwrapOr } from '$lib/server/api';
 
-// Phase 0: show backend reachability. Fetched server-side, so no CORS is required.
-export const load: PageServerLoad = async ({ fetch }) => {
-	const client = createApiClient({ baseUrl: env.API_BASE_URL || 'http://localhost:8080', fetch });
+/** Landing page: public highlights only; everything degrades gracefully if the API is down. */
+export const load: PageServerLoad = async ({ locals }) => {
+	const api = locals.api;
 	try {
-		const health = await getHealth(client);
-		return { api: { reachable: true as const, version: health.version } };
+		const [projects, sites, encounters, health] = await Promise.all([
+			api.GET('/projects', { params: { query: { limit: 3 } } }).then((r) => unwrapOr(r, { items: [] })),
+			api.GET('/sites', { params: { query: { limit: 6 } } }).then((r) => unwrapOr(r, { items: [] })),
+			api.GET('/encounters', { params: { query: { limit: 6 } } }).then((r) => unwrapOr(r, { items: [] })),
+			api.GET('/health').then((r) => r.data ?? null)
+		]);
+		return {
+			apiReachable: !!health,
+			apiVersion: health?.version ?? null,
+			projects: projects.items,
+			sites: sites.items,
+			encounters: encounters.items
+		};
 	} catch {
-		return { api: { reachable: false as const } };
+		return { apiReachable: false, apiVersion: null, projects: [], sites: [], encounters: [] };
 	}
 };

@@ -449,10 +449,15 @@ mod real_model_tests {
         let tmp = tempfile::tempdir().unwrap();
         let paths = LibraryPaths::new(tmp.path().join("lib"));
         paths.ensure().unwrap();
-        // Share the user's installed models instead of downloading into the temp library.
+        // Share the user's installed models instead of downloading into the temp library: the
+        // host always points the worker at `<library>/models`, so link it to the real one.
         let models = dirs_models();
-        // SAFETY: test-only setup before the worker is spawned.
-        unsafe { std::env::set_var("REEFCHRONICLE_MODELS_DIR", &models) };
+        if !models.exists() {
+            eprintln!("skipping: no installed models at {}", models.display());
+            return;
+        }
+        std::fs::remove_dir_all(paths.models_dir()).ok();
+        std::os::unix::fs::symlink(&models, paths.models_dir()).unwrap();
         let db = Db::open(&paths.db_path()).unwrap();
         let (summary, _) = ff.probe(&fixture).await.unwrap();
         media::insert(
