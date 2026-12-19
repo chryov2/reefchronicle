@@ -36,6 +36,18 @@
 	let paused = $state(true);
 	let profiles = $state<VideoTelemetryProfile[]>([]);
 	let tab = $state<'encounter' | 'media'>('encounter');
+	// Deep links like /media/<id>?t=512.3 (from passport, reef history) open at that time.
+	let initialSeek = $state<number | null>(null);
+	$effect(() => {
+		const t = Number(page.url.searchParams.get('t'));
+		initialSeek = Number.isFinite(t) && t > 0 ? t : null;
+	});
+	$effect(() => {
+		if (initialSeek != null && player && duration > 0) {
+			player.seek(initialSeek);
+			initialSeek = null;
+		}
+	});
 
 	onMount(() => {
 		encounters.start();

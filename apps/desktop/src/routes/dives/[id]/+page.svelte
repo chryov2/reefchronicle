@@ -4,6 +4,8 @@
 	import TopBar from '$lib/components/TopBar.svelte';
 	import DiveForm from '$lib/components/DiveForm.svelte';
 	import TelemetryPanel from '$lib/components/TelemetryPanel.svelte';
+	import ContributionOffer from '$lib/components/ContributionOffer.svelte';
+	import { syncStatus, syncSelectDive } from '$lib/api/sync';
 	import MediaCard from '$lib/components/MediaCard.svelte';
 	import EmptyState from '$lib/components/EmptyState.svelte';
 	import ImportDialog from '$lib/components/ImportDialog.svelte';
@@ -16,6 +18,30 @@
 	let importOpen = $state(false);
 	let loadError = $state<string | null>(null);
 	let loading = $state(true);
+	let shared = $state(false);
+
+	$effect(() => {
+		const current = id;
+		syncStatus()
+			.then((st) => (shared = st.selected_dives.includes(current)))
+			.catch(() => {});
+	});
+
+	async function toggleShare() {
+		try {
+			const list = await syncSelectDive(id, !shared);
+			shared = list.includes(id);
+			ui.toast(
+				'info',
+				shared ? 'Dive will be shared on next sync' : 'Dive removed from sharing',
+				shared
+					? 'Metadata and analysis results only; original videos never upload.'
+					: 'Unsent changes were dropped. Data already on the server stays until you delete it there.'
+			);
+		} catch (e) {
+			ui.error(e, 'Could not change sharing');
+		}
+	}
 
 	$effect(() => {
 		const current = id;
@@ -55,6 +81,15 @@
 
 <TopBar crumbs={[{ label: 'Dives', href: '/dives' }, { label: title }]}>
 	{#snippet actions()}
+		<button
+			class="btn"
+			class:btn-primary={shared}
+			onclick={toggleShare}
+			title="Choose whether this dive syncs to the shared platform"
+		>
+			<Icon name="link" />
+			{shared ? 'Shared' : 'Share'}
+		</button>
 		<button class="btn btn-primary" onclick={() => (importOpen = true)}
 			><Icon name="import" /> Import footage</button
 		>
@@ -79,6 +114,8 @@
 			<a class="btn" href="/dives">Back to library</a>
 		</EmptyState>
 	{:else}
+		<ContributionOffer diveId={id} />
+
 		<header class="head">
 			<div>
 				<h1>{title}</h1>
