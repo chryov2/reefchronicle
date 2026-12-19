@@ -7,7 +7,9 @@ name: reefchronicle
 
 services:
   postgres:
-    image: postgis/postgis:18-3.7
+    # Multi-arch (amd64 + arm64) PostgreSQL 18 + PostGIS 3.6 build. The official
+    # postgis/postgis images ship amd64 only, which fails on Apple Silicon hosts.
+    image: imresamu/postgis:18-3.6
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-reefchronicle}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-reefchronicle-dev-only}
@@ -45,25 +47,21 @@ services:
       retries: 20
       start_period: 5s
     restart: unless-stopped
-
-  # One-shot: create the private dev bucket using the mc client bundled in the same image.
-  minio-init:
-    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
-    depends_on:
-      minio:
-        condition: service_healthy
-    environment:
-      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-reefchronicle}
-      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-reefchronicle-dev-only}
-      S3_BUCKET: ${S3_BUCKET:-reefchronicle-dev}
-      MC_CONFIG_DIR: /tmp/.mc
-    entrypoint: ['/bin/sh', '-c']
-    command:
-      - >-
-        mc alias set local http://minio:9000 "$$MINIO_ROOT_USER" "$$MINIO_ROOT_PASSWORD" &&
-        mc mb --ignore-existing "local/$$S3_BUCKET" &&
-        mc anonymous set none "local/$$S3_BUCKET"
-    restart: 'no'
+    # Create the private dev bucket with the mc client bundled in the image. A lifecycle
+    # hook (instead of a one-shot init service) keeps `up -d --wait` exiting 0.
+    post_start:
+      - command:
+          - /bin/sh
+          - -c
+          - >-
+            for i in $(seq 1 30); do
+            mc alias set local http://localhost:9000 "$$MINIO_ROOT_USER" "$$MINIO_ROOT_PASSWORD" >/dev/null 2>&1 && break;
+            sleep 1; done &&
+            mc mb --ignore-existing "local/$$S3_BUCKET" &&
+            mc anonymous set none "local/$$S3_BUCKET"
+        environment:
+          - S3_BUCKET=${S3_BUCKET:-reefchronicle-dev}
+          - MC_CONFIG_DIR=/tmp/.mc
 
 volumes:
   postgres-data:

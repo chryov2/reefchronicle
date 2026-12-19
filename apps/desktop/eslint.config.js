@@ -36,8 +36,10 @@ export default defineConfig(
 		}
 	},
 	{
-		// Override or add rule settings here, such as:
-		// 'svelte/button-has-type': 'error'
-		rules: {}
+		rules: {
+			// The desktop app is a Tauri SPA served from the bundle root with no base path,
+			// so plain hrefs / goto() are correct here.
+			'svelte/no-navigation-without-resolve': 'off'
+		}
 	}
 );

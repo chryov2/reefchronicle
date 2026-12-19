@@ -1,0 +1,23 @@
+[package]
+name = "dive-telemetry"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.90"
+description = "Dive-computer and action-camera telemetry parsers (FIT, UDDF, CSV, GoPro GPMF) with video alignment"
+license = "MIT"
+publish = false
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "2.0"
+chrono = { version = "0.4", default-features = false, features = ["std", "serde", "clock"] }
+quick-xml = "0.42"
+csv = "1.4"
+
+[dev-dependencies]
+tempfile = "3"
+
+[features]
+# Exposes the tiny FIT/GPMF encoders used to build test fixtures.
+fixtures = []

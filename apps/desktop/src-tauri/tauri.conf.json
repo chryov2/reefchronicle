@@ -26,8 +26,16 @@
 				"default-src": "'self'",
 				"connect-src": "ipc: http://ipc.localhost",
 				"img-src": "'self' asset: http://asset.localhost blob: data:",
-				"media-src": "'self' asset: http://asset.localhost",
-				"style-src": "'self' 'unsafe-inline'"
+				"media-src": "'self' asset: http://asset.localhost blob:",
+				"style-src": "'self' 'unsafe-inline'",
+				"font-src": "'self' data:"
+			},
+			"assetProtocol": {
+				"enable": true,
+				"scope": {
+					"allow": ["$APPDATA/**", "$APPLOCALDATA/**"],
+					"requireLiteralLeadingDot": false
+				}
 			}
 		}
 	},

@@ -1,7 +1,8 @@
 # Local AI worker protocol, v1
 
 The desktop host (Rust) talks to the local AI worker (Python) over **newline-delimited JSON
-(NDJSON)** on the worker's stdin/stdout.
+(NDJSON)** on the worker's stdin/stdout. The worker is a **long-lived process**: the host
+starts it once per session, sends many requests, and shuts it down on exit.
 
 - Implementations: [`services/ai-worker/src/reefchronicle_worker/protocol.py`](../../services/ai-worker/src/reefchronicle_worker/protocol.py),
   [`apps/desktop/src-tauri/src/worker.rs`](../../apps/desktop/src-tauri/src/worker.rs)
@@ -12,7 +13,7 @@ The desktop host (Rust) talks to the local AI worker (Python) over **newline-del
 - One UTF-8 JSON object per line, terminated by `\n`. JSON serialization never emits raw
   newlines inside a message.
 - **stdin:** requests from host to worker.
-- **stdout:** responses (and future events) from worker to host. **Nothing else, ever.**
+- **stdout:** responses and events from worker to host. **Nothing else, ever.**
 - **stderr:** human-readable logs. The host may forward or capture them.
 - **Binary data never travels over stdout.** Frames, masks, embeddings and clips are written to
   files in a workspace directory provided by the host and referenced by absolute local path.
@@ -22,7 +23,7 @@ The desktop host (Rust) talks to the local AI worker (Python) over **newline-del
 Request (host → worker):
 
 ```json
-{ "v": 1, "id": "health", "method": "health", "params": {} }
+{ "v": 1, "id": "r-42", "method": "job.start", "params": {} }
 ```
 
 | Field    | Type             | Notes                                         |
@@ -32,64 +33,194 @@ Request (host → worker):
 | `method` | non-empty string | See methods below                             |
 | `params` | object           | Optional, defaults to `{}`                    |
 
-Result (worker → host):
-
-```json
-{ "v": 1, "id": "health", "type": "result", "result": { ... } }
-```
+Result (worker → host): `{ "v": 1, "id": "r-42", "type": "result", "result": { ... } }`
 
 Error (worker → host):
+`{ "v": 1, "id": "r-42", "type": "error", "error": { "code": "unknown_method", "message": "...", "details": {} } }`
+
+Event (worker → host, zero or more per job, **not** correlated with a request id but with a
+`job_id`):
 
 ```json
-{ "v": 1, "id": "x", "type": "error", "error": { "code": "unknown_method", "message": "..." } }
+{ "v": 1, "type": "event", "event": "job.progress", "job_id": "j-1", "data": { ... } }
 ```
 
-`id` is `null` only when the request could not be parsed far enough to read it.
+`id` is `null` in an error only when the request could not be parsed far enough to read it.
 
 | Error code            | Meaning                                                            |
 | --------------------- | ------------------------------------------------------------------ |
 | `invalid_request`     | Not JSON, not an object, or missing/invalid `id`/`method`/`params` |
+| `invalid_params`      | Params failed validation; `details` names the field                |
 | `unsupported_version` | `v` is not a version this worker supports                          |
 | `unknown_method`      | Method not implemented                                             |
+| `unknown_job`         | No such `job_id`                                                   |
+| `job_busy`            | A job of an exclusive class is already running                     |
+| `model_unavailable`   | The requested adapter's weights are not installed                  |
+| `hardware_error`      | Accelerator failure (OOM, driver). The job may be retried on CPU   |
 | `internal_error`      | Handler failed. Details are logged to stderr, not leaked           |
-
-Reserved for later: `"type": "event"` messages (progress, partial results) correlated by `id`,
-always followed by exactly one terminal `result` or `error`.
 
 ## Semantics
 
-- Every request receives **exactly one** terminal response.
+- Every request receives **exactly one** terminal response (`result` or `error`), promptly.
+  Long-running work is a **job**: `job.start` returns immediately with a `job_id`, progress is
+  reported through events, and completion is an event too (`job.finished`, `job.failed`,
+  `job.cancelled`).
+- Control methods (`health`, `job.cancel`, `job.status`, …) are answered while a job is
+  running; the worker services stdin on its main thread and runs jobs on a worker thread.
 - Blank lines are ignored. After an error, the worker keeps serving.
-- On EOF of stdin the worker exits with status 0.
-- The host rejects responses whose `v` it does not support.
+- On EOF of stdin, the worker cancels running jobs, flushes checkpoints and exits with status 0.
+- The host rejects messages whose `v` it does not support.
 
-## Methods (v1)
+## Methods
 
 ### `health`
-
-Result:
 
 ```json
 {
   "status": "ok",
-  "worker_version": "0.1.0",
+  "worker_version": "0.2.0",
   "protocol_version": 1,
   "python_version": "3.13.5",
-  "mock": true
+  "mock": false,
+  "capabilities": ["jobs", "hardware", "models", "events"]
 }
 ```
 
-`mock` is `true` while no real model adapters are installed (Phase 0).
+`mock` is `true` when the worker is running with only mock adapters (no ML dependencies
+installed). Mock results are **demonstration data** and every artifact they produce carries
+`"mock": true`.
 
 ### `shutdown`
 
-Result `{ "status": "shutting_down" }`. The worker then exits with status 0 and ignores any
-further input.
+Result `{ "status": "shutting_down" }`. Running jobs are cancelled and checkpointed. The worker
+then exits with status 0 and ignores further input.
+
+### `hardware.info`
+
+```json
+{
+  "device": "mps",
+  "device_name": "Apple M-series GPU",
+  "available": { "cuda": false, "mps": true, "cpu": true },
+  "torch_version": "2.16.0",
+  "torch_installed": true,
+  "cpu_count": 10,
+  "memory_total_bytes": 25769803776
+}
+```
+
+### `models.list`
+
+Returns the model catalogue: `[{ "id", "role", "family", "checkpoint", "version", "license",
+"source_url", "size_bytes", "installed": bool, "path" }]`. Roles are `detector`, `segmenter`,
+`tracker`, `taxonomy_classifier`, `embedding_extractor`, `reidentifier`.
+
+### `models.install`
+
+Params `{ "model_id" }`. Starts a job of kind `model_install` that downloads the documented
+checkpoint into the models directory (`REEFCHRONICLE_MODELS_DIR`). Downloads are bounded by the
+catalogue's declared `size_bytes` and never happen implicitly.
+
+### `adapters.list`
+
+Returns the configured adapter per role: `{ "detector": { "id", "mock": bool, "ready": bool,
+"reason" }, ... }`.
+
+### `job.start`
+
+Params:
+
+```json
+{
+  "kind": "analyze_video",
+  "job_id": "01J...",
+  "workspace_dir": "/abs/path/derived/<asset>/<job>",
+  "params": { ... },
+  "resume": false
+}
+```
+
+`job_id` is chosen by the host (UUIDv7) so that a job can be identified across worker
+restarts. `workspace_dir` must exist; the worker writes checkpoints and artifacts there. With
+`resume: true` the worker continues from the last checkpoint in the workspace if one exists.
+
+Result `{ "job_id", "status": "queued" }`.
+
+Job kinds and their `params`:
+
+| Kind               | Params                                                                                                                                                                            | Artifacts (in workspace)                                                                                                                                        |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `analyze_video`    | `video_path`, `categories[]`, `sample_fps` (default 1), `start_s`, `end_s`, `max_tracks`, `detector`, `segmenter`, `tracker`, `classifier`, `embedder`                            | `detections.jsonl`, `encounters.json`, `tracks/<track_id>.json`, `tracks/<track_id>.thumb.jpg`, `embeddings/<track_id>.npy`, `analysis.json`, `checkpoint.json` |
+| `segment_point`    | `video_path`, `t_s`, `point: [x, y]` (normalized), `box` (optional)                                                                                                               | `segment.json` (mask RLE + polygon for the frame)                                                                                                               |
+| `track_object`     | `video_path`, `seed: { t_s, box or point or rle }`, `start_s`, `end_s`, `direction` (`forward`, `backward`, `both`)                                                               | `tracks/<track_id>.json`, thumbnail, embedding                                                                                                                  |
+| `classify_track`   | `video_path`, `track_path`, `max_frames`                                                                                                                                          | `identification.json`                                                                                                                                           |
+| `embed_track`      | `video_path`, `track_path`                                                                                                                                                        | `embeddings/<track_id>.npy`, `shape.json`                                                                                                                       |
+| `match_candidates` | `query: { embedding_path, shape, taxon, plot_id, depth_m, landmarks[] }`, `candidates: [{ entity_id, embedding_paths[], shape, taxon, plot_id, depth_m, landmarks[] }]`, `method` | `matches.json` (ranked, component scores)                                                                                                                       |
+| `model_install`    | `model_id`                                                                                                                                                                        | files under the models dir                                                                                                                                      |
+
+### `job.status`
+
+Params `{ "job_id" }`. Result `{ "job_id", "status", "stage", "progress", "message",
+"started_at", "finished_at", "error", "result" }`.
+
+### `job.cancel`
+
+Params `{ "job_id" }`. Result `{ "job_id", "status": "cancelling" }`. The job writes a
+checkpoint, then emits `job.cancelled`.
+
+### `job.list`
+
+Result `{ "jobs": [ status objects ] }` for jobs known to this worker process.
+
+## Events
+
+| Event            | `data`                                                                                   |
+| ---------------- | ---------------------------------------------------------------------------------------- |
+| `job.started`    | `{ "kind", "stage" }`                                                                    |
+| `job.progress`   | `{ "stage", "progress": 0.0–1.0, "message", "eta_s", "items_done", "items_total" }`      |
+| `job.checkpoint` | `{ "stage", "checkpoint_path" }`                                                         |
+| `job.partial`    | `{ "stage", "artifact": "...", "path" }` (e.g. one track finished, UI may load it early) |
+| `job.finished`   | `{ "result": { ... }, "duration_s" }`                                                    |
+| `job.failed`     | `{ "error": { "code", "message", "details", "retryable": bool } }`                       |
+| `job.cancelled`  | `{ "stage", "checkpoint_path" }`                                                         |
+| `worker.log`     | `{ "level", "message" }` (optional mirror of important stderr lines)                     |
+
+## Artifact formats
+
+- **Timestamps** are presentation times in seconds (`t_s`) from the video's own timeline.
+  Frame indices are informational; never assume constant frame rate.
+- **Boxes** are `[x, y, w, h]` normalized to `[0, 1]` of the frame.
+- **Polygons** are lists of `[x, y]` normalized points (simplified, ≤ 64 points by default).
+- **Masks** are COCO-style uncompressed RLE at the analysis resolution:
+  `{ "size": [h, w], "counts": [..] }`. Polygons are derived from masks for cheap overlay
+  drawing; RLE is kept for shape descriptors and export.
+- **Track file** (`tracks/<id>.json`):
+
+```json
+{
+  "track_id": "01J...",
+  "category": "turtle",
+  "origin": "AUTO",
+  "start_s": 512.3,
+  "end_s": 540.1,
+  "confidence": 0.71,
+  "tracking_quality": "GOOD",
+  "frames": [{ "t_s": 512.3, "frame_index": 15369, "bbox": [0.1, 0.2, 0.3, 0.3], "polygon": [[...]], "rle": { ... }, "score": 0.9, "visible": true }],
+  "provenance": { "detector": { "family": "...", "checkpoint": "...", "version": "..." }, "segmenter": {...}, "tracker": {...}, "device": "mps", "mock": false }
+}
+```
+
+- **Identification file**: `{ "ranks": { "kingdom": {"name", "confidence"}, ..., "species": {...} },
+"display_name": "Acropora sp.", "display_rank": "genus", "alternatives": [...],
+"frames_used": [...], "provenance": {...}, "calibrated": false }`.
+- **Matches file**: `{ "method": "COMBINED", "candidates": [{ "entity_id", "rank",
+"overall_score": 82, "components": { "visual": 0.89, "shape": 0.76, "taxonomy": 0.95,
+"plot": 1.0, "depth": 0.84, "landmark": null } }], "provenance": {...} }`.
 
 ## Versioning
 
-- Additive changes (new methods, new optional fields) keep `v: 1`. Receivers ignore unknown
-  fields.
+- Additive changes (new methods, new optional fields, new events) keep `v: 1`. Receivers ignore
+  unknown fields.
 - Breaking changes increment `v`. The host may support several versions during transitions.
 
 ## Try it

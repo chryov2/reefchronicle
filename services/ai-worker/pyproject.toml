@@ -1,12 +1,31 @@
 [project]
 name = "reefchronicle-worker"
-version = "0.1.0"
+version = "0.2.0"
 description = "ReefChronicle local AI worker (runs on the desktop; NDJSON protocol over stdin/stdout)"
 readme = "README.md"
 requires-python = ">=3.13"
-# Phase 0: standard library only. Model dependencies (PyTorch, OpenCV, ...) arrive with
-# real adapters and must never be required by CI.
-dependencies = []
+# Base dependencies are light and model-free: CI and the mock adapters only need these.
+# Model runtimes live in the optional `ml` extra and are never required by tests.
+dependencies = [
+    "numpy>=2.2",
+    "opencv-python-headless>=4.10",
+    "pillow>=11.0",
+]
+
+[project.optional-dependencies]
+# Real model adapters. Install with `uv sync --extra ml`. Weights are installed separately
+# through the worker's `models.install` method (see docs/ai/models.md); nothing downloads
+# implicitly.
+ml = [
+    "torch>=2.6",
+    "torchvision>=0.21",
+    "transformers>=4.56",
+    "open-clip-torch>=2.30",
+    "timm>=1.0",
+    "huggingface-hub>=0.30",
+    "scipy>=1.14",
+    "safetensors>=0.5",
+]
 
 [project.scripts]
 reefchronicle-worker = "reefchronicle_worker.server:main"
@@ -31,3 +50,6 @@ select = ["E", "W", "F", "I", "UP", "B", "SIM", "RUF"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = ["-ra", "--strict-markers"]
+markers = [
+    "ml: requires installed model weights and ML dependencies (set REEFCHRONICLE_ML_TESTS=1)",
+]

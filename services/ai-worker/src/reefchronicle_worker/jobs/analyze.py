@@ -1,0 +1,568 @@
+"""`analyze_video` pipeline: detect → group encounters → track → describe → finalize.
+
+Every stage checkpoints so an interrupted job resumes without redoing finished work.
+Artifacts (docs/ai/worker-protocol.md): detections.jsonl, encounters.json,
+tracks/<id>.json, tracks/<id>.thumb.jpg, embeddings/<id>.npy, analysis.json.
+"""
+
+from __future__ import annotations
+
+import json
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from reefchronicle_worker import geometry
+from reefchronicle_worker.adapters.base import Detection, Seed, Track, TrackFrame
+from reefchronicle_worker.ids import uuid7
+from reefchronicle_worker.jobs.common import (
+    DEFAULT_CATEGORIES,
+    adapter_provenance,
+    any_mock,
+    best_mask_frame,
+    crops_for,
+    encounter_kind,
+    representative_frames,
+    resolve_roles,
+    save_track_thumbnail,
+    track_to_dict,
+    tracking_quality,
+    utc_now,
+    write_track,
+)
+from reefchronicle_worker.jobs.manager import JobContext, write_json_atomic
+from reefchronicle_worker.protocol import InvalidParams, optional, require
+from reefchronicle_worker.video import iter_sampled_frames, probe
+
+ROLE_KEYS = {
+    "detector": "detector",
+    "segmenter": "segmenter",
+    "tracker": "tracker",
+    "taxonomy_classifier": "classifier",
+    "embedding_extractor": "embedder",
+}
+
+
+@dataclass
+class Settings:
+    video_path: str
+    categories: list[str]
+    sample_fps: float = 1.0
+    start_s: float = 0.0
+    end_s: float | None = None
+    max_tracks: int = 20
+    max_side: int = 720
+    detection_threshold: float = 0.3
+    min_encounter_detections: int = 2
+    max_gap_s: float = 3.0
+    association_iou: float = 0.2
+    track_pad_s: float = 1.0
+    max_track_duration_s: float = 90.0
+    chunk_frames: int = 48
+    track_fps: float = 5.0
+    track_max_side: int = 480
+    nms_iou: float = 0.7
+    representative_frames: int = 5
+    extra: dict[str, Any] = field(default_factory=dict)
+
+    @classmethod
+    def from_params(cls, params: dict[str, Any]) -> Settings:
+        video_path = require(params, "video_path", str)
+        if not Path(video_path).is_file():
+            raise InvalidParams(f"video not found: {video_path}", "video_path")
+        categories = optional(params, "categories", list, DEFAULT_CATEGORIES)
+        categories = [
+            str(c).strip().lower() for c in categories if str(c).strip()
+        ] or DEFAULT_CATEGORIES
+        return cls(
+            video_path=video_path,
+            categories=categories,
+            sample_fps=float(optional(params, "sample_fps", (int, float), 1.0)),
+            start_s=float(optional(params, "start_s", (int, float), 0.0)),
+            end_s=optional(params, "end_s", (int, float), None),
+            max_tracks=int(optional(params, "max_tracks", int, 20)),
+            max_side=int(optional(params, "max_side", int, 720)),
+            detection_threshold=float(optional(params, "detection_threshold", (int, float), 0.3)),
+            min_encounter_detections=int(optional(params, "min_encounter_detections", int, 2)),
+            max_gap_s=float(optional(params, "max_gap_s", (int, float), 3.0)),
+            track_pad_s=float(optional(params, "track_pad_s", (int, float), 1.0)),
+            max_track_duration_s=float(
+                optional(params, "max_track_duration_s", (int, float), 90.0)
+            ),
+            chunk_frames=int(optional(params, "chunk_frames", int, 48)),
+            track_fps=float(optional(params, "track_fps", (int, float), 5.0)),
+            track_max_side=int(optional(params, "track_max_side", int, 480)),
+            nms_iou=float(optional(params, "nms_iou", (int, float), 0.7)),
+            representative_frames=int(optional(params, "representative_frames", int, 5)),
+        )
+
+    def to_dict(self) -> dict[str, Any]:
+        return {k: v for k, v in self.__dict__.items() if k != "extra"}
+
+
+# ── Encounter grouping ───────────────────────────────────────────────────────
+
+
+@dataclass
+class EncounterDraft:
+    encounter_id: str
+    category: str
+    detections: list[Detection]
+
+    @property
+    def start_s(self) -> float:
+        return self.detections[0].t_s
+
+    @property
+    def end_s(self) -> float:
+        return self.detections[-1].t_s
+
+    @property
+    def mean_score(self) -> float:
+        return float(np.mean([d.score for d in self.detections]))
+
+    def to_dict(self) -> dict[str, Any]:
+        best = max(self.detections, key=lambda d: d.score)
+        return {
+            "encounter_id": self.encounter_id,
+            "category": self.category,
+            "kind": encounter_kind(self.category),
+            "start_s": round(self.start_s, 4),
+            "end_s": round(self.end_s, 4),
+            "detection_count": len(self.detections),
+            "mean_score": round(self.mean_score, 4),
+            "seed": {"t_s": best.t_s, "box": best.box, "score": best.score},
+            "first_box": self.detections[0].box,
+        }
+
+
+def class_agnostic_nms(detections: list[Detection], iou_threshold: float) -> list[Detection]:
+    """Drop lower-scored boxes that overlap a higher-scored one in the same frame.
+
+    Open-vocabulary detectors often emit the same box under several labels; keeping only the
+    best label per object avoids duplicate encounters.
+    """
+    kept: list[Detection] = []
+    for det in sorted(detections, key=lambda d: -d.score):
+        if any(
+            abs(k.t_s - det.t_s) < 1e-6 and geometry.box_iou(k.box, det.box) >= iou_threshold
+            for k in kept
+        ):
+            continue
+        kept.append(det)
+    return kept
+
+
+def frame_step_for(nominal_fps: float, track_fps: float) -> int:
+    if nominal_fps <= 0 or track_fps <= 0:
+        return 1
+    return max(1, round(nominal_fps / track_fps))
+
+
+def group_detections(
+    detections: list[Detection], max_gap_s: float, iou_threshold: float, min_detections: int
+) -> list[EncounterDraft]:
+    """Greedy temporal association: same category, overlapping/nearby boxes, small time gaps."""
+    open_encounters: list[EncounterDraft] = []
+    closed: list[EncounterDraft] = []
+    for det in sorted(detections, key=lambda d: (d.t_s, -d.score)):
+        best: EncounterDraft | None = None
+        best_affinity = 0.0
+        for enc in open_encounters:
+            if enc.category != det.category:
+                continue
+            last = enc.detections[-1]
+            if det.t_s - last.t_s > max_gap_s:
+                continue
+            if abs(det.t_s - last.t_s) < 1e-6:
+                continue  # one detection per encounter per sampled frame
+            iou = geometry.box_iou(det.box, last.box)
+            cx1, cy1 = geometry.box_center(det.box)
+            cx2, cy2 = geometry.box_center(last.box)
+            dist = ((cx1 - cx2) ** 2 + (cy1 - cy2) ** 2) ** 0.5
+            reach = max(last.box[2], last.box[3]) * 1.5 + 0.05
+            affinity = (
+                iou if iou >= iou_threshold else (0.5 * (1 - dist / reach) if dist < reach else 0.0)
+            )
+            if affinity > best_affinity:
+                best, best_affinity = enc, affinity
+        if best is None:
+            open_encounters.append(EncounterDraft(uuid7(), det.category, [det]))
+        else:
+            best.detections.append(det)
+        # Close stale encounters.
+        still_open = []
+        for enc in open_encounters:
+            if det.t_s - enc.detections[-1].t_s > max_gap_s:
+                closed.append(enc)
+            else:
+                still_open.append(enc)
+        open_encounters = still_open
+    closed.extend(open_encounters)
+    kept = [e for e in closed if len(e.detections) >= min_detections]
+    if not kept and closed:  # keep the strongest single detections so demos show something
+        kept = sorted(closed, key=lambda e: e.mean_score, reverse=True)[:3]
+    return sorted(kept, key=lambda e: e.start_s)
+
+
+# ── Pipeline ────────────────────────────────────────────────────────────────
+
+
+def run(ctx: JobContext, params: dict[str, Any]) -> dict[str, Any]:
+    settings = Settings.from_params(params)
+    roles = resolve_roles(ctx.registry, params, ROLE_KEYS)
+    detector = roles["detector"].adapter
+    tracker = roles["tracker"].adapter
+    classifier = roles["taxonomy_classifier"].adapter
+    embedder = roles["embedding_extractor"].adapter
+    provenance = adapter_provenance(*roles.values())
+    mock = any_mock(provenance)
+    timings: dict[str, float] = {}
+
+    checkpoint = ctx.load_checkpoint()
+    state: dict[str, Any] = (checkpoint or {}).get("data", {}) if checkpoint else {}
+    resumed_from = checkpoint.get("stage") if checkpoint else None
+    if resumed_from:
+        ctx.notes.append(f"resumed from stage {resumed_from}")
+
+    # Stage: probe
+    info = probe(settings.video_path)
+    end_s = settings.end_s if settings.end_s is not None else info.duration_s
+    if info.duration_s and end_s > info.duration_s:
+        end_s = info.duration_s
+    state.setdefault(
+        "video",
+        {
+            "width": info.width,
+            "height": info.height,
+            "duration_s": info.duration_s,
+            "nominal_fps": info.nominal_fps,
+        },
+    )
+    ctx._video_info = state["video"]
+
+    # Stage: detect
+    detections_path = ctx.path("detections.jsonl")
+    if state.get("detect_done"):
+        detections = _read_detections(detections_path)
+    else:
+        t0 = time.monotonic()
+        detections = _detect(ctx, settings, detector, detections_path, state, end_s)
+        timings["detect_s"] = round(time.monotonic() - t0, 2)
+        state["detect_done"] = True
+        ctx.checkpoint("group", state)
+    ctx.check_cancelled()
+
+    # Stage: group
+    if state.get("encounters") is None:
+        ctx.stage("group", "grouping detections into encounters")
+        encounters = group_detections(
+            detections,
+            settings.max_gap_s,
+            settings.association_iou,
+            settings.min_encounter_detections,
+        )
+        encounters.sort(key=lambda e: len(e.detections) * e.mean_score, reverse=True)
+        encounters = encounters[: settings.max_tracks]
+        encounters.sort(key=lambda e: e.start_s)
+        state["encounters"] = [e.to_dict() for e in encounters]
+        ctx.write_json("encounters.json", {"encounters": state["encounters"], "mock": mock})
+        ctx.checkpoint("track", state)
+    encounter_dicts: list[dict[str, Any]] = state["encounters"]
+    ctx.check_cancelled()
+
+    # Stage: track
+    tracks_state: dict[str, dict[str, Any]] = state.setdefault("tracks", {})
+    todo = [e for e in encounter_dicts if e["encounter_id"] not in tracks_state]
+    if todo:
+        ctx.stage("track", f"tracking {len(todo)} encounters")
+        t0 = time.monotonic()
+        for i, enc in enumerate(todo):
+            ctx.check_cancelled()
+            track_dict = _track_encounter(ctx, settings, tracker, enc, provenance, mock, end_s)
+            tracks_state[enc["encounter_id"]] = {
+                "track_id": track_dict["track_id"],
+                "path": str(ctx.path("tracks", f"{track_dict['track_id']}.json")),
+                "thumbnail_path": track_dict.get("thumbnail_path"),
+                "category": enc["category"],
+                "quality": track_dict["tracking_quality"],
+                "start_s": track_dict["start_s"],
+                "end_s": track_dict["end_s"],
+                "confidence": track_dict["confidence"],
+            }
+            ctx.progress(
+                (i + 1) / len(todo),
+                f"tracked {i + 1}/{len(todo)}",
+                items_done=i + 1,
+                items_total=len(todo),
+            )
+            ctx.partial(
+                "track",
+                "track",
+                tracks_state[enc["encounter_id"]]["path"],
+                track_id=track_dict["track_id"],
+            )
+            ctx.checkpoint("track", state)
+        timings["track_s"] = round(time.monotonic() - t0, 2)
+    ctx.check_cancelled()
+
+    # Stage: describe (embeddings + taxonomy)
+    described: dict[str, dict[str, Any]] = state.setdefault("described", {})
+    todo = [e for e in encounter_dicts if e["encounter_id"] not in described]
+    if todo:
+        ctx.stage("describe", "extracting embeddings and proposing identifications")
+        t0 = time.monotonic()
+        for i, enc in enumerate(todo):
+            ctx.check_cancelled()
+            track_meta = tracks_state[enc["encounter_id"]]
+            described[enc["encounter_id"]] = _describe_track(
+                ctx, settings, embedder, classifier, track_meta, enc, provenance, mock
+            )
+            ctx.progress(
+                (i + 1) / len(todo),
+                f"described {i + 1}/{len(todo)}",
+                items_done=i + 1,
+                items_total=len(todo),
+            )
+            ctx.checkpoint("describe", state)
+        timings["describe_s"] = round(time.monotonic() - t0, 2)
+
+    # Stage: finalize
+    ctx.stage("finalize", "writing analysis.json")
+    analysis = {
+        "job_id": ctx.job_id,
+        "kind": "analyze_video",
+        "video_path": settings.video_path,
+        "video": state["video"],
+        "settings": settings.to_dict(),
+        "generated_at": utc_now(),
+        "mock": mock,
+        "demonstration_data": mock,
+        "provenance": provenance,
+        "detection_count": len(detections),
+        "encounters": [
+            {
+                **enc,
+                "track": tracks_state.get(enc["encounter_id"]),
+                "identification": described.get(enc["encounter_id"], {}).get("identification"),
+                "embedding_path": described.get(enc["encounter_id"], {}).get("embedding_path"),
+                "shape": described.get(enc["encounter_id"], {}).get("shape"),
+            }
+            for enc in encounter_dicts
+        ],
+        "timings": timings,
+        "notes": ctx.notes,
+    }
+    ctx.write_json("analysis.json", analysis)
+    return {
+        "analysis_path": str(ctx.path("analysis.json")),
+        "encounter_count": len(encounter_dicts),
+        "detection_count": len(detections),
+        "mock": mock,
+        "provenance": provenance,
+        "timings": timings,
+    }
+
+
+def _detect(
+    ctx: JobContext, s: Settings, detector, out_path: Path, state: dict[str, Any], end_s: float
+) -> list[Detection]:
+    resume_t = float(state.get("detect_last_t_s", -1.0))
+    detections: list[Detection] = _read_detections(out_path) if resume_t >= 0 else []
+    if resume_t < 0 and out_path.exists():
+        out_path.unlink()
+    start = max(s.start_s, resume_t + 1e-3) if resume_t >= 0 else s.start_s
+    ctx.stage("detect", "detecting objects in sampled frames")
+    total = max(end_s - s.start_s, 1e-3)
+    frames_done = int(state.get("detect_frames", 0))
+    with out_path.open("a", encoding="utf-8") as fh:
+        for frame in iter_sampled_frames(
+            s.video_path, s.sample_fps, start, end_s, max_side=s.max_side
+        ):
+            ctx.check_cancelled()
+            found = class_agnostic_nms(
+                detector.detect(
+                    frame.image, s.categories, frame.t_s, frame.frame_index, s.detection_threshold
+                ),
+                s.nms_iou,
+            )
+            for det in found:
+                fh.write(json.dumps(det.to_dict(), separators=(",", ":")) + "\n")
+                detections.append(det)
+            fh.flush()
+            frames_done += 1
+            state["detect_last_t_s"] = frame.t_s
+            state["detect_frames"] = frames_done
+            ctx.progress(
+                (frame.t_s - s.start_s) / total,
+                f"{frames_done} frames, {len(detections)} detections",
+            )
+            if frames_done % 20 == 0:
+                ctx.checkpoint("detect", state)
+    return detections
+
+
+def analysis_frame_size(ctx: JobContext, max_side: int) -> tuple[int, int]:
+    """(height, width) of frames after downscaling to ``max_side``."""
+    video = getattr(ctx, "_video_info", None)
+    if not video:
+        return (0, 0)
+    h, w = int(video["height"]), int(video["width"])
+    scale = min(1.0, max_side / max(h, w, 1))
+    return (round(h * scale), round(w * scale))
+
+
+def _read_detections(path: Path) -> list[Detection]:
+    out: list[Detection] = []
+    if not path.exists():
+        return out
+    for line in path.read_text("utf-8").splitlines():
+        if not line.strip():
+            continue
+        d = json.loads(line)
+        out.append(
+            Detection(
+                d["t_s"],
+                d["frame_index"],
+                d["category"],
+                d["box"],
+                d["score"],
+                tuple(d["frame_size"]),
+            )
+        )
+    return out
+
+
+def _track_encounter(
+    ctx: JobContext,
+    s: Settings,
+    tracker,
+    enc: dict[str, Any],
+    provenance: dict[str, Any],
+    mock: bool,
+    video_end_s: float,
+) -> dict[str, Any]:
+    seed = Seed(
+        t_s=float(enc["seed"]["t_s"]),
+        box=list(enc["seed"]["box"]),
+        category=enc["category"],
+        score=float(enc["seed"]["score"]),
+    )
+    start = max(s.start_s, enc["start_s"] - s.track_pad_s)
+    end = min(video_end_s, enc["end_s"] + s.track_pad_s, start + s.max_track_duration_s)
+    if end <= start:
+        end = min(video_end_s, start + 1.0)
+    track_id = uuid7()
+    step = frame_step_for(float(ctx._video_info.get("nominal_fps") or 0.0), s.track_fps)
+    # Track forward from the seed, then backward to the encounter start, and stitch.
+    forward = tracker.track(
+        s.video_path,
+        seed,
+        seed.t_s,
+        end,
+        max_side=s.track_max_side,
+        chunk_frames=s.chunk_frames,
+        frame_step=step,
+        progress=lambda p, m: ctx.progress(ctx.record.progress, m),
+        should_cancel=ctx.should_cancel,
+    )
+    frames: list[TrackFrame] = forward
+    if seed.t_s - start > 0.25:
+        backward = tracker.track(
+            s.video_path,
+            seed,
+            start,
+            seed.t_s,
+            max_side=s.track_max_side,
+            chunk_frames=s.chunk_frames,
+            frame_step=step,
+            should_cancel=ctx.should_cancel,
+        )
+        # The backward pass tracks forward from `start`; keep frames before the seed only.
+        frames = [f for f in backward if f.t_s < seed.t_s - 1e-6] + forward
+    ctx.check_cancelled()
+    visible = [f for f in frames if f.visible]
+    confidence = (
+        float(np.mean([seed.score] + [f.score for f in visible])) if visible else seed.score * 0.5
+    )
+    frame_size = analysis_frame_size(ctx, s.track_max_side)
+    if visible and visible[0].rle:
+        frame_size = (int(visible[0].rle["size"][0]), int(visible[0].rle["size"][1]))
+    track = Track(
+        track_id=track_id,
+        category=enc["category"],
+        origin="AUTO",
+        frames=frames,
+        confidence=confidence,
+        tracking_quality=tracking_quality(frames),
+        frame_size=frame_size,
+        notes=list(getattr(tracker, "notes", []) or []),
+    )
+    thumb = save_track_thumbnail(ctx, s.video_path, track_id, frames, s.max_side)
+    data = track_to_dict(
+        track,
+        provenance,
+        mock,
+        {"encounter_id": enc["encounter_id"], "thumbnail_path": thumb, "seed": enc["seed"]},
+    )
+    write_track(ctx, data)
+    if hasattr(tracker, "notes"):
+        tracker.notes.clear()
+    return data
+
+
+def _describe_track(
+    ctx: JobContext,
+    s: Settings,
+    embedder,
+    classifier,
+    track_meta: dict[str, Any],
+    enc: dict[str, Any],
+    provenance: dict[str, Any],
+    mock: bool,
+) -> dict[str, Any]:
+    track_path = Path(track_meta["path"])
+    track_data = json.loads(track_path.read_text("utf-8"))
+    frames = [
+        TrackFrame(
+            f["t_s"],
+            f["frame_index"],
+            f["bbox"],
+            f.get("polygon", []),
+            f.get("rle"),
+            f["score"],
+            f.get("visible", True),
+        )
+        for f in track_data["frames"]
+    ]
+    reps = representative_frames(frames, s.representative_frames)
+    crops, used = crops_for(s.video_path, reps, s.max_side)
+    result: dict[str, Any] = {"frames_used": used}
+    embedding = embedder.embed(crops)
+    emb_path = ctx.path("embeddings", f"{track_meta['track_id']}.npy")
+    np.save(str(emb_path), np.asarray(embedding, dtype=np.float32))
+    result["embedding_path"] = str(emb_path)
+    mask_frame = best_mask_frame(frames)
+    shape = geometry.shape_descriptor(geometry.rle_to_mask(mask_frame.rle)) if mask_frame else None
+    result["shape"] = shape
+    identification = classifier.classify(crops, enc["category"])
+    identification.frames_used = used
+    ident = identification.to_dict()
+    ident["provenance"] = {"taxonomy_classifier": provenance.get("taxonomy_classifier")}
+    ident["mock"] = mock
+    ident["verification_state"] = "AI_UNVERIFIED"
+    ident["category"] = enc["category"]
+    ident_path = ctx.path("tracks", f"{track_meta['track_id']}.identification.json")
+    write_json_atomic(ident_path, ident)
+    result["identification"] = ident
+    result["identification_path"] = str(ident_path)
+    # Persist descriptors in the track file too, so one file describes the track fully.
+    track_data["embedding_path"] = str(emb_path)
+    track_data["shape_descriptor"] = shape
+    track_data["identification_path"] = str(ident_path)
+    write_json_atomic(track_path, track_data)
+    ctx.partial("describe", "identification", ident_path, track_id=track_meta["track_id"])
+    return result

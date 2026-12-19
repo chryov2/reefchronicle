@@ -1,0 +1,159 @@
+/* ReefChronicle design tokens: ocean-inspired, workstation-grade. Light and dark themes. */
+
+:root {
+	/* Palette */
+	--navy-950: #06121f;
+	--navy-900: #0a1a2b;
+	--navy-800: #0f2439;
+	--navy-700: #163450;
+	--navy-600: #1f4466;
+	--ocean-700: #125a94;
+	--ocean-600: #1769aa;
+	--ocean-500: #1f7fd1;
+	--ocean-400: #3f9ae6;
+	--ocean-300: #7dbcf0;
+	--teal-600: #22736f;
+	--teal-500: #2a8c8a;
+	--teal-400: #3fb3ad;
+	--seafoam-300: #8fe3cf;
+	--seafoam-200: #b9f0e1;
+	--seafoam-100: #e0faf3;
+	--coral-600: #d9573f;
+	--coral-500: #ef6f5a;
+	--coral-400: #f58b78;
+	--coral-200: #fbd0c7;
+	--sand-50: #f7f9fb;
+	--sand-100: #eef3f7;
+	--sand-200: #e2e9f0;
+	--sand-300: #cfdae5;
+	--sand-400: #a9b9c9;
+	--sand-500: #7d8fa3;
+	--sand-600: #58697c;
+	--sand-700: #3b4a5b;
+	--amber-500: #e4a21b;
+	--green-500: #2f9e6b;
+
+	/* Typography */
+	--font-sans:
+		'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+		sans-serif;
+	--font-mono: 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+	--text-xs: 0.72rem;
+	--text-sm: 0.82rem;
+	--text-md: 0.92rem;
+	--text-lg: 1.05rem;
+	--text-xl: 1.3rem;
+	--text-2xl: 1.7rem;
+
+	/* Spacing and shape */
+	--space-1: 0.25rem;
+	--space-2: 0.5rem;
+	--space-3: 0.75rem;
+	--space-4: 1rem;
+	--space-5: 1.5rem;
+	--space-6: 2rem;
+	--radius-sm: 4px;
+	--radius-md: 8px;
+	--radius-lg: 12px;
+	--radius-pill: 999px;
+	--sidebar-width: 240px;
+	--inspector-width: 340px;
+	--topbar-height: 44px;
+	--statusbar-height: 26px;
+	--transition: 140ms ease;
+
+	/* Semantic (light) */
+	--bg: var(--sand-50);
+	--bg-panel: #ffffff;
+	--bg-elevated: #ffffff;
+	--bg-sunken: var(--sand-100);
+	--bg-hover: var(--sand-100);
+	--bg-active: var(--sand-200);
+	--border: var(--sand-300);
+	--border-strong: var(--sand-400);
+	--text: #0b1a2a;
+	--text-muted: var(--sand-600);
+	--text-faint: var(--sand-500);
+	--accent: var(--ocean-600);
+	--accent-hover: var(--ocean-700);
+	--accent-soft: #e3effa;
+	--accent-contrast: #ffffff;
+	--teal: var(--teal-500);
+	--teal-soft: var(--seafoam-100);
+	--coral: var(--coral-500);
+	--coral-soft: #fdeae6;
+	--success: var(--green-500);
+	--warning: var(--amber-500);
+	--danger: var(--coral-600);
+	--info: var(--ocean-500);
+	--focus-ring: 0 0 0 3px rgba(31, 127, 209, 0.35);
+	--shadow-sm: 0 1px 2px rgba(6, 18, 31, 0.08);
+	--shadow-md: 0 6px 18px rgba(6, 18, 31, 0.12);
+	--overlay: rgba(6, 18, 31, 0.5);
+	--video-bg: #04101a;
+	color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+	--bg: var(--navy-950);
+	--bg-panel: var(--navy-900);
+	--bg-elevated: var(--navy-800);
+	--bg-sunken: #04101a;
+	--bg-hover: rgba(255, 255, 255, 0.05);
+	--bg-active: rgba(255, 255, 255, 0.09);
+	--border: #1e3348;
+	--border-strong: #2d4a66;
+	--text: #e6eef6;
+	--text-muted: #9fb1c3;
+	--text-faint: #6c8096;
+	--accent: var(--ocean-400);
+	--accent-hover: var(--ocean-300);
+	--accent-soft: rgba(63, 154, 230, 0.16);
+	--accent-contrast: var(--navy-950);
+	--teal: var(--teal-400);
+	--teal-soft: rgba(63, 179, 173, 0.16);
+	--coral: var(--coral-400);
+	--coral-soft: rgba(245, 139, 120, 0.16);
+	--success: #4cc38a;
+	--warning: #f0b43c;
+	--danger: var(--coral-400);
+	--info: var(--ocean-300);
+	--focus-ring: 0 0 0 3px rgba(63, 154, 230, 0.45);
+	--shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+	--shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
+	--overlay: rgba(2, 8, 14, 0.65);
+	color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+	:root:not([data-theme='light']) {
+		--bg: var(--navy-950);
+		--bg-panel: var(--navy-900);
+		--bg-elevated: var(--navy-800);
+		--bg-sunken: #04101a;
+		--bg-hover: rgba(255, 255, 255, 0.05);
+		--bg-active: rgba(255, 255, 255, 0.09);
+		--border: #1e3348;
+		--border-strong: #2d4a66;
+		--text: #e6eef6;
+		--text-muted: #9fb1c3;
+		--text-faint: #6c8096;
+		--accent: var(--ocean-400);
+		--accent-hover: var(--ocean-300);
+		--accent-soft: rgba(63, 154, 230, 0.16);
+		--accent-contrast: var(--navy-950);
+		--teal: var(--teal-400);
+		--teal-soft: rgba(63, 179, 173, 0.16);
+		--coral: var(--coral-400);
+		--coral-soft: rgba(245, 139, 120, 0.16);
+		--success: #4cc38a;
+		--warning: #f0b43c;
+		--danger: var(--coral-400);
+		--info: var(--ocean-300);
+		--focus-ring: 0 0 0 3px rgba(63, 154, 230, 0.45);
+		--shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+		--shadow-md: 0 8px 24px rgba(0, 0, 0, 0.5);
+		--overlay: rgba(2, 8, 14, 0.65);
+		color-scheme: dark;
+	}
+}

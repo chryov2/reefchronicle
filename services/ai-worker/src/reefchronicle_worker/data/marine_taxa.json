@@ -1,0 +1,6260 @@
+{
+ "version": 1,
+ "description": "Curated reef taxon candidates for zero-shot taxonomy classification. Names, AphiaIDs and classification come from WoRMS (https://www.marinespecies.org, CC BY 4.0). Common names are curated English names for display only. Runtime enrichment from WoRMS/OBIS is authoritative; this file is a candidate list, not a field guide.",
+ "retrieved_at": "2026-12-19T17:32:47+00:00",
+ "ranks": [
+  "kingdom",
+  "phylum",
+  "class",
+  "order",
+  "family",
+  "genus",
+  "species"
+ ],
+ "taxa": [
+  {
+   "scientific_name": "Chelonia mydas",
+   "queried_name": "Chelonia mydas",
+   "rank": "species",
+   "aphia_id": 137206,
+   "authority": "(Linnaeus, 1758)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Green sea turtle",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "turtle",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": null,
+   "order": "Testudines",
+   "family": "Cheloniidae",
+   "genus": "Chelonia",
+   "species": "Chelonia mydas",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=137206",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Eretmochelys imbricata",
+   "queried_name": "Eretmochelys imbricata",
+   "rank": "species",
+   "aphia_id": 137207,
+   "authority": "(Linnaeus, 1766)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Hawksbill sea turtle",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "turtle",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": null,
+   "order": "Testudines",
+   "family": "Cheloniidae",
+   "genus": "Eretmochelys",
+   "species": "Eretmochelys imbricata",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=137207",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Caretta caretta",
+   "queried_name": "Caretta caretta",
+   "rank": "species",
+   "aphia_id": 137205,
+   "authority": "(Linnaeus, 1758)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Loggerhead sea turtle",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "turtle",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": null,
+   "order": "Testudines",
+   "family": "Cheloniidae",
+   "genus": "Caretta",
+   "species": "Caretta caretta",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=137205",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Lepidochelys olivacea",
+   "queried_name": "Lepidochelys olivacea",
+   "rank": "species",
+   "aphia_id": 220293,
+   "authority": "(Eschscholtz, 1829)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Olive ridley sea turtle",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "turtle",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": null,
+   "order": "Testudines",
+   "family": "Cheloniidae",
+   "genus": "Lepidochelys",
+   "species": "Lepidochelys olivacea",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=220293",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Dermochelys coriacea",
+   "queried_name": "Dermochelys coriacea",
+   "rank": "species",
+   "aphia_id": 137209,
+   "authority": "(Vandelli, 1761)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Leatherback sea turtle",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "turtle",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": null,
+   "order": "Testudines",
+   "family": "Dermochelyidae",
+   "genus": "Dermochelys",
+   "species": "Dermochelys coriacea",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=137209",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Carcharhinus melanopterus",
+   "queried_name": "Carcharhinus melanopterus",
+   "rank": "species",
+   "aphia_id": 105795,
+   "authority": "(Quoy & Gaimard, 1824)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Blacktip reef shark",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "shark",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Elasmobranchii",
+   "order": "Carcharhiniformes",
+   "family": "Carcharhinidae",
+   "genus": "Carcharhinus",
+   "species": "Carcharhinus melanopterus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=105795",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Carcharhinus amblyrhynchos",
+   "queried_name": "Carcharhinus amblyrhynchos",
+   "rank": "species",
+   "aphia_id": 217337,
+   "authority": "(Bleeker, 1856)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Grey reef shark",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "shark",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Elasmobranchii",
+   "order": "Carcharhiniformes",
+   "family": "Carcharhinidae",
+   "genus": "Carcharhinus",
+   "species": "Carcharhinus amblyrhynchos",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=217337",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Triaenodon obesus",
+   "queried_name": "Triaenodon obesus",
+   "rank": "species",
+   "aphia_id": 214557,
+   "authority": "(Rüppell, 1837)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Whitetip reef shark",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "shark",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Elasmobranchii",
+   "order": "Carcharhiniformes",
+   "family": "Carcharhinidae",
+   "genus": "Triaenodon",
+   "species": "Triaenodon obesus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=214557",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Galeocerdo cuvier",
+   "queried_name": "Galeocerdo cuvier",
+   "rank": "species",
+   "aphia_id": 105799,
+   "authority": "(Péron & Lesueur, 1822)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Tiger shark",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "shark",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Elasmobranchii",
+   "order": "Carcharhiniformes",
+   "family": "Galeocerdonidae",
+   "genus": "Galeocerdo",
+   "species": "Galeocerdo cuvier",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=105799",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Sphyrna lewini",
+   "queried_name": "Sphyrna lewini",
+   "rank": "species",
+   "aphia_id": 105816,
+   "authority": "(Griffith & Smith, 1834)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Scalloped hammerhead shark",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "shark",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Elasmobranchii",
+   "order": "Carcharhiniformes",
+   "family": "Sphyrnidae",
+   "genus": "Sphyrna",
+   "species": "Sphyrna lewini",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=105816",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Rhincodon typus",
+   "queried_name": "Rhincodon typus",
+   "rank": "species",
+   "aphia_id": 105847,
+   "authority": "Smith, 1828",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Whale shark",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "shark",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Elasmobranchii",
+   "order": "Orectolobiformes",
+   "family": "Rhincodontidae",
+   "genus": "Rhincodon",
+   "species": "Rhincodon typus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=105847",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Nebrius ferrugineus",
+   "queried_name": "Nebrius ferrugineus",
+   "rank": "species",
+   "aphia_id": 220030,
+   "authority": "(Lesson, 1831)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Tawny nurse shark",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "shark",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Elasmobranchii",
+   "order": "Orectolobiformes",
+   "family": "Ginglymostomatidae",
+   "genus": "Nebrius",
+   "species": "Nebrius ferrugineus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=220030",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Chiloscyllium punctatum",
+   "queried_name": "Chiloscyllium punctatum",
+   "rank": "species",
+   "aphia_id": 277833,
+   "authority": "Müller & Henle, 1838",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Brownbanded bamboo shark",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "shark",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Elasmobranchii",
+   "order": "Orectolobiformes",
+   "family": "Hemiscylliidae",
+   "genus": "Chiloscyllium",
+   "species": "Chiloscyllium punctatum",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=277833",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Stegostoma tigrinum",
+   "queried_name": "Stegostoma tigrinum",
+   "rank": "species",
+   "aphia_id": 313100,
+   "authority": "(Forster, 1781)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Zebra shark",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "shark",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Elasmobranchii",
+   "order": "Orectolobiformes",
+   "family": "Stegostomatidae",
+   "genus": "Stegostoma",
+   "species": "Stegostoma tigrinum",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=313100",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Alopias pelagicus",
+   "queried_name": "Alopias pelagicus",
+   "rank": "species",
+   "aphia_id": 220019,
+   "authority": "Nakamura, 1935",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Pelagic thresher shark",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "shark",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Elasmobranchii",
+   "order": "Lamniformes",
+   "family": "Alopiidae",
+   "genus": "Alopias",
+   "species": "Alopias pelagicus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=220019",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Carcharhinus albimarginatus",
+   "queried_name": "Carcharhinus albimarginatus",
+   "rank": "species",
+   "aphia_id": 217352,
+   "authority": "(Rüppell, 1837)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Silvertip shark",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "shark",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Elasmobranchii",
+   "order": "Carcharhiniformes",
+   "family": "Carcharhinidae",
+   "genus": "Carcharhinus",
+   "species": "Carcharhinus albimarginatus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=217352",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Mobula birostris",
+   "queried_name": "Mobula birostris",
+   "rank": "species",
+   "aphia_id": 1026118,
+   "authority": "(Walbaum, 1792)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Giant oceanic manta ray",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "ray",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Elasmobranchii",
+   "order": "Myliobatiformes",
+   "family": "Mobulidae",
+   "genus": "Mobula",
+   "species": "Mobula birostris",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=1026118",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Mobula alfredi",
+   "queried_name": "Mobula alfredi",
+   "rank": "species",
+   "aphia_id": 1042871,
+   "authority": "(Krefft, 1868)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Reef manta ray",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "ray",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Elasmobranchii",
+   "order": "Myliobatiformes",
+   "family": "Mobulidae",
+   "genus": "Mobula",
+   "species": "Mobula alfredi",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=1042871",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Taeniura lymma",
+   "queried_name": "Taeniura lymma",
+   "rank": "species",
+   "aphia_id": 217422,
+   "authority": "(Fabricius, 1775)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Bluespotted ribbontail ray",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "ray",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Elasmobranchii",
+   "order": "Myliobatiformes",
+   "family": "Dasyatidae",
+   "genus": "Taeniura",
+   "species": "Taeniura lymma",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=217422",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Aetobatus ocellatus",
+   "queried_name": "Aetobatus ocellatus",
+   "rank": "species",
+   "aphia_id": 278243,
+   "authority": "(Kuhl, 1823)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Spotted eagle ray",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "ray",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Elasmobranchii",
+   "order": "Myliobatiformes",
+   "family": "Aetobatidae",
+   "genus": "Aetobatus",
+   "species": "Aetobatus ocellatus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=278243",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Neotrygon kuhlii",
+   "queried_name": "Neotrygon kuhlii",
+   "rank": "species",
+   "aphia_id": 398330,
+   "authority": "(Müller & Henle, 1841)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Bluespotted stingray",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "ray",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Elasmobranchii",
+   "order": "Myliobatiformes",
+   "family": "Dasyatidae",
+   "genus": "Neotrygon",
+   "species": "Neotrygon kuhlii",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=398330",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Pateobatis fai",
+   "queried_name": "Pateobatis fai",
+   "rank": "species",
+   "aphia_id": 1043416,
+   "authority": "(Jordan & Seale, 1906)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Pink whipray",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "ray",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Elasmobranchii",
+   "order": "Myliobatiformes",
+   "family": "Dasyatidae",
+   "genus": "Pateobatis",
+   "species": "Pateobatis fai",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=1043416",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Urogymnus asperrimus",
+   "queried_name": "Urogymnus asperrimus",
+   "rank": "species",
+   "aphia_id": 217424,
+   "authority": "(Bloch & Schneider, 1801)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Porcupine ray",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "ray",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Elasmobranchii",
+   "order": "Myliobatiformes",
+   "family": "Dasyatidae",
+   "genus": "Urogymnus",
+   "species": "Urogymnus asperrimus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=217424",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Acanthurus lineatus",
+   "queried_name": "Acanthurus lineatus",
+   "rank": "species",
+   "aphia_id": 159582,
+   "authority": "(Linnaeus, 1758)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Lined surgeonfish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Acanthuriformes",
+   "family": "Acanthuridae",
+   "genus": "Acanthurus",
+   "species": "Acanthurus lineatus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=159582",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Acanthurus leucosternon",
+   "queried_name": "Acanthurus leucosternon",
+   "rank": "species",
+   "aphia_id": 219628,
+   "authority": "Bennett, 1833",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Powder blue tang",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Acanthuriformes",
+   "family": "Acanthuridae",
+   "genus": "Acanthurus",
+   "species": "Acanthurus leucosternon",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=219628",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Paracanthurus hepatus",
+   "queried_name": "Paracanthurus hepatus",
+   "rank": "species",
+   "aphia_id": 219676,
+   "authority": "(Linnaeus, 1766)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Palette surgeonfish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Acanthuriformes",
+   "family": "Acanthuridae",
+   "genus": "Paracanthurus",
+   "species": "Paracanthurus hepatus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=219676",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Zebrasoma scopas",
+   "queried_name": "Zebrasoma scopas",
+   "rank": "species",
+   "aphia_id": 219679,
+   "authority": "(Cuvier, 1829)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Brown tang",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Acanthuriformes",
+   "family": "Acanthuridae",
+   "genus": "Zebrasoma",
+   "species": "Zebrasoma scopas",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=219679",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Naso lituratus",
+   "queried_name": "Naso lituratus",
+   "rank": "species",
+   "aphia_id": 219665,
+   "authority": "(Forster, 1801)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Orangespine unicornfish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Acanthuriformes",
+   "family": "Acanthuridae",
+   "genus": "Naso",
+   "species": "Naso lituratus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=219665",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Naso unicornis",
+   "queried_name": "Naso unicornis",
+   "rank": "species",
+   "aphia_id": 219668,
+   "authority": "(Forsskål, 1775)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Bluespine unicornfish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Acanthuriformes",
+   "family": "Acanthuridae",
+   "genus": "Naso",
+   "species": "Naso unicornis",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=219668",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Zanclus cornutus",
+   "queried_name": "Zanclus cornutus",
+   "rank": "species",
+   "aphia_id": 220083,
+   "authority": "(Linnaeus, 1758)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Moorish idol",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Acanthuriformes",
+   "family": "Zanclidae",
+   "genus": "Zanclus",
+   "species": "Zanclus cornutus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=220083",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Siganus vulpinus",
+   "queried_name": "Siganus vulpinus",
+   "rank": "species",
+   "aphia_id": 273929,
+   "authority": "(Schlegel & Müller, 1845)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Foxface rabbitfish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Eupercaria incertae sedis1",
+   "family": "Siganidae",
+   "genus": "Siganus",
+   "species": "Siganus vulpinus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=273929",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Chaetodon auriga",
+   "queried_name": "Chaetodon auriga",
+   "rank": "species",
+   "aphia_id": 218730,
+   "authority": "Forsskål, 1775",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Threadfin butterflyfish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Chaetodontiformes",
+   "family": "Chaetodontidae",
+   "genus": "Chaetodon",
+   "species": "Chaetodon auriga",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=218730",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Chaetodon lunula",
+   "queried_name": "Chaetodon lunula",
+   "rank": "species",
+   "aphia_id": 218733,
+   "authority": "(Lacepède, 1802)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Raccoon butterflyfish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Chaetodontiformes",
+   "family": "Chaetodontidae",
+   "genus": "Chaetodon",
+   "species": "Chaetodon lunula",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=218733",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Chaetodon vagabundus",
+   "queried_name": "Chaetodon vagabundus",
+   "rank": "species",
+   "aphia_id": 218754,
+   "authority": "Linnaeus, 1758",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Vagabond butterflyfish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Chaetodontiformes",
+   "family": "Chaetodontidae",
+   "genus": "Chaetodon",
+   "species": "Chaetodon vagabundus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=218754",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Heniochus acuminatus",
+   "queried_name": "Heniochus acuminatus",
+   "rank": "species",
+   "aphia_id": 218765,
+   "authority": "(Linnaeus, 1758)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Pennant coralfish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Chaetodontiformes",
+   "family": "Chaetodontidae",
+   "genus": "Heniochus",
+   "species": "Heniochus acuminatus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=218765",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Pomacanthus imperator",
+   "queried_name": "Pomacanthus imperator",
+   "rank": "species",
+   "aphia_id": 220001,
+   "authority": "(Bloch, 1787)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Emperor angelfish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Chaetodontiformes",
+   "family": "Pomacanthidae",
+   "genus": "Pomacanthus",
+   "species": "Pomacanthus imperator",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=220001",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Pomacanthus semicirculatus",
+   "queried_name": "Pomacanthus semicirculatus",
+   "rank": "species",
+   "aphia_id": 220003,
+   "authority": "(Cuvier, 1831)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Semicircle angelfish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Chaetodontiformes",
+   "family": "Pomacanthidae",
+   "genus": "Pomacanthus",
+   "species": "Pomacanthus semicirculatus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=220003",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Pygoplites diacanthus",
+   "queried_name": "Pygoplites diacanthus",
+   "rank": "species",
+   "aphia_id": 211773,
+   "authority": "(Boddaert, 1772)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Regal angelfish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Chaetodontiformes",
+   "family": "Pomacanthidae",
+   "genus": "Pygoplites",
+   "species": "Pygoplites diacanthus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=211773",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Centropyge bicolor",
+   "queried_name": "Centropyge bicolor",
+   "rank": "species",
+   "aphia_id": 211780,
+   "authority": "(Bloch, 1787)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Bicolor angelfish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Chaetodontiformes",
+   "family": "Pomacanthidae",
+   "genus": "Centropyge",
+   "species": "Centropyge bicolor",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=211780",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Amphiprion ocellaris",
+   "queried_name": "Amphiprion ocellaris",
+   "rank": "species",
+   "aphia_id": 278400,
+   "authority": "Cuvier, 1830",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Ocellaris clownfish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Ovalentaria incertae sedis",
+   "family": "Pomacentridae",
+   "genus": "Amphiprion",
+   "species": "Amphiprion ocellaris",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=278400",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Amphiprion percula",
+   "queried_name": "Amphiprion percula",
+   "rank": "species",
+   "aphia_id": 278402,
+   "authority": "(Lacepède, 1802)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Orange clownfish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Ovalentaria incertae sedis",
+   "family": "Pomacentridae",
+   "genus": "Amphiprion",
+   "species": "Amphiprion percula",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=278402",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Amphiprion clarkii",
+   "queried_name": "Amphiprion clarkii",
+   "rank": "species",
+   "aphia_id": 212783,
+   "authority": "(Bennett, 1830)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Clark's anemonefish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Ovalentaria incertae sedis",
+   "family": "Pomacentridae",
+   "genus": "Amphiprion",
+   "species": "Amphiprion clarkii",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=212783",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Amphiprion perideraion",
+   "queried_name": "Amphiprion perideraion",
+   "rank": "species",
+   "aphia_id": 278403,
+   "authority": "Bleeker, 1855",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Pink skunk clownfish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Ovalentaria incertae sedis",
+   "family": "Pomacentridae",
+   "genus": "Amphiprion",
+   "species": "Amphiprion perideraion",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=278403",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Amphiprion biaculeatus",
+   "queried_name": "Premnas biaculeatus",
+   "rank": "species",
+   "aphia_id": 1605249,
+   "authority": "(Bloch, 1790)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Maroon clownfish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Ovalentaria incertae sedis",
+   "family": "Pomacentridae",
+   "genus": "Amphiprion",
+   "species": "Amphiprion biaculeatus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=1605249",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Chromis viridis",
+   "queried_name": "Chromis viridis",
+   "rank": "species",
+   "aphia_id": 212811,
+   "authority": "(Cuvier, 1830)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Blue-green chromis",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Ovalentaria incertae sedis",
+   "family": "Pomacentridae",
+   "genus": "Chromis",
+   "species": "Chromis viridis",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=212811",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Dascyllus trimaculatus",
+   "queried_name": "Dascyllus trimaculatus",
+   "rank": "species",
+   "aphia_id": 212846,
+   "authority": "(Rüppell, 1829)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Threespot dascyllus",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Ovalentaria incertae sedis",
+   "family": "Pomacentridae",
+   "genus": "Dascyllus",
+   "species": "Dascyllus trimaculatus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=212846",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Dascyllus aruanus",
+   "queried_name": "Dascyllus aruanus",
+   "rank": "species",
+   "aphia_id": 212843,
+   "authority": "(Linnaeus, 1758)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Whitetail dascyllus",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Ovalentaria incertae sedis",
+   "family": "Pomacentridae",
+   "genus": "Dascyllus",
+   "species": "Dascyllus aruanus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=212843",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Abudefduf vaigiensis",
+   "queried_name": "Abudefduf vaigiensis",
+   "rank": "species",
+   "aphia_id": 212879,
+   "authority": "(Quoy & Gaimard, 1825)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Indo-Pacific sergeant",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Ovalentaria incertae sedis",
+   "family": "Pomacentridae",
+   "genus": "Abudefduf",
+   "species": "Abudefduf vaigiensis",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=212879",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Pomacentrus moluccensis",
+   "queried_name": "Pomacentrus moluccensis",
+   "rank": "species",
+   "aphia_id": 277159,
+   "authority": "Bleeker, 1853",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Lemon damsel",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Ovalentaria incertae sedis",
+   "family": "Pomacentridae",
+   "genus": "Pomacentrus",
+   "species": "Pomacentrus moluccensis",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=277159",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Cheilinus undulatus",
+   "queried_name": "Cheilinus undulatus",
+   "rank": "species",
+   "aphia_id": 218945,
+   "authority": "Rüppell, 1835",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Humphead wrasse",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Labriformes",
+   "family": "Labridae",
+   "genus": "Cheilinus",
+   "species": "Cheilinus undulatus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=218945",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Labroides dimidiatus",
+   "queried_name": "Labroides dimidiatus",
+   "rank": "species",
+   "aphia_id": 219014,
+   "authority": "(Valenciennes, 1839)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Bluestreak cleaner wrasse",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Labriformes",
+   "family": "Labridae",
+   "genus": "Labroides",
+   "species": "Labroides dimidiatus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=219014",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Thalassoma lunare",
+   "queried_name": "Thalassoma lunare",
+   "rank": "species",
+   "aphia_id": 212209,
+   "authority": "(Linnaeus, 1758)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Moon wrasse",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Labriformes",
+   "family": "Labridae",
+   "genus": "Thalassoma",
+   "species": "Thalassoma lunare",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=212209",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Gomphosus varius",
+   "queried_name": "Gomphosus varius",
+   "rank": "species",
+   "aphia_id": 218975,
+   "authority": "Lacepède, 1801",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Bird wrasse",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Labriformes",
+   "family": "Labridae",
+   "genus": "Gomphosus",
+   "species": "Gomphosus varius",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=218975",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Bolbometopon muricatum",
+   "queried_name": "Bolbometopon muricatum",
+   "rank": "species",
+   "aphia_id": 219074,
+   "authority": "(Valenciennes, 1840)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Bumphead parrotfish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Labriformes",
+   "family": "Labridae",
+   "genus": "Bolbometopon",
+   "species": "Bolbometopon muricatum",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=219074",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Chlorurus sordidus",
+   "queried_name": "Chlorurus sordidus",
+   "rank": "species",
+   "aphia_id": 219082,
+   "authority": "(Forsskål, 1775)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Daisy parrotfish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Labriformes",
+   "family": "Labridae",
+   "genus": "Chlorurus",
+   "species": "Chlorurus sordidus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=219082",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Scarus niger",
+   "queried_name": "Scarus niger",
+   "rank": "species",
+   "aphia_id": 219129,
+   "authority": "Forsskål, 1775",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Dusky parrotfish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Labriformes",
+   "family": "Labridae",
+   "genus": "Scarus",
+   "species": "Scarus niger",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=219129",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Cetoscarus ocellatus",
+   "queried_name": "Cetoscarus ocellatus",
+   "rank": "species",
+   "aphia_id": 712771,
+   "authority": "(Valenciennes, 1840)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Spotted parrotfish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Labriformes",
+   "family": "Labridae",
+   "genus": "Cetoscarus",
+   "species": "Cetoscarus ocellatus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=712771",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Epinephelus fuscoguttatus",
+   "queried_name": "Epinephelus fuscoguttatus",
+   "rank": "species",
+   "aphia_id": 218218,
+   "authority": "(Forsskål, 1775)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Brown-marbled grouper",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Perciformes",
+   "family": "Epinephelidae",
+   "genus": "Epinephelus",
+   "species": "Epinephelus fuscoguttatus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=218218",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Epinephelus lanceolatus",
+   "queried_name": "Epinephelus lanceolatus",
+   "rank": "species",
+   "aphia_id": 218224,
+   "authority": "(Bloch, 1790)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Giant grouper",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Perciformes",
+   "family": "Epinephelidae",
+   "genus": "Epinephelus",
+   "species": "Epinephelus lanceolatus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=218224",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Cephalopholis miniata",
+   "queried_name": "Cephalopholis miniata",
+   "rank": "species",
+   "aphia_id": 218184,
+   "authority": "(Forsskål, 1775)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Coral hind",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Perciformes",
+   "family": "Epinephelidae",
+   "genus": "Cephalopholis",
+   "species": "Cephalopholis miniata",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=218184",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Cephalopholis argus",
+   "queried_name": "Cephalopholis argus",
+   "rank": "species",
+   "aphia_id": 218174,
+   "authority": "Schneider, 1801",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Peacock hind",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Perciformes",
+   "family": "Epinephelidae",
+   "genus": "Cephalopholis",
+   "species": "Cephalopholis argus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=218174",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Plectropomus leopardus",
+   "queried_name": "Plectropomus leopardus",
+   "rank": "species",
+   "aphia_id": 218261,
+   "authority": "(Lacepède, 1802)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Leopard coral grouper",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Perciformes",
+   "family": "Epinephelidae",
+   "genus": "Plectropomus",
+   "species": "Plectropomus leopardus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=218261",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Lutjanus kasmira",
+   "queried_name": "Lutjanus kasmira",
+   "rank": "species",
+   "aphia_id": 218482,
+   "authority": "(Forsskål, 1775)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Common bluestripe snapper",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Eupercaria incertae sedis1",
+   "family": "Lutjanidae",
+   "genus": "Lutjanus",
+   "species": "Lutjanus kasmira",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=218482",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Lutjanus bohar",
+   "queried_name": "Lutjanus bohar",
+   "rank": "species",
+   "aphia_id": 218479,
+   "authority": "(Forsskål, 1775)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Two-spot red snapper",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Eupercaria incertae sedis1",
+   "family": "Lutjanidae",
+   "genus": "Lutjanus",
+   "species": "Lutjanus bohar",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=218479",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Lutjanus gibbus",
+   "queried_name": "Lutjanus gibbus",
+   "rank": "species",
+   "aphia_id": 218480,
+   "authority": "(Forsskål, 1775)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Humpback red snapper",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Eupercaria incertae sedis1",
+   "family": "Lutjanidae",
+   "genus": "Lutjanus",
+   "species": "Lutjanus gibbus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=218480",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Macolor niger",
+   "queried_name": "Macolor niger",
+   "rank": "species",
+   "aphia_id": 218501,
+   "authority": "(Forsskål, 1775)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Black and white snapper",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Eupercaria incertae sedis1",
+   "family": "Lutjanidae",
+   "genus": "Macolor",
+   "species": "Macolor niger",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=218501",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Plectorhinchus chaetodonoides",
+   "queried_name": "Plectorhinchus chaetodonoides",
+   "rank": "species",
+   "aphia_id": 273483,
+   "authority": "Lacepède, 1801",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Harlequin sweetlips",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Eupercaria incertae sedis1",
+   "family": "Haemulidae",
+   "genus": "Plectorhinchus",
+   "species": "Plectorhinchus chaetodonoides",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=273483",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Plectorhinchus vittatus",
+   "queried_name": "Plectorhinchus vittatus",
+   "rank": "species",
+   "aphia_id": 218545,
+   "authority": "(Linnaeus, 1758)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Indian Ocean oriental sweetlips",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Eupercaria incertae sedis1",
+   "family": "Haemulidae",
+   "genus": "Plectorhinchus",
+   "species": "Plectorhinchus vittatus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=218545",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Monotaxis grandoculis",
+   "queried_name": "Monotaxis grandoculis",
+   "rank": "species",
+   "aphia_id": 218584,
+   "authority": "(Forsskål, 1775)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Humpnose big-eye bream",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Spariformes",
+   "family": "Lethrinidae",
+   "genus": "Monotaxis",
+   "species": "Monotaxis grandoculis",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=218584",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Lethrinus olivaceus",
+   "queried_name": "Lethrinus olivaceus",
+   "rank": "species",
+   "aphia_id": 212069,
+   "authority": "Valenciennes, 1830",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Longface emperor",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Spariformes",
+   "family": "Lethrinidae",
+   "genus": "Lethrinus",
+   "species": "Lethrinus olivaceus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=212069",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Caranx ignobilis",
+   "queried_name": "Caranx ignobilis",
+   "rank": "species",
+   "aphia_id": 218414,
+   "authority": "(Forsskål, 1775)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Giant trevally",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Carangiformes",
+   "family": "Carangidae",
+   "genus": "Caranx",
+   "species": "Caranx ignobilis",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=218414",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Caranx melampygus",
+   "queried_name": "Caranx melampygus",
+   "rank": "species",
+   "aphia_id": 218419,
+   "authority": "Cuvier, 1833",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Bluefin trevally",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Carangiformes",
+   "family": "Carangidae",
+   "genus": "Caranx",
+   "species": "Caranx melampygus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=218419",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Caranx sexfasciatus",
+   "queried_name": "Caranx sexfasciatus",
+   "rank": "species",
+   "aphia_id": 218404,
+   "authority": "Quoy & Gaimard, 1825",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Bigeye trevally",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Carangiformes",
+   "family": "Carangidae",
+   "genus": "Caranx",
+   "species": "Caranx sexfasciatus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=218404",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Sphyraena barracuda",
+   "queried_name": "Sphyraena barracuda",
+   "rank": "species",
+   "aphia_id": 345843,
+   "authority": "(Edwards, 1771)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Great barracuda",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Sphyraeniformes",
+   "family": "Sphyraenidae",
+   "genus": "Sphyraena",
+   "species": "Sphyraena barracuda",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=345843",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Sphyraena qenie",
+   "queried_name": "Sphyraena qenie",
+   "rank": "species",
+   "aphia_id": 212049,
+   "authority": "Klunzinger, 1870",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Blackfin barracuda",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Sphyraeniformes",
+   "family": "Sphyraenidae",
+   "genus": "Sphyraena",
+   "species": "Sphyraena qenie",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=212049",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Platax teira",
+   "queried_name": "Platax teira",
+   "rank": "species",
+   "aphia_id": 218710,
+   "authority": "(Forsskål, 1775)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Longfin batfish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Ephippiformes",
+   "family": "Ephippidae",
+   "genus": "Platax",
+   "species": "Platax teira",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=218710",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Platax orbicularis",
+   "queried_name": "Platax orbicularis",
+   "rank": "species",
+   "aphia_id": 218711,
+   "authority": "(Forsskål, 1775)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Orbicular batfish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Ephippiformes",
+   "family": "Ephippidae",
+   "genus": "Platax",
+   "species": "Platax orbicularis",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=218711",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Caesio teres",
+   "queried_name": "Caesio teres",
+   "rank": "species",
+   "aphia_id": 219996,
+   "authority": "Seale, 1906",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Yellow and blueback fusilier",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Eupercaria incertae sedis1",
+   "family": "Caesionidae",
+   "genus": "Caesio",
+   "species": "Caesio teres",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=219996",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Pterocaesio tile",
+   "queried_name": "Pterocaesio tile",
+   "rank": "species",
+   "aphia_id": 213656,
+   "authority": "(Cuvier, 1830)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Dark-banded fusilier",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Eupercaria incertae sedis1",
+   "family": "Caesionidae",
+   "genus": "Pterocaesio",
+   "species": "Pterocaesio tile",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=213656",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Balistoides viridescens",
+   "queried_name": "Balistoides viridescens",
+   "rank": "species",
+   "aphia_id": 219875,
+   "authority": "(Bloch & Schneider, 1801)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Titan triggerfish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Tetraodontiformes",
+   "family": "Balistidae",
+   "genus": "Balistoides",
+   "species": "Balistoides viridescens",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=219875",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Balistoides conspicillum",
+   "queried_name": "Balistoides conspicillum",
+   "rank": "species",
+   "aphia_id": 219876,
+   "authority": "(Bloch & Schneider, 1801)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Clown triggerfish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Tetraodontiformes",
+   "family": "Balistidae",
+   "genus": "Balistoides",
+   "species": "Balistoides conspicillum",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=219876",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Rhinecanthus aculeatus",
+   "queried_name": "Rhinecanthus aculeatus",
+   "rank": "species",
+   "aphia_id": 219890,
+   "authority": "(Linnaeus, 1758)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Picasso triggerfish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Tetraodontiformes",
+   "family": "Balistidae",
+   "genus": "Rhinecanthus",
+   "species": "Rhinecanthus aculeatus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=219890",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Odonus niger",
+   "queried_name": "Odonus niger",
+   "rank": "species",
+   "aphia_id": 219883,
+   "authority": "(Rüppell, 1836)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Redtoothed triggerfish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Tetraodontiformes",
+   "family": "Balistidae",
+   "genus": "Odonus",
+   "species": "Odonus niger",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=219883",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Arothron nigropunctatus",
+   "queried_name": "Arothron nigropunctatus",
+   "rank": "species",
+   "aphia_id": 219921,
+   "authority": "(Bloch & Schneider, 1801)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Blackspotted puffer",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Tetraodontiformes",
+   "family": "Tetraodontidae",
+   "genus": "Arothron",
+   "species": "Arothron nigropunctatus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=219921",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Arothron stellatus",
+   "queried_name": "Arothron stellatus",
+   "rank": "species",
+   "aphia_id": 219928,
+   "authority": "(Anonymous, 1798)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Starry puffer",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Tetraodontiformes",
+   "family": "Tetraodontidae",
+   "genus": "Arothron",
+   "species": "Arothron stellatus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=219928",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Arothron mappa",
+   "queried_name": "Arothron mappa",
+   "rank": "species",
+   "aphia_id": 219930,
+   "authority": "(Lesson, 1831)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Map puffer",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Tetraodontiformes",
+   "family": "Tetraodontidae",
+   "genus": "Arothron",
+   "species": "Arothron mappa",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=219930",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Ostracion cubicum",
+   "queried_name": "Ostracion cubicum",
+   "rank": "species",
+   "aphia_id": 403462,
+   "authority": "Linnaeus, 1758",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Yellow boxfish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Tetraodontiformes",
+   "family": "Ostraciidae",
+   "genus": "Ostracion",
+   "species": "Ostracion cubicum",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=403462",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Diodon hystrix",
+   "queried_name": "Diodon hystrix",
+   "rank": "species",
+   "aphia_id": 127403,
+   "authority": "Linnaeus, 1758",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Spot-fin porcupinefish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Tetraodontiformes",
+   "family": "Diodontidae",
+   "genus": "Diodon",
+   "species": "Diodon hystrix",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=127403",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Canthigaster valentini",
+   "queried_name": "Canthigaster valentini",
+   "rank": "species",
+   "aphia_id": 219947,
+   "authority": "(Bleeker, 1853)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Valentin's sharpnose puffer",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Tetraodontiformes",
+   "family": "Tetraodontidae",
+   "genus": "Canthigaster",
+   "species": "Canthigaster valentini",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=219947",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Pterois volitans",
+   "queried_name": "Pterois volitans",
+   "rank": "species",
+   "aphia_id": 159559,
+   "authority": "(Linnaeus, 1758)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Red lionfish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Perciformes",
+   "family": "Scorpaenidae",
+   "genus": "Pterois",
+   "species": "Pterois volitans",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=159559",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Pteropterus antennatus",
+   "queried_name": "Pterois antennata",
+   "rank": "species",
+   "aphia_id": 1877675,
+   "authority": "(Bloch, 1787)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Spotfin lionfish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Perciformes",
+   "family": "Scorpaenidae",
+   "genus": "Pteropterus",
+   "species": "Pteropterus antennatus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=1877675",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Dendrochirus zebra",
+   "queried_name": "Dendrochirus zebra",
+   "rank": "species",
+   "aphia_id": 218053,
+   "authority": "(Cuvier, 1829)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Zebra lionfish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Perciformes",
+   "family": "Scorpaenidae",
+   "genus": "Dendrochirus",
+   "species": "Dendrochirus zebra",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=218053",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Synanceia verrucosa",
+   "queried_name": "Synanceia verrucosa",
+   "rank": "species",
+   "aphia_id": 215627,
+   "authority": "Bloch & Schneider, 1801",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Reef stonefish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Perciformes",
+   "family": "Synanceiidae",
+   "genus": "Synanceia",
+   "species": "Synanceia verrucosa",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=215627",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Scorpaenopsis oxycephala",
+   "queried_name": "Scorpaenopsis oxycephala",
+   "rank": "species",
+   "aphia_id": 277531,
+   "authority": "(Bleeker, 1849)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Tassled scorpionfish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Perciformes",
+   "family": "Scorpaenidae",
+   "genus": "Scorpaenopsis",
+   "species": "Scorpaenopsis oxycephala",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=277531",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Antennarius commerson",
+   "queried_name": "Antennarius commerson",
+   "rank": "species",
+   "aphia_id": 217852,
+   "authority": "(Lacepède, 1798)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Giant frogfish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Lophiiformes",
+   "family": "Antennariidae",
+   "genus": "Antennarius",
+   "species": "Antennarius commerson",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=217852",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Antennarius pictus",
+   "queried_name": "Antennarius pictus",
+   "rank": "species",
+   "aphia_id": 217851,
+   "authority": "(Shaw, 1794)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Painted frogfish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Lophiiformes",
+   "family": "Antennariidae",
+   "genus": "Antennarius",
+   "species": "Antennarius pictus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=217851",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Gymnothorax javanicus",
+   "queried_name": "Gymnothorax javanicus",
+   "rank": "species",
+   "aphia_id": 217502,
+   "authority": "(Bleeker, 1859)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Giant moray",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Anguilliformes",
+   "family": "Muraenidae",
+   "genus": "Gymnothorax",
+   "species": "Gymnothorax javanicus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=217502",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Gymnothorax favagineus",
+   "queried_name": "Gymnothorax favagineus",
+   "rank": "species",
+   "aphia_id": 217509,
+   "authority": "Bloch & Schneider, 1801",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Laced moray",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Anguilliformes",
+   "family": "Muraenidae",
+   "genus": "Gymnothorax",
+   "species": "Gymnothorax favagineus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=217509",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Echidna nebulosa",
+   "queried_name": "Echidna nebulosa",
+   "rank": "species",
+   "aphia_id": 217469,
+   "authority": "(Ahl, 1789)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Snowflake moray",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Anguilliformes",
+   "family": "Muraenidae",
+   "genus": "Echidna",
+   "species": "Echidna nebulosa",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=217469",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Rhinomuraena quaesita",
+   "queried_name": "Rhinomuraena quaesita",
+   "rank": "species",
+   "aphia_id": 217529,
+   "authority": "Garman, 1888",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Ribbon eel",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Anguilliformes",
+   "family": "Muraenidae",
+   "genus": "Rhinomuraena",
+   "species": "Rhinomuraena quaesita",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=217529",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Hippocampus kuda",
+   "queried_name": "Hippocampus kuda",
+   "rank": "species",
+   "aphia_id": 212237,
+   "authority": "Bleeker, 1852",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Common seahorse",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Syngnathiformes",
+   "family": "Syngnathidae",
+   "genus": "Hippocampus",
+   "species": "Hippocampus kuda",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=212237",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Hippocampus bargibanti",
+   "queried_name": "Hippocampus bargibanti",
+   "rank": "species",
+   "aphia_id": 275187,
+   "authority": "Whitley, 1970",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Pygmy seahorse",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Syngnathiformes",
+   "family": "Syngnathidae",
+   "genus": "Hippocampus",
+   "species": "Hippocampus bargibanti",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=275187",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Hippocampus histrix",
+   "queried_name": "Hippocampus histrix",
+   "rank": "species",
+   "aphia_id": 212239,
+   "authority": "Kaup, 1856",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Thorny seahorse",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Syngnathiformes",
+   "family": "Syngnathidae",
+   "genus": "Hippocampus",
+   "species": "Hippocampus histrix",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=212239",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Solenostomus paradoxus",
+   "queried_name": "Solenostomus paradoxus",
+   "rank": "species",
+   "aphia_id": 217976,
+   "authority": "(Pallas, 1770)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Ornate ghost pipefish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Syngnathiformes",
+   "family": "Solenostomidae",
+   "genus": "Solenostomus",
+   "species": "Solenostomus paradoxus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=217976",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Amblyeleotris steinitzi",
+   "queried_name": "Amblyeleotris steinitzi",
+   "rank": "species",
+   "aphia_id": 209273,
+   "authority": "(Klausewitz, 1974)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Steinitz' shrimpgoby",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Gobiiformes",
+   "family": "Gobiidae",
+   "genus": "Amblyeleotris",
+   "species": "Amblyeleotris steinitzi",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=209273",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Valenciennea strigata",
+   "queried_name": "Valenciennea strigata",
+   "rank": "species",
+   "aphia_id": 219599,
+   "authority": "(Broussonet, 1782)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Blueband goby",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Gobiiformes",
+   "family": "Gobiidae",
+   "genus": "Valenciennea",
+   "species": "Valenciennea strigata",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=219599",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Ecsenius bicolor",
+   "queried_name": "Ecsenius bicolor",
+   "rank": "species",
+   "aphia_id": 277652,
+   "authority": "(Day, 1888)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Bicolor blenny",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Blenniiformes",
+   "family": "Blenniidae",
+   "genus": "Ecsenius",
+   "species": "Ecsenius bicolor",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=277652",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Sphaeramia nematoptera",
+   "queried_name": "Sphaeramia nematoptera",
+   "rank": "species",
+   "aphia_id": 278349,
+   "authority": "(Bleeker, 1856)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Pajama cardinalfish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Apogoniformes",
+   "family": "Apogonidae",
+   "genus": "Sphaeramia",
+   "species": "Sphaeramia nematoptera",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=278349",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Pterapogon kauderni",
+   "queried_name": "Pterapogon kauderni",
+   "rank": "species",
+   "aphia_id": 282494,
+   "authority": "Koumans, 1933",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Banggai cardinalfish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Apogoniformes",
+   "family": "Apogonidae",
+   "genus": "Pterapogon",
+   "species": "Pterapogon kauderni",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=282494",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Myripristis murdjan",
+   "queried_name": "Myripristis murdjan",
+   "rank": "species",
+   "aphia_id": 217925,
+   "authority": "(Forsskål, 1775)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Pinecone soldierfish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Holocentriformes",
+   "family": "Holocentridae",
+   "genus": "Myripristis",
+   "species": "Myripristis murdjan",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=217925",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Sargocentron spiniferum",
+   "queried_name": "Sargocentron spiniferum",
+   "rank": "species",
+   "aphia_id": 217950,
+   "authority": "(Forsskål, 1775)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Sabre squirrelfish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Holocentriformes",
+   "family": "Holocentridae",
+   "genus": "Sargocentron",
+   "species": "Sargocentron spiniferum",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=217950",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Mola mola",
+   "queried_name": "Mola mola",
+   "rank": "species",
+   "aphia_id": 127405,
+   "authority": "(Linnaeus, 1758)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Ocean sunfish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Tetraodontiformes",
+   "family": "Molidae",
+   "genus": "Mola",
+   "species": "Mola mola",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=127405",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Aulostomus chinensis",
+   "queried_name": "Aulostomus chinensis",
+   "rank": "species",
+   "aphia_id": 217964,
+   "authority": "(Linnaeus, 1766)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Chinese trumpetfish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Syngnathiformes",
+   "family": "Aulostomidae",
+   "genus": "Aulostomus",
+   "species": "Aulostomus chinensis",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=217964",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Fistularia commersonii",
+   "queried_name": "Fistularia commersonii",
+   "rank": "species",
+   "aphia_id": 217966,
+   "authority": "Rüppell, 1838",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Bluespotted cornetfish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Syngnathiformes",
+   "family": "Fistulariidae",
+   "genus": "Fistularia",
+   "species": "Fistularia commersonii",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=217966",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Parupeneus barberinus",
+   "queried_name": "Parupeneus barberinus",
+   "rank": "species",
+   "aphia_id": 218660,
+   "authority": "(Lacepède, 1801)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Dash-and-dot goatfish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Mulliformes",
+   "family": "Mullidae",
+   "genus": "Parupeneus",
+   "species": "Parupeneus barberinus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=218660",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Oxycirrhites typus",
+   "queried_name": "Oxycirrhites typus",
+   "rank": "species",
+   "aphia_id": 218865,
+   "authority": "Bleeker, 1857",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Longnose hawkfish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Centrarchiformes",
+   "family": "Cirrhitidae",
+   "genus": "Oxycirrhites",
+   "species": "Oxycirrhites typus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=218865",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Pseudanthias squamipinnis",
+   "queried_name": "Pseudanthias squamipinnis",
+   "rank": "species",
+   "aphia_id": 218278,
+   "authority": "(Peters, 1855)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Sea goldie",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Perciformes",
+   "family": "Anthiadidae",
+   "genus": "Pseudanthias",
+   "species": "Pseudanthias squamipinnis",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=218278",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Nemateleotris magnifica",
+   "queried_name": "Nemateleotris magnifica",
+   "rank": "species",
+   "aphia_id": 219611,
+   "authority": "Fowler, 1938",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Fire goby",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Chordata",
+   "class": "Teleostei",
+   "order": "Gobiiformes",
+   "family": "Gobiidae",
+   "genus": "Nemateleotris",
+   "species": "Nemateleotris magnifica",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=219611",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Pseudobiceros bedfordi",
+   "queried_name": "Pseudobiceros bedfordi",
+   "rank": "species",
+   "aphia_id": 484019,
+   "authority": "(Laidlaw, 1903)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Persian carpet flatworm",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "nudibranch",
+   "kingdom": "Animalia",
+   "phylum": "Platyhelminthes",
+   "class": null,
+   "order": "Polycladida",
+   "family": "Pseudocerotidae",
+   "genus": "Pseudobiceros",
+   "species": "Pseudobiceros bedfordi",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=484019",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Octopus cyanea",
+   "queried_name": "Octopus cyanea",
+   "rank": "species",
+   "aphia_id": 210788,
+   "authority": "J. E. Gray, 1849",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Day octopus",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "octopus",
+   "kingdom": "Animalia",
+   "phylum": "Mollusca",
+   "class": "Cephalopoda",
+   "order": "Octopoda",
+   "family": "Octopodidae",
+   "genus": "Octopus",
+   "species": "Octopus cyanea",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=210788",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Amphioctopus marginatus",
+   "queried_name": "Amphioctopus marginatus",
+   "rank": "species",
+   "aphia_id": 534099,
+   "authority": "(Taki, 1964)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Coconut octopus",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "octopus",
+   "kingdom": "Animalia",
+   "phylum": "Mollusca",
+   "class": "Cephalopoda",
+   "order": "Octopoda",
+   "family": "Octopodidae",
+   "genus": "Amphioctopus",
+   "species": "Amphioctopus marginatus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=534099",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Hapalochlaena lunulata",
+   "queried_name": "Hapalochlaena lunulata",
+   "rank": "species",
+   "aphia_id": 342333,
+   "authority": "(Quoy & Gaimard, 1832)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Greater blue-ringed octopus",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "octopus",
+   "kingdom": "Animalia",
+   "phylum": "Mollusca",
+   "class": "Cephalopoda",
+   "order": "Octopoda",
+   "family": "Octopodidae",
+   "genus": "Hapalochlaena",
+   "species": "Hapalochlaena lunulata",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=342333",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Thaumoctopus mimicus",
+   "queried_name": "Thaumoctopus mimicus",
+   "rank": "species",
+   "aphia_id": 342403,
+   "authority": "M. Norman & Hochberg, 2005",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Mimic octopus",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "octopus",
+   "kingdom": "Animalia",
+   "phylum": "Mollusca",
+   "class": "Cephalopoda",
+   "order": "Octopoda",
+   "family": "Octopodidae",
+   "genus": "Thaumoctopus",
+   "species": "Thaumoctopus mimicus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=342403",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Ascarosepion latimanus",
+   "queried_name": "Sepia latimanus",
+   "rank": "species",
+   "aphia_id": 1667002,
+   "authority": "(Quoy & Gaimard, 1832)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Broadclub cuttlefish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "octopus",
+   "kingdom": "Animalia",
+   "phylum": "Mollusca",
+   "class": "Cephalopoda",
+   "order": "Sepiida",
+   "family": "Sepiidae",
+   "genus": "Ascarosepion",
+   "species": "Ascarosepion latimanus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=1667002",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Ascarosepion pfefferi",
+   "queried_name": "Metasepia pfefferi",
+   "rank": "species",
+   "aphia_id": 1667026,
+   "authority": "(Hoyle, 1885)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Flamboyant cuttlefish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "octopus",
+   "kingdom": "Animalia",
+   "phylum": "Mollusca",
+   "class": "Cephalopoda",
+   "order": "Sepiida",
+   "family": "Sepiidae",
+   "genus": "Ascarosepion",
+   "species": "Ascarosepion pfefferi",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=1667026",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Sepioteuthis lessoniana",
+   "queried_name": "Sepioteuthis lessoniana",
+   "rank": "species",
+   "aphia_id": 220317,
+   "authority": "Lesson, 1831",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Bigfin reef squid",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "octopus",
+   "kingdom": "Animalia",
+   "phylum": "Mollusca",
+   "class": "Cephalopoda",
+   "order": "Myopsida",
+   "family": "Loliginidae",
+   "genus": "Sepioteuthis",
+   "species": "Sepioteuthis lessoniana",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=220317",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Aurelia aurita",
+   "queried_name": "Aurelia aurita",
+   "rank": "species",
+   "aphia_id": 135306,
+   "authority": "(Linnaeus, 1758)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Moon jellyfish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "jellyfish",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Scyphozoa",
+   "order": "Semaeostomeae",
+   "family": "Ulmaridae",
+   "genus": "Aurelia",
+   "species": "Aurelia aurita",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=135306",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Mastigias papua",
+   "queried_name": "Mastigias papua",
+   "rank": "species",
+   "aphia_id": 220485,
+   "authority": "(Lesson, 1830)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Spotted jellyfish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "jellyfish",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Scyphozoa",
+   "order": "Rhizostomeae",
+   "family": "Mastigiidae",
+   "genus": "Mastigias",
+   "species": "Mastigias papua",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=220485",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Chironex fleckeri",
+   "queried_name": "Chironex fleckeri",
+   "rank": "species",
+   "aphia_id": 289593,
+   "authority": "Southcott, 1956",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Australian box jellyfish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "jellyfish",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Cubozoa",
+   "order": "Chirodropida",
+   "family": "Chirodropidae",
+   "genus": "Chironex",
+   "species": "Chironex fleckeri",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=289593",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Cassiopea andromeda",
+   "queried_name": "Cassiopea andromeda",
+   "rank": "species",
+   "aphia_id": 135295,
+   "authority": "(Forskål, 1775)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Upside-down jellyfish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "jellyfish",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Scyphozoa",
+   "order": "Rhizostomeae",
+   "family": "Cassiopeidae",
+   "genus": "Cassiopea",
+   "species": "Cassiopea andromeda",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=135295",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Chrysaora chinensis",
+   "queried_name": "Chrysaora chinensis",
+   "rank": "species",
+   "aphia_id": 1289433,
+   "authority": "Vanhöffen, 1888",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Pacific sea nettle",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "jellyfish",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Scyphozoa",
+   "order": "Semaeostomeae",
+   "family": "Pelagiidae",
+   "genus": "Chrysaora",
+   "species": "Chrysaora chinensis",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=1289433",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Panulirus versicolor",
+   "queried_name": "Panulirus versicolor",
+   "rank": "species",
+   "aphia_id": 210359,
+   "authority": "(Latreille, 1804)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Painted spiny lobster",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "crustacean",
+   "kingdom": "Animalia",
+   "phylum": "Arthropoda",
+   "class": "Malacostraca",
+   "order": "Decapoda",
+   "family": "Palinuridae",
+   "genus": "Panulirus",
+   "species": "Panulirus versicolor",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=210359",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Panulirus ornatus",
+   "queried_name": "Panulirus ornatus",
+   "rank": "species",
+   "aphia_id": 107706,
+   "authority": "(Fabricius, 1798)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Ornate spiny lobster",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "crustacean",
+   "kingdom": "Animalia",
+   "phylum": "Arthropoda",
+   "class": "Malacostraca",
+   "order": "Decapoda",
+   "family": "Palinuridae",
+   "genus": "Panulirus",
+   "species": "Panulirus ornatus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=107706",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Stenopus hispidus",
+   "queried_name": "Stenopus hispidus",
+   "rank": "species",
+   "aphia_id": 210370,
+   "authority": "(Olivier, 1811)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Banded coral shrimp",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "crustacean",
+   "kingdom": "Animalia",
+   "phylum": "Arthropoda",
+   "class": "Malacostraca",
+   "order": "Decapoda",
+   "family": "Stenopodidae",
+   "genus": "Stenopus",
+   "species": "Stenopus hispidus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=210370",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Lysmata amboinensis",
+   "queried_name": "Lysmata amboinensis",
+   "rank": "species",
+   "aphia_id": 241289,
+   "authority": "(De Man, 1888)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Pacific cleaner shrimp",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "crustacean",
+   "kingdom": "Animalia",
+   "phylum": "Arthropoda",
+   "class": "Malacostraca",
+   "order": "Decapoda",
+   "family": "Lysmatidae",
+   "genus": "Lysmata",
+   "species": "Lysmata amboinensis",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=241289",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Zenopontonia rex",
+   "queried_name": "Periclimenes imperator",
+   "rank": "species",
+   "aphia_id": 871470,
+   "authority": "(Kemp, 1922)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Emperor shrimp",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "crustacean",
+   "kingdom": "Animalia",
+   "phylum": "Arthropoda",
+   "class": "Malacostraca",
+   "order": "Decapoda",
+   "family": "Palaemonidae",
+   "genus": "Zenopontonia",
+   "species": "Zenopontonia rex",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=871470",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Odontodactylus scyllarus",
+   "queried_name": "Odontodactylus scyllarus",
+   "rank": "species",
+   "aphia_id": 220297,
+   "authority": "(Linnaeus, 1758)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Peacock mantis shrimp",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "crustacean",
+   "kingdom": "Animalia",
+   "phylum": "Arthropoda",
+   "class": "Malacostraca",
+   "order": "Stomatopoda",
+   "family": "Odontodactylidae",
+   "genus": "Odontodactylus",
+   "species": "Odontodactylus scyllarus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=220297",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Dardanus megistos",
+   "queried_name": "Dardanus megistos",
+   "rank": "species",
+   "aphia_id": 208700,
+   "authority": "(Herbst, 1804)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "White-spotted hermit crab",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "crustacean",
+   "kingdom": "Animalia",
+   "phylum": "Arthropoda",
+   "class": "Malacostraca",
+   "order": "Decapoda",
+   "family": "Diogenidae",
+   "genus": "Dardanus",
+   "species": "Dardanus megistos",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=208700",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Lissocarcinus orbicularis",
+   "queried_name": "Lissocarcinus orbicularis",
+   "rank": "species",
+   "aphia_id": 208767,
+   "authority": "Dana, 1852",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Sea cucumber crab",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "crustacean",
+   "kingdom": "Animalia",
+   "phylum": "Arthropoda",
+   "class": "Malacostraca",
+   "order": "Decapoda",
+   "family": "Portunidae",
+   "genus": "Lissocarcinus",
+   "species": "Lissocarcinus orbicularis",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=208767",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Chromodoris annae",
+   "queried_name": "Chromodoris annae",
+   "rank": "species",
+   "aphia_id": 558229,
+   "authority": "Bergh, 1877",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Anna's chromodoris",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "nudibranch",
+   "kingdom": "Animalia",
+   "phylum": "Mollusca",
+   "class": "Gastropoda",
+   "order": "Nudibranchia",
+   "family": "Chromodorididae",
+   "genus": "Chromodoris",
+   "species": "Chromodoris annae",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=558229",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Chromodoris willani",
+   "queried_name": "Chromodoris willani",
+   "rank": "species",
+   "aphia_id": 558217,
+   "authority": "Rudman, 1982",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Willan's chromodoris",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "nudibranch",
+   "kingdom": "Animalia",
+   "phylum": "Mollusca",
+   "class": "Gastropoda",
+   "order": "Nudibranchia",
+   "family": "Chromodorididae",
+   "genus": "Chromodoris",
+   "species": "Chromodoris willani",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=558217",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Hypselodoris bullockii",
+   "queried_name": "Hypselodoris bullockii",
+   "rank": "species",
+   "aphia_id": 560043,
+   "authority": "(Collingwood, 1881)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Bullock's hypselodoris",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "nudibranch",
+   "kingdom": "Animalia",
+   "phylum": "Mollusca",
+   "class": "Gastropoda",
+   "order": "Nudibranchia",
+   "family": "Chromodorididae",
+   "genus": "Hypselodoris",
+   "species": "Hypselodoris bullockii",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=560043",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Nembrotha kubaryana",
+   "queried_name": "Nembrotha kubaryana",
+   "rank": "species",
+   "aphia_id": 527322,
+   "authority": "Bergh, 1877",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Variable neon slug",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "nudibranch",
+   "kingdom": "Animalia",
+   "phylum": "Mollusca",
+   "class": "Gastropoda",
+   "order": "Nudibranchia",
+   "family": "Polyceridae",
+   "genus": "Nembrotha",
+   "species": "Nembrotha kubaryana",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=527322",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Phyllidia varicosa",
+   "queried_name": "Phyllidia varicosa",
+   "rank": "species",
+   "aphia_id": 212835,
+   "authority": "Lamarck, 1801",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Varicose wart slug",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "nudibranch",
+   "kingdom": "Animalia",
+   "phylum": "Mollusca",
+   "class": "Gastropoda",
+   "order": "Nudibranchia",
+   "family": "Phyllidiidae",
+   "genus": "Phyllidia",
+   "species": "Phyllidia varicosa",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=212835",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Glossodoris cincta",
+   "queried_name": "Glossodoris cincta",
+   "rank": "species",
+   "aphia_id": 214506,
+   "authority": "(Bergh, 1888)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Girdled glossodoris",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "nudibranch",
+   "kingdom": "Animalia",
+   "phylum": "Mollusca",
+   "class": "Gastropoda",
+   "order": "Nudibranchia",
+   "family": "Chromodorididae",
+   "genus": "Glossodoris",
+   "species": "Glossodoris cincta",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=214506",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Hexabranchus sanguineus",
+   "queried_name": "Hexabranchus sanguineus",
+   "rank": "species",
+   "aphia_id": 220381,
+   "authority": "(Rüppell & Leuckart, 1830)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Spanish dancer",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "nudibranch",
+   "kingdom": "Animalia",
+   "phylum": "Mollusca",
+   "class": "Gastropoda",
+   "order": "Nudibranchia",
+   "family": "Hexabranchidae",
+   "genus": "Hexabranchus",
+   "species": "Hexabranchus sanguineus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=220381",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Pteraeolidia ianthina",
+   "queried_name": "Pteraeolidia ianthina",
+   "rank": "species",
+   "aphia_id": 213527,
+   "authority": "(Angas, 1864)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Blue dragon nudibranch",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "nudibranch",
+   "kingdom": "Animalia",
+   "phylum": "Mollusca",
+   "class": "Gastropoda",
+   "order": "Nudibranchia",
+   "family": "Facelinidae",
+   "genus": "Pteraeolidia",
+   "species": "Pteraeolidia ianthina",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=213527",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Jorunna funebris",
+   "queried_name": "Jorunna funebris",
+   "rank": "species",
+   "aphia_id": 534383,
+   "authority": "(Kelaart, 1858)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Dotted nudibranch",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "nudibranch",
+   "kingdom": "Animalia",
+   "phylum": "Mollusca",
+   "class": "Gastropoda",
+   "order": "Nudibranchia",
+   "family": "Discodorididae",
+   "genus": "Jorunna",
+   "species": "Jorunna funebris",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=534383",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Elysia ornata",
+   "queried_name": "Elysia ornata",
+   "rank": "species",
+   "aphia_id": 139682,
+   "authority": "(Swainson, 1840)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Ornate elysia",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "nudibranch",
+   "kingdom": "Animalia",
+   "phylum": "Mollusca",
+   "class": "Gastropoda",
+   "order": null,
+   "family": "Plakobranchidae",
+   "genus": "Elysia",
+   "species": "Elysia ornata",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=139682",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Acropora millepora",
+   "queried_name": "Acropora millepora",
+   "rank": "species",
+   "aphia_id": 207023,
+   "authority": "(Ehrenberg, 1834)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Staghorn coral (Acropora millepora)",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "coral",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Hexacorallia",
+   "order": "Scleractinia",
+   "family": "Acroporidae",
+   "genus": "Acropora",
+   "species": "Acropora millepora",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=207023",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Acropora palmata",
+   "queried_name": "Acropora palmata",
+   "rank": "species",
+   "aphia_id": 288227,
+   "authority": "(Lamarck, 1816)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Elkhorn coral",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "coral",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Hexacorallia",
+   "order": "Scleractinia",
+   "family": "Acroporidae",
+   "genus": "Acropora",
+   "species": "Acropora palmata",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=288227",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Acropora cervicornis",
+   "queried_name": "Acropora cervicornis",
+   "rank": "species",
+   "aphia_id": 206989,
+   "authority": "(Lamarck, 1816)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Staghorn coral",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "coral",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Hexacorallia",
+   "order": "Scleractinia",
+   "family": "Acroporidae",
+   "genus": "Acropora",
+   "species": "Acropora cervicornis",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=206989",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Acropora hyacinthus",
+   "queried_name": "Acropora hyacinthus",
+   "rank": "species",
+   "aphia_id": 207044,
+   "authority": "(Dana, 1846)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Table coral (Acropora hyacinthus)",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "coral",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Hexacorallia",
+   "order": "Scleractinia",
+   "family": "Acroporidae",
+   "genus": "Acropora",
+   "species": "Acropora hyacinthus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=207044",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Acropora tenuis",
+   "queried_name": "Acropora tenuis",
+   "rank": "species",
+   "aphia_id": 207105,
+   "authority": "(Dana, 1846)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Acropora tenuis",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "coral",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Hexacorallia",
+   "order": "Scleractinia",
+   "family": "Acroporidae",
+   "genus": "Acropora",
+   "species": "Acropora tenuis",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=207105",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Acropora digitifera",
+   "queried_name": "Acropora digitifera",
+   "rank": "species",
+   "aphia_id": 207045,
+   "authority": "(Dana, 1846)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Finger staghorn coral",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "coral",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Hexacorallia",
+   "order": "Scleractinia",
+   "family": "Acroporidae",
+   "genus": "Acropora",
+   "species": "Acropora digitifera",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=207045",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Porites lobata",
+   "queried_name": "Porites lobata",
+   "rank": "species",
+   "aphia_id": 207225,
+   "authority": "Dana, 1846",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Lobe coral",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "coral",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Hexacorallia",
+   "order": "Scleractinia",
+   "family": "Poritidae",
+   "genus": "Porites",
+   "species": "Porites lobata",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=207225",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Porites lutea",
+   "queried_name": "Porites lutea",
+   "rank": "species",
+   "aphia_id": 207246,
+   "authority": "Milne Edwards & Haime, 1851",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Hump coral",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "coral",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Hexacorallia",
+   "order": "Scleractinia",
+   "family": "Poritidae",
+   "genus": "Porites",
+   "species": "Porites lutea",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=207246",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Porites cylindrica",
+   "queried_name": "Porites cylindrica",
+   "rank": "species",
+   "aphia_id": 207229,
+   "authority": "Dana, 1846",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Branching porites",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "coral",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Hexacorallia",
+   "order": "Scleractinia",
+   "family": "Poritidae",
+   "genus": "Porites",
+   "species": "Porites cylindrica",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=207229",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Pocillopora damicornis",
+   "queried_name": "Pocillopora damicornis",
+   "rank": "species",
+   "aphia_id": 206953,
+   "authority": "(Linnaeus, 1758)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Cauliflower coral",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "coral",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Hexacorallia",
+   "order": "Scleractinia",
+   "family": "Pocilloporidae",
+   "genus": "Pocillopora",
+   "species": "Pocillopora damicornis",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=206953",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Pocillopora verrucosa",
+   "queried_name": "Pocillopora verrucosa",
+   "rank": "species",
+   "aphia_id": 206954,
+   "authority": "(Ellis & Solander, 1786)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Rasp coral",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "coral",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Hexacorallia",
+   "order": "Scleractinia",
+   "family": "Pocilloporidae",
+   "genus": "Pocillopora",
+   "species": "Pocillopora verrucosa",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=206954",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Stylophora pistillata",
+   "queried_name": "Stylophora pistillata",
+   "rank": "species",
+   "aphia_id": 206982,
+   "authority": "(Esper, 1792)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Hood coral",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "coral",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Hexacorallia",
+   "order": "Scleractinia",
+   "family": "Pocilloporidae",
+   "genus": "Stylophora",
+   "species": "Stylophora pistillata",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=206982",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Seriatopora hystrix",
+   "queried_name": "Seriatopora hystrix",
+   "rank": "species",
+   "aphia_id": 206973,
+   "authority": "Dana, 1846",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Bird's nest coral",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "coral",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Hexacorallia",
+   "order": "Scleractinia",
+   "family": "Pocilloporidae",
+   "genus": "Seriatopora",
+   "species": "Seriatopora hystrix",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=206973",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Montipora capricornis",
+   "queried_name": "Montipora capricornis",
+   "rank": "species",
+   "aphia_id": 287698,
+   "authority": "Veron, 1985",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Plating montipora",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "coral",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Hexacorallia",
+   "order": "Scleractinia",
+   "family": "Acroporidae",
+   "genus": "Montipora",
+   "species": "Montipora capricornis",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=287698",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Montipora digitata",
+   "queried_name": "Montipora digitata",
+   "rank": "species",
+   "aphia_id": 207185,
+   "authority": "(Dana, 1846)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Finger montipora",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "coral",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Hexacorallia",
+   "order": "Scleractinia",
+   "family": "Acroporidae",
+   "genus": "Montipora",
+   "species": "Montipora digitata",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=207185",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Montipora foliosa",
+   "queried_name": "Montipora foliosa",
+   "rank": "species",
+   "aphia_id": 207182,
+   "authority": "(Pallas, 1766)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Foliose montipora",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "coral",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Hexacorallia",
+   "order": "Scleractinia",
+   "family": "Acroporidae",
+   "genus": "Montipora",
+   "species": "Montipora foliosa",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=207182",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Favites abdita",
+   "queried_name": "Favites abdita",
+   "rank": "species",
+   "aphia_id": 207449,
+   "authority": "(Ellis & Solander, 1786)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Larger star coral",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "coral",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Hexacorallia",
+   "order": "Scleractinia",
+   "family": "Merulinidae",
+   "genus": "Favites",
+   "species": "Favites abdita",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=207449",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Favites pentagona",
+   "queried_name": "Favites pentagona",
+   "rank": "species",
+   "aphia_id": 207446,
+   "authority": "(Esper, 1790)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Favites pentagona",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "coral",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Hexacorallia",
+   "order": "Scleractinia",
+   "family": "Merulinidae",
+   "genus": "Favites",
+   "species": "Favites pentagona",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=207446",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Dipsastraea favus",
+   "queried_name": "Dipsastraea favus",
+   "rank": "species",
+   "aphia_id": 718748,
+   "authority": "(Forskål, 1775)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Honeycomb coral",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "coral",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Hexacorallia",
+   "order": "Scleractinia",
+   "family": "Merulinidae",
+   "genus": "Dipsastraea",
+   "species": "Dipsastraea favus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=718748",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Platygyra daedalea",
+   "queried_name": "Platygyra daedalea",
+   "rank": "species",
+   "aphia_id": 207489,
+   "authority": "(Ellis & Solander, 1786)",
+   "status": "unreplaced junior homonym",
+   "common_names": [
+    {
+     "name": "Lesser valley coral",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "coral",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Hexacorallia",
+   "order": "Scleractinia",
+   "family": "Merulinidae",
+   "genus": "Platygyra",
+   "species": "Platygyra daedalea",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=207489",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Diploastrea heliopora",
+   "queried_name": "Diploastrea heliopora",
+   "rank": "species",
+   "aphia_id": 207417,
+   "authority": "(Lamarck, 1816)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Diploastrea heliopora",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "coral",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Hexacorallia",
+   "order": "Scleractinia",
+   "family": "Diploastraeidae",
+   "genus": "Diploastrea",
+   "species": "Diploastrea heliopora",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=207417",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Goniopora columna",
+   "queried_name": "Goniopora columna",
+   "rank": "species",
+   "aphia_id": 207221,
+   "authority": "Dana, 1846",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Flowerpot coral",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "coral",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Hexacorallia",
+   "order": "Scleractinia",
+   "family": "Poritidae",
+   "genus": "Goniopora",
+   "species": "Goniopora columna",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=207221",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Galaxea fascicularis",
+   "queried_name": "Galaxea fascicularis",
+   "rank": "species",
+   "aphia_id": 207366,
+   "authority": "(Linnaeus, 1767)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Galaxy coral",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "coral",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Hexacorallia",
+   "order": "Scleractinia",
+   "family": "Euphylliidae",
+   "genus": "Galaxea",
+   "species": "Galaxea fascicularis",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=207366",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Fungia fungites",
+   "queried_name": "Fungia fungites",
+   "rank": "species",
+   "aphia_id": 207350,
+   "authority": "(Linnaeus, 1758)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Mushroom coral",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "coral",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Hexacorallia",
+   "order": "Scleractinia",
+   "family": "Fungiidae",
+   "genus": "Fungia",
+   "species": "Fungia fungites",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=207350",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Lobophyllia hemprichii",
+   "queried_name": "Lobophyllia hemprichii",
+   "rank": "species",
+   "aphia_id": 207392,
+   "authority": "(Ehrenberg, 1834)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Lobed brain coral",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "coral",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Hexacorallia",
+   "order": "Scleractinia",
+   "family": "Lobophylliidae",
+   "genus": "Lobophyllia",
+   "species": "Lobophyllia hemprichii",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=207392",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Turbinaria reniformis",
+   "queried_name": "Turbinaria reniformis",
+   "rank": "species",
+   "aphia_id": 207507,
+   "authority": "Bernard, 1896",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Yellow scroll coral",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "coral",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Hexacorallia",
+   "order": "Scleractinia",
+   "family": "Dendrophylliidae",
+   "genus": "Turbinaria",
+   "species": "Turbinaria reniformis",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=207507",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Turbinaria mesenterina",
+   "queried_name": "Turbinaria mesenterina",
+   "rank": "species",
+   "aphia_id": 207511,
+   "authority": "(Lamarck, 1816)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Disc coral",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "coral",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Hexacorallia",
+   "order": "Scleractinia",
+   "family": "Dendrophylliidae",
+   "genus": "Turbinaria",
+   "species": "Turbinaria mesenterina",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=207511",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Pavona cactus",
+   "queried_name": "Pavona cactus",
+   "rank": "species",
+   "aphia_id": 207312,
+   "authority": "(Forskål, 1775)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Cactus coral",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "coral",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Hexacorallia",
+   "order": "Scleractinia",
+   "family": "Agariciidae",
+   "genus": "Pavona",
+   "species": "Pavona cactus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=207312",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Pachyseris speciosa",
+   "queried_name": "Pachyseris speciosa",
+   "rank": "species",
+   "aphia_id": 207293,
+   "authority": "(Dana, 1846)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Serpent coral",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "coral",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Hexacorallia",
+   "order": "Scleractinia",
+   "family": "Pachyseridae",
+   "genus": "Pachyseris",
+   "species": "Pachyseris speciosa",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=207293",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Echinopora lamellosa",
+   "queried_name": "Echinopora lamellosa",
+   "rank": "species",
+   "aphia_id": 207421,
+   "authority": "(Esper, 1791)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Hedgehog coral",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "coral",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Hexacorallia",
+   "order": "Scleractinia",
+   "family": "Merulinidae",
+   "genus": "Echinopora",
+   "species": "Echinopora lamellosa",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=207421",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Euphyllia glabrescens",
+   "queried_name": "Euphyllia glabrescens",
+   "rank": "species",
+   "aphia_id": 207617,
+   "authority": "(Chamisso & Eysenhardt, 1821)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Torch coral",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "coral",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Hexacorallia",
+   "order": "Scleractinia",
+   "family": "Euphylliidae",
+   "genus": "Euphyllia",
+   "species": "Euphyllia glabrescens",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=207617",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Plerogyra sinuosa",
+   "queried_name": "Plerogyra sinuosa",
+   "rank": "species",
+   "aphia_id": 207498,
+   "authority": "(Dana, 1846)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Bubble coral",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "coral",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Hexacorallia",
+   "order": "Scleractinia",
+   "family": "Plerogyridae",
+   "genus": "Plerogyra",
+   "species": "Plerogyra sinuosa",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=207498",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Tubastraea coccinea",
+   "queried_name": "Tubastraea coccinea",
+   "rank": "species",
+   "aphia_id": 291251,
+   "authority": "Lesson, 1830",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Orange cup coral",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "coral",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Hexacorallia",
+   "order": "Scleractinia",
+   "family": "Dendrophylliidae",
+   "genus": "Tubastraea",
+   "species": "Tubastraea coccinea",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=291251",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Heliopora coerulea",
+   "queried_name": "Heliopora coerulea",
+   "rank": "species",
+   "aphia_id": 210725,
+   "authority": "(Pallas, 1766)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Blue coral",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "coral",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Octocorallia",
+   "order": "Scleralcyonacea",
+   "family": "Helioporidae",
+   "genus": "Heliopora",
+   "species": "Heliopora coerulea",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=210725",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Millepora dichotoma",
+   "queried_name": "Millepora dichotoma",
+   "rank": "species",
+   "aphia_id": 210733,
+   "authority": "Forskål, 1775",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Net fire coral",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "coral",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Hydrozoa",
+   "order": "Anthoathecata",
+   "family": "Milleporidae",
+   "genus": "Millepora",
+   "species": "Millepora dichotoma",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=210733",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Isopora palifera",
+   "queried_name": "Isopora palifera",
+   "rank": "species",
+   "aphia_id": 730686,
+   "authority": "(Lamarck, 1816)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Catch bowl coral",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "coral",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Hexacorallia",
+   "order": "Scleractinia",
+   "family": "Acroporidae",
+   "genus": "Isopora",
+   "species": "Isopora palifera",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=730686",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Hydnophora exesa",
+   "queried_name": "Hydnophora exesa",
+   "rank": "species",
+   "aphia_id": 207403,
+   "authority": "(Pallas, 1766)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Horn coral",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "coral",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Hexacorallia",
+   "order": "Scleractinia",
+   "family": "Merulinidae",
+   "genus": "Hydnophora",
+   "species": "Hydnophora exesa",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=207403",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Leptoseris mycetoseroides",
+   "queried_name": "Leptoseris mycetoseroides",
+   "rank": "species",
+   "aphia_id": 207283,
+   "authority": "Wells, 1954",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Leptoseris mycetoseroides",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "coral",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Hexacorallia",
+   "order": "Scleractinia",
+   "family": "Agariciidae",
+   "genus": "Leptoseris",
+   "species": "Leptoseris mycetoseroides",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=207283",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Sarcophyton glaucum",
+   "queried_name": "Sarcophyton glaucum",
+   "rank": "species",
+   "aphia_id": 209621,
+   "authority": "(Quoy & Gaimard, 1833)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Toadstool leather coral",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "soft coral",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Octocorallia",
+   "order": "Malacalcyonacea",
+   "family": "Sarcophytidae",
+   "genus": "Sarcophyton",
+   "species": "Sarcophyton glaucum",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=209621",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Sclerophytum flexibile",
+   "queried_name": "Sinularia flexibilis",
+   "rank": "species",
+   "aphia_id": 1608860,
+   "authority": "(Quoy & Gaimard, 1833)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Spaghetti finger leather coral",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "soft coral",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Octocorallia",
+   "order": "Malacalcyonacea",
+   "family": "Sarcophytidae",
+   "genus": "Sclerophytum",
+   "species": "Sclerophytum flexibile",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=1608860",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Lobophytum pauciflorum",
+   "queried_name": "Lobophytum pauciflorum",
+   "rank": "species",
+   "aphia_id": 209963,
+   "authority": "(Ehrenberg, 1834)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Devil's hand leather coral",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "soft coral",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Octocorallia",
+   "order": "Malacalcyonacea",
+   "family": "Sarcophytidae",
+   "genus": "Lobophytum",
+   "species": "Lobophytum pauciflorum",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=209963",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Dendronephthya hemprichi",
+   "queried_name": "Dendronephthya hemprichi",
+   "rank": "species",
+   "aphia_id": 213027,
+   "authority": "(Klunzinger, 1877)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Carnation tree coral",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "soft coral",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Octocorallia",
+   "order": "Malacalcyonacea",
+   "family": "Nephtheidae",
+   "genus": "Dendronephthya",
+   "species": "Dendronephthya hemprichi",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=213027",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Xenia umbellata",
+   "queried_name": "Xenia umbellata",
+   "rank": "species",
+   "aphia_id": 210023,
+   "authority": "Lamarck, 1816",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Pulsing xenia",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "soft coral",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Octocorallia",
+   "order": "Malacalcyonacea",
+   "family": "Xeniidae",
+   "genus": "Xenia",
+   "species": "Xenia umbellata",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=210023",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Tubipora musica",
+   "queried_name": "Tubipora musica",
+   "rank": "species",
+   "aphia_id": 207409,
+   "authority": "Linnaeus, 1758",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Organ pipe coral",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "soft coral",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Octocorallia",
+   "order": "Malacalcyonacea",
+   "family": "Tubiporidae",
+   "genus": "Tubipora",
+   "species": "Tubipora musica",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=207409",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Annella mollis",
+   "queried_name": "Annella mollis",
+   "rank": "species",
+   "aphia_id": 520669,
+   "authority": "(Nutting, 1910)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Giant sea fan",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "sea fan",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Octocorallia",
+   "order": "Malacalcyonacea",
+   "family": "Subergorgiidae",
+   "genus": "Annella",
+   "species": "Annella mollis",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=520669",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Melithaea ochracea",
+   "queried_name": "Melithaea ochracea",
+   "rank": "species",
+   "aphia_id": 288139,
+   "authority": "(Linnaeus, 1758)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Knotted fan coral",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "sea fan",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Octocorallia",
+   "order": "Malacalcyonacea",
+   "family": "Melithaeidae",
+   "genus": "Melithaea",
+   "species": "Melithaea ochracea",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=288139",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Cirrhipathes anguina",
+   "queried_name": "Cirrhipathes anguina",
+   "rank": "species",
+   "aphia_id": 220496,
+   "authority": "(Dana, 1846)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Whip coral",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "sea fan",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Hexacorallia",
+   "order": "Antipatharia",
+   "family": "Stichopathidae",
+   "genus": "Cirrhipathes",
+   "species": "Cirrhipathes anguina",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=220496",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Antipathes dichotoma",
+   "queried_name": "Antipathes dichotoma",
+   "rank": "species",
+   "aphia_id": 103309,
+   "authority": "Pallas, 1766",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Black coral",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "sea fan",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Hexacorallia",
+   "order": "Antipatharia",
+   "family": "Antipathidae",
+   "genus": "Antipathes",
+   "species": "Antipathes dichotoma",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=103309",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Junceella fragilis",
+   "queried_name": "Junceella fragilis",
+   "rank": "species",
+   "aphia_id": 289188,
+   "authority": "Ridley, 1884",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Sea whip",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "sea fan",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Octocorallia",
+   "order": "Scleralcyonacea",
+   "family": "Ellisellidae",
+   "genus": "Junceella",
+   "species": "Junceella fragilis",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=289188",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Radianthus magnifica",
+   "queried_name": "Heteractis magnifica",
+   "rank": "species",
+   "aphia_id": 854493,
+   "authority": "(Quoy & Gaimard, 1833)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Magnificent sea anemone",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "anemone",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Hexacorallia",
+   "order": "Actiniaria",
+   "family": "Stichodactylidae",
+   "genus": "Radianthus",
+   "species": "Radianthus magnifica",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=854493",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Stichodactyla gigantea",
+   "queried_name": "Stichodactyla gigantea",
+   "rank": "species",
+   "aphia_id": 291133,
+   "authority": "(Forsskål, 1775)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Giant carpet anemone",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "anemone",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Hexacorallia",
+   "order": "Actiniaria",
+   "family": "Stichodactylidae",
+   "genus": "Stichodactyla",
+   "species": "Stichodactyla gigantea",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=291133",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Stichodactyla haddoni",
+   "queried_name": "Stichodactyla haddoni",
+   "rank": "species",
+   "aphia_id": 291134,
+   "authority": "(Saville-Kent, 1893)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Haddon's sea anemone",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "anemone",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Hexacorallia",
+   "order": "Actiniaria",
+   "family": "Stichodactylidae",
+   "genus": "Stichodactyla",
+   "species": "Stichodactyla haddoni",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=291134",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Entacmaea quadricolor",
+   "queried_name": "Entacmaea quadricolor",
+   "rank": "species",
+   "aphia_id": 289898,
+   "authority": "(Leuckart in Rüppell & Leuckart, 1828)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Bubble-tip anemone",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "anemone",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Hexacorallia",
+   "order": "Actiniaria",
+   "family": "Actiniidae",
+   "genus": "Entacmaea",
+   "species": "Entacmaea quadricolor",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=289898",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Radianthus doreensis",
+   "queried_name": "Macrodactyla doreensis",
+   "rank": "species",
+   "aphia_id": 1783466,
+   "authority": "(Quoy & Gaimard, 1833)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Long tentacle anemone",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "anemone",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Hexacorallia",
+   "order": "Actiniaria",
+   "family": "Stichodactylidae",
+   "genus": "Radianthus",
+   "species": "Radianthus doreensis",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=1783466",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Cerianthus filiformis",
+   "queried_name": "Cerianthus filiformis",
+   "rank": "species",
+   "aphia_id": 283795,
+   "authority": "Carlgren, 1922",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Tube anemone",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "anemone",
+   "kingdom": "Animalia",
+   "phylum": "Cnidaria",
+   "class": "Hexacorallia",
+   "order": "Ceriantharia",
+   "family": "Cerianthidae",
+   "genus": "Cerianthus",
+   "species": "Cerianthus filiformis",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=283795",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Tridacna gigas",
+   "queried_name": "Tridacna gigas",
+   "rank": "species",
+   "aphia_id": 207670,
+   "authority": "(Linnaeus, 1758)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Giant clam",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Mollusca",
+   "class": "Bivalvia",
+   "order": "Cardiida",
+   "family": "Cardiidae",
+   "genus": "Tridacna",
+   "species": "Tridacna gigas",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=207670",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Tridacna maxima",
+   "queried_name": "Tridacna maxima",
+   "rank": "species",
+   "aphia_id": 207675,
+   "authority": "(Röding, 1798)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Maxima clam",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Mollusca",
+   "class": "Bivalvia",
+   "order": "Cardiida",
+   "family": "Cardiidae",
+   "genus": "Tridacna",
+   "species": "Tridacna maxima",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=207675",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Acanthaster planci",
+   "queried_name": "Acanthaster planci",
+   "rank": "species",
+   "aphia_id": 213289,
+   "authority": "(Linnaeus, 1758)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Crown-of-thorns starfish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Echinodermata",
+   "class": "Asteroidea",
+   "order": "Valvatida",
+   "family": "Acanthasteridae",
+   "genus": "Acanthaster",
+   "species": "Acanthaster planci",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=213289",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Linckia laevigata",
+   "queried_name": "Linckia laevigata",
+   "rank": "species",
+   "aphia_id": 207610,
+   "authority": "(Linnaeus, 1758)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Blue sea star",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Echinodermata",
+   "class": "Asteroidea",
+   "order": "Valvatida",
+   "family": "Ophidiasteridae",
+   "genus": "Linckia",
+   "species": "Linckia laevigata",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=207610",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Protoreaster nodosus",
+   "queried_name": "Protoreaster nodosus",
+   "rank": "species",
+   "aphia_id": 213285,
+   "authority": "(Linnaeus, 1758)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Horned sea star",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Echinodermata",
+   "class": "Asteroidea",
+   "order": "Valvatida",
+   "family": "Oreasteridae",
+   "genus": "Protoreaster",
+   "species": "Protoreaster nodosus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=213285",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Diadema setosum",
+   "queried_name": "Diadema setosum",
+   "rank": "species",
+   "aphia_id": 213372,
+   "authority": "(Leske, 1778)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Long-spined sea urchin",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Echinodermata",
+   "class": "Echinoidea",
+   "order": "Diadematoida",
+   "family": "Diadematidae",
+   "genus": "Diadema",
+   "species": "Diadema setosum",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=213372",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Thelenota ananas",
+   "queried_name": "Thelenota ananas",
+   "rank": "species",
+   "aphia_id": 210916,
+   "authority": "(Jaeger, 1833)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Prickly redfish",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Echinodermata",
+   "class": "Holothuroidea",
+   "order": "Synallactida",
+   "family": "Stichopodidae",
+   "genus": "Thelenota",
+   "species": "Thelenota ananas",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=210916",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Bohadschia argus",
+   "queried_name": "Bohadschia argus",
+   "rank": "species",
+   "aphia_id": 210768,
+   "authority": "Jaeger, 1833",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Leopard sea cucumber",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Echinodermata",
+   "class": "Holothuroidea",
+   "order": "Holothuriida",
+   "family": "Holothuriidae",
+   "genus": "Bohadschia",
+   "species": "Bohadschia argus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=210768",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Spirobranchus giganteus",
+   "queried_name": "Spirobranchus giganteus",
+   "rank": "species",
+   "aphia_id": 209944,
+   "authority": "(Pallas, 1766)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Christmas tree worm",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Annelida",
+   "class": "Polychaeta",
+   "order": "Sabellida",
+   "family": "Serpulidae",
+   "genus": "Spirobranchus",
+   "species": "Spirobranchus giganteus",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=209944",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Xestospongia testudinaria",
+   "queried_name": "Xestospongia testudinaria",
+   "rank": "species",
+   "aphia_id": 166902,
+   "authority": "(Lamarck, 1815)",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Barrel sponge",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "fish",
+   "kingdom": "Animalia",
+   "phylum": "Porifera",
+   "class": "Demospongiae",
+   "order": "Haplosclerida",
+   "family": "Petrosiidae",
+   "genus": "Xestospongia",
+   "species": "Xestospongia testudinaria",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=166902",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Halimeda opuntia",
+   "queried_name": "Halimeda opuntia",
+   "rank": "species",
+   "aphia_id": 144482,
+   "authority": "(Linnaeus) J.V.Lamouroux, 1816",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Halimeda",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "algae",
+   "kingdom": "Plantae",
+   "phylum": null,
+   "class": "Ulvophyceae",
+   "order": "Bryopsidales",
+   "family": "Halimedaceae",
+   "genus": "Halimeda",
+   "species": "Halimeda opuntia",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=144482",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Caulerpa racemosa",
+   "queried_name": "Caulerpa racemosa",
+   "rank": "species",
+   "aphia_id": 144472,
+   "authority": "(Forsskål) J.Agardh, 1873",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Sea grapes",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "algae",
+   "kingdom": "Plantae",
+   "phylum": null,
+   "class": "Ulvophyceae",
+   "order": "Bryopsidales",
+   "family": "Caulerpaceae",
+   "genus": "Caulerpa",
+   "species": "Caulerpa racemosa",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=144472",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Sargassum ilicifolium",
+   "queried_name": "Sargassum ilicifolium",
+   "rank": "species",
+   "aphia_id": 494899,
+   "authority": "(Turner) C.Agardh, 1820",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Sargassum",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "algae",
+   "kingdom": "Chromista",
+   "phylum": "Ochrophyta",
+   "class": "Phaeophyceae",
+   "order": "Fucales",
+   "family": "Sargassaceae",
+   "genus": "Sargassum",
+   "species": "Sargassum ilicifolium",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=494899",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Padina pavonica",
+   "queried_name": "Padina pavonica",
+   "rank": "species",
+   "aphia_id": 145385,
+   "authority": "(Linnaeus) Thivy, 1960",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Peacock's tail",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "algae",
+   "kingdom": "Chromista",
+   "phylum": "Ochrophyta",
+   "class": "Phaeophyceae",
+   "order": "Dictyotales",
+   "family": "Dictyotaceae",
+   "genus": "Padina",
+   "species": "Padina pavonica",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=145385",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Turbinaria ornata",
+   "queried_name": "Turbinaria ornata",
+   "rank": "species",
+   "aphia_id": 221490,
+   "authority": "(Turner) J.Agardh, 1848",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Turbinaria ornata",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "algae",
+   "kingdom": "Chromista",
+   "phylum": "Ochrophyta",
+   "class": "Phaeophyceae",
+   "order": "Fucales",
+   "family": "Sargassaceae",
+   "genus": "Turbinaria",
+   "species": "Turbinaria ornata",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=221490",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Dictyota dichotoma",
+   "queried_name": "Dictyota dichotoma",
+   "rank": "species",
+   "aphia_id": 145367,
+   "authority": "(Hudson) J.V.Lamouroux, 1809",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Forked ribbons",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "algae",
+   "kingdom": "Chromista",
+   "phylum": "Ochrophyta",
+   "class": "Phaeophyceae",
+   "order": "Dictyotales",
+   "family": "Dictyotaceae",
+   "genus": "Dictyota",
+   "species": "Dictyota dichotoma",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=145367",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Thalassia hemprichii",
+   "queried_name": "Thalassia hemprichii",
+   "rank": "species",
+   "aphia_id": 208931,
+   "authority": "(Ehrenberg) Ascherson, 1871",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Sickle seagrass",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "algae",
+   "kingdom": "Plantae",
+   "phylum": null,
+   "class": "Magnoliopsida",
+   "order": "Alismatales",
+   "family": "Hydrocharitaceae",
+   "genus": "Thalassia",
+   "species": "Thalassia hemprichii",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=208931",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Enhalus acoroides",
+   "queried_name": "Enhalus acoroides",
+   "rank": "species",
+   "aphia_id": 208932,
+   "authority": "(Linnaeus f.) Royle, 1839",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Tape seagrass",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "algae",
+   "kingdom": "Plantae",
+   "phylum": null,
+   "class": "Magnoliopsida",
+   "order": "Alismatales",
+   "family": "Hydrocharitaceae",
+   "genus": "Enhalus",
+   "species": "Enhalus acoroides",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=208932",
+    "license": "CC BY 4.0"
+   }
+  },
+  {
+   "scientific_name": "Halophila ovalis",
+   "queried_name": "Halophila ovalis",
+   "rank": "species",
+   "aphia_id": 208930,
+   "authority": "(R.Brown) J.D.Hooker, 1858",
+   "status": "accepted",
+   "common_names": [
+    {
+     "name": "Paddle weed",
+     "language": "en",
+     "source": "curated"
+    }
+   ],
+   "category": "algae",
+   "kingdom": "Plantae",
+   "phylum": null,
+   "class": "Magnoliopsida",
+   "order": "Alismatales",
+   "family": "Hydrocharitaceae",
+   "genus": "Halophila",
+   "species": "Halophila ovalis",
+   "source": {
+    "provider": "WoRMS",
+    "url": "https://www.marinespecies.org/aphia.php?p=taxdetails&id=208930",
+    "license": "CC BY 4.0"
+   }
+  }
+ ]
+}

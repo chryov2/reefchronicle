@@ -35,6 +35,8 @@
 	"dependencies": {
 		"@reefchronicle/shared-types": "workspace:*",
 		"@reefchronicle/validation": "workspace:*",
-		"@tauri-apps/api": "^2.12.4"
+		"@tauri-apps/api": "^2.12.4",
+		"@tauri-apps/plugin-dialog": "^2.9.0",
+		"@tauri-apps/plugin-opener": "^2.7.3"
 	}
 }

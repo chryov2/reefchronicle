@@ -21,8 +21,25 @@ func TestLoadDefaults(t *testing.T) {
 	if cfg.ShutdownTimeout != 10*time.Second {
 		t.Errorf("ShutdownTimeout = %v", cfg.ShutdownTimeout)
 	}
-	if cfg.DatabaseURL != "" || cfg.Auth.IssuerURL != "" {
-		t.Errorf("expected no database or issuer by default: %+v", cfg)
+	if cfg.DatabaseURL != "" {
+		t.Errorf("expected no database by default: %+v", cfg)
+	}
+	// Outside production the embedded development issuer is the default.
+	if cfg.Auth.Mode != "dev" || cfg.Auth.IssuerURL != "http://localhost:8080/dev/oidc" {
+		t.Errorf("expected dev issuer by default: %+v", cfg.Auth)
+	}
+}
+
+func TestProductionRefusesDevAuth(t *testing.T) {
+	if _, err := Load(env(map[string]string{"APP_ENV": "production", "AUTH_MODE": "dev"})); err == nil {
+		t.Error("AUTH_MODE=dev must be refused in production")
+	}
+	if _, err := Load(env(map[string]string{"APP_ENV": "production"})); err == nil {
+		t.Error("production without OIDC_ISSUER_URL must fail")
+	}
+	cfg, err := Load(env(map[string]string{"APP_ENV": "production", "OIDC_ISSUER_URL": "https://issuer.example"}))
+	if err != nil || cfg.Auth.Mode != "oidc" {
+		t.Errorf("production with issuer should use oidc mode: %v %+v", err, cfg.Auth)
 	}
 }
 
@@ -33,6 +50,7 @@ func TestLoadOverrides(t *testing.T) {
 		"LOG_LEVEL":       "debug",
 		"LOG_FORMAT":      "JSON",
 		"OIDC_ISSUER_URL": "https://issuer.example",
+		"AUTH_MODE":       "oidc",
 	}))
 	if err != nil {
 		t.Fatal(err)
