@@ -5,13 +5,13 @@ Status: **server side implemented** (`services/api/internal/modules/sync`, see
 
 ## What syncs
 
-| Direction                             | Data                                                                                                                                               |
-| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Desktop → API                         | Derived metadata: dives, Video Track summaries, Animal Sightings, reef observations, identifications, match candidates, provenance, review actions |
-| Desktop → API (explicit consent only) | Selected thumbnails, images, clips. Original video only by explicit per-item upload                                                                |
-| API → Desktop                         | Organizations/projects, sites/plots, Persistent Reef Entities relevant to the user, others' review actions, taxonomy cache                         |
-| API ↔ Mobile                          | Logbook, species passport, processed/shared dives, notifications. Mobile keeps an offline cache and never uploads full dive video                  |
-| API → Web                             | Public/shared content per visibility                                                                                                               |
+| Direction                             | Data                                                                                                                                                                                     |
+| ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Desktop → API                         | Derived metadata: dives, Video Track summaries with downsampled keyframes (no masks), Animal Sightings, reef observations, identifications, match candidates, provenance, review actions |
+| Desktop → API (explicit consent only) | Selected thumbnails, images, clips. Original video only by explicit per-item upload                                                                                                      |
+| API → Desktop                         | Organizations/projects, sites/plots, Persistent Reef Entities relevant to the user, others' review actions, taxonomy cache                                                               |
+| API ↔ Mobile                          | Logbook, species passport, processed/shared dives, notifications. Mobile keeps an offline cache and never uploads full dive video                                                        |
+| API → Web                             | Public/shared content per visibility                                                                                                                                                     |
 
 ## Principles
 

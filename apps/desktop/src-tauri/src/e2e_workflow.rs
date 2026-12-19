@@ -504,10 +504,34 @@ async fn definition_of_completion() {
         not_shared.is_err(),
         "unselected dive must not be on the server"
     );
+    // Overlays on web/mobile follow the synced per-frame keyframes (masks stay local).
+    let remote_tracks = api
+        .get(&format!("/video-tracks?media_asset_id={}", a.id))
+        .await
+        .unwrap();
+    let remote_tracks = remote_tracks["items"]
+        .as_array()
+        .or(remote_tracks.as_array())
+        .cloned()
+        .unwrap_or_default();
+    let keyframe_counts: Vec<usize> = remote_tracks
+        .iter()
+        .map(|t| t["keyframes"].as_array().map_or(0, |k| k.len()))
+        .collect();
+    assert!(
+        keyframe_counts.iter().any(|&n| n > 2),
+        "synced tracks carry per-frame keyframes: {keyframe_counts:?}"
+    );
+    assert!(
+        !serde_json::to_string(&remote_tracks)
+            .unwrap()
+            .contains("\"rle\"")
+    );
     step(
         "18_19_web_mobile_data",
         json!({ "dive_site": remote_dive["site_name"],
-        "encounters_on_server": remote_enc["items"].as_array().or(remote_enc.as_array()).map(|a| a.len()) }),
+        "encounters_on_server": remote_enc["items"].as_array().or(remote_enc.as_array()).map(|a| a.len()),
+        "track_keyframes_on_server": keyframe_counts }),
     );
     std::fs::write(
         std::env::temp_dir().join("reefchronicle-e2e-dive-id.txt"),

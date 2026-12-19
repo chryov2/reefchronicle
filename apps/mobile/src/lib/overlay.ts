@@ -119,8 +119,8 @@ export function polygonPoints(rect: ContentRect, poly: Point[]): string {
 }
 
 /**
- * Builds keyframes for a track when only a summary is available (the API exposes the first
- * box and the time span, not per-frame geometry): one box held across the span.
+ * Builds keyframes for a track when only a summary is available (older syncs without
+ * per-frame geometry): the first box held across the span.
  */
 export function keyframesFromSummary(track: {
 	start_s?: number;
@@ -137,4 +137,29 @@ export function keyframesFromSummary(track: {
 				{ t_s: end, bbox: box }
 			]
 		: [{ t_s: track.start_s, bbox: box }];
+}
+
+/**
+ * Keyframes for a synced track: the per-frame geometry the desktop uploaded when present
+ * (malformed entries dropped), otherwise the held first box from the summary.
+ */
+export function keyframesForTrack(track: {
+	start_s?: number;
+	end_s?: number;
+	bbox_first?: number[];
+	keyframes?: { t_s: number; bbox: number[]; polygon?: number[][]; visible?: boolean }[];
+}): Keyframe[] {
+	const synced = (track.keyframes ?? []).flatMap((k): Keyframe[] => {
+		if (!Number.isFinite(k?.t_s) || k.bbox?.length !== 4) return [];
+		const polygon = (k.polygon ?? []).filter((p) => p.length === 2) as Point[];
+		return [
+			{
+				t_s: k.t_s,
+				bbox: k.bbox as Box,
+				polygon: polygon.length >= 3 ? polygon : undefined,
+				visible: k.visible
+			}
+		];
+	});
+	return synced.length > 0 ? synced : keyframesFromSummary(track);
 }

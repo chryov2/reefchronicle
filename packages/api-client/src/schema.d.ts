@@ -1347,6 +1347,14 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        TrackKeyframe: {
+            /** Format: double */
+            t_s: number;
+            /** @description [x, y, w, h] normalized */
+            bbox: number[];
+            polygon?: number[][];
+            visible?: boolean;
+        };
         Health: {
             /** @enum {string} */
             status: "ok";
@@ -1958,6 +1966,8 @@ export interface components {
             origin: "AUTO" | "MANUAL" | "CORRECTED";
             /** @description [x, y, w, h] normalized */
             bbox_first?: number[];
+            /** @description Downsampled per-frame geometry for overlays (at most 1200 entries, 64 polygon vertices each, 512 KiB). Times are presentation seconds; coordinates are normalized. */
+            keyframes?: components["schemas"]["TrackKeyframe"][];
             shape_descriptor?: Record<string, never>;
             /** @description Adapter → family, checkpoint, version, params, device */
             model_manifest?: Record<string, never>;

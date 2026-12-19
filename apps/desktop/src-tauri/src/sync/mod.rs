@@ -262,12 +262,137 @@ fn track_payload(t: &arepo::VideoTrack, visibility: &str) -> Value {
     opt(&mut m, "tracking_quality", t.tracking_quality.clone());
     m.insert("origin".into(), json!(t.origin));
     opt(&mut m, "bbox_first", t.bbox_first.clone());
+    opt(&mut m, "keyframes", track_keyframes(&t.geometry_path));
     opt(&mut m, "shape_descriptor", t.shape_descriptor.clone());
     opt(&mut m, "model_manifest", t.provenance.clone());
     m.insert("mock".into(), json!(false));
     m.insert("verification_state".into(), json!(t.verification_state));
     m.insert("visibility".into(), json!(visibility));
     Value::Object(m)
+}
+
+/// Server limits for synced track geometry (see `validateKeyframes` in the API).
+const MAX_KEYFRAMES: usize = 1200;
+const MAX_KEYFRAME_VERTICES: usize = 64;
+const MAX_KEYFRAMES_BYTES: usize = 480 * 1024; // below the API's 512 KiB, leaving headroom
+
+/// Downsampled per-frame geometry for remote overlays, from the local track file. Keeps at
+/// most ~10 keyframes per second plus every visibility change and the last frame, then
+/// thins further until the list fits the server limits. Masks (RLE) never leave the
+/// desktop. Returns None when the file is missing or has no usable frames.
+pub(crate) fn track_keyframes(geometry_path: &str) -> Option<Value> {
+    let raw = std::fs::read(geometry_path).ok()?;
+    let doc: Value = serde_json::from_slice(&raw).ok()?;
+    let frames: Vec<Keyframe> = doc
+        .get("frames")?
+        .as_array()?
+        .iter()
+        .filter_map(Keyframe::from_frame)
+        .collect();
+    if frames.is_empty() {
+        return None;
+    }
+    let mut min_dt = 0.1;
+    for _ in 0..12 {
+        let kept = thin_keyframes(&frames, min_dt);
+        if kept.len() <= MAX_KEYFRAMES {
+            let value = Value::Array(kept.iter().map(Keyframe::to_json).collect());
+            if value.to_string().len() <= MAX_KEYFRAMES_BYTES {
+                return Some(value);
+            }
+        }
+        min_dt *= 2.0;
+    }
+    None
+}
+
+#[derive(Clone, Debug)]
+struct Keyframe {
+    t_s: f64,
+    bbox: [f64; 4],
+    polygon: Vec<[f64; 2]>,
+    visible: bool,
+}
+
+impl Keyframe {
+    fn from_frame(f: &Value) -> Option<Keyframe> {
+        let t_s = f.get("t_s")?.as_f64()?;
+        let b = f.get("bbox")?.as_array()?;
+        if b.len() != 4 || !t_s.is_finite() {
+            return None;
+        }
+        let mut bbox = [0.0; 4];
+        for (i, v) in b.iter().enumerate() {
+            bbox[i] = clamp01(v.as_f64()?);
+        }
+        let mut polygon: Vec<[f64; 2]> = f
+            .get("polygon")
+            .and_then(Value::as_array)
+            .map(|pts| {
+                pts.iter()
+                    .filter_map(|p| {
+                        let p = p.as_array()?;
+                        Some([clamp01(p.first()?.as_f64()?), clamp01(p.get(1)?.as_f64()?)])
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+        if polygon.len() > MAX_KEYFRAME_VERTICES {
+            let n = polygon.len();
+            polygon = (0..MAX_KEYFRAME_VERTICES)
+                .map(|i| polygon[i * n / MAX_KEYFRAME_VERTICES])
+                .collect();
+        }
+        if polygon.len() < 3 {
+            polygon.clear();
+        }
+        let visible = f.get("visible").and_then(Value::as_bool).unwrap_or(true);
+        Some(Keyframe {
+            t_s,
+            bbox,
+            polygon,
+            visible,
+        })
+    }
+
+    fn to_json(&self) -> Value {
+        let r = |v: f64| (v * 10_000.0).round() / 10_000.0;
+        let mut m = serde_json::Map::new();
+        m.insert("t_s".into(), json!((self.t_s * 1000.0).round() / 1000.0));
+        m.insert("bbox".into(), json!(self.bbox.map(r)));
+        if !self.polygon.is_empty() {
+            let poly: Vec<[f64; 2]> = self.polygon.iter().map(|p| [r(p[0]), r(p[1])]).collect();
+            m.insert("polygon".into(), json!(poly));
+        }
+        if !self.visible {
+            m.insert("visible".into(), json!(false));
+        }
+        Value::Object(m)
+    }
+}
+
+fn clamp01(v: f64) -> f64 {
+    if v.is_finite() {
+        v.clamp(0.0, 1.0)
+    } else {
+        0.0
+    }
+}
+
+/// Frames at least `min_dt` apart, always keeping visibility changes and the last frame.
+fn thin_keyframes(frames: &[Keyframe], min_dt: f64) -> Vec<Keyframe> {
+    let mut kept: Vec<Keyframe> = Vec::new();
+    for (i, f) in frames.iter().enumerate() {
+        let last = i + 1 == frames.len();
+        let keep = match kept.last() {
+            None => true,
+            Some(prev) => last || prev.visible != f.visible || f.t_s - prev.t_s >= min_dt - 1e-9,
+        };
+        if keep && kept.last().is_none_or(|p| f.t_s >= p.t_s) {
+            kept.push(f.clone());
+        }
+    }
+    kept
 }
 
 fn identification_payload(i: &arepo::Identification) -> Value {
@@ -1375,5 +1500,79 @@ mod tests {
         let remote = api.get(&format!("/dives/{}", d.id)).await.unwrap();
         assert_eq!(remote["notes"], "Turtle at the cleaning station");
         assert!(edit.pulled > 0 || again.pulled > 0 || report.pulled > 0);
+    }
+
+    fn write_track_file(dir: &std::path::Path, frames: Vec<Value>) -> String {
+        let path = dir.join("track.json");
+        std::fs::write(&path, json!({ "frames": frames }).to_string()).unwrap();
+        path.to_string_lossy().into()
+    }
+
+    #[test]
+    fn keyframes_are_thinned_bounded_and_keep_visibility_changes() {
+        let dir = tempfile::tempdir().unwrap();
+        // 30 fps for 4 s; the object is lost between 2.0 s and 2.5 s; 100-point polygons.
+        let poly: Vec<Value> = (0..100)
+            .map(|i| {
+                let a = i as f64 / 100.0 * std::f64::consts::TAU;
+                json!([0.5 + 0.1 * a.cos(), 0.5 + 0.1 * a.sin()])
+            })
+            .collect();
+        let frames: Vec<Value> = (0..120)
+            .map(|i| {
+                let t = i as f64 / 30.0;
+                let visible = !(2.0..2.5).contains(&t);
+                json!({ "t_s": t, "frame_index": i, "bbox": [0.1 + t / 10.0, 0.2, 0.3, 0.4],
+                        "polygon": if visible { Value::Array(poly.clone()) } else { json!([]) },
+                        "rle": { "counts": "secret-mask" }, "score": 0.9, "visible": visible })
+            })
+            .collect();
+        let path = write_track_file(dir.path(), frames);
+        let kfs = track_keyframes(&path).expect("keyframes");
+        let kfs = kfs.as_array().unwrap();
+        // ~10 per second plus visibility edges and the last frame, not every frame.
+        assert!(
+            kfs.len() >= 38 && kfs.len() <= 46,
+            "{} keyframes",
+            kfs.len()
+        );
+        let times: Vec<f64> = kfs.iter().map(|k| k["t_s"].as_f64().unwrap()).collect();
+        assert!(times.windows(2).all(|w| w[0] <= w[1]));
+        assert_eq!(
+            *times.last().unwrap(),
+            (119.0f64 / 30.0 * 1000.0).round() / 1000.0
+        );
+        let first_lost = kfs
+            .iter()
+            .position(|k| k["visible"] == json!(false))
+            .unwrap();
+        assert!((times[first_lost] - 2.0).abs() < 0.04);
+        let regained = first_lost
+            + kfs[first_lost..]
+                .iter()
+                .position(|k| k.get("visible").is_none())
+                .unwrap();
+        assert!((times[regained] - 2.5).abs() < 0.04);
+        for k in kfs {
+            assert!(k.get("rle").is_none(), "masks must not sync");
+            if let Some(p) = k.get("polygon") {
+                assert!(p.as_array().unwrap().len() <= MAX_KEYFRAME_VERTICES);
+            }
+        }
+    }
+
+    #[test]
+    fn long_tracks_fit_the_server_limits_and_missing_files_yield_none() {
+        let dir = tempfile::tempdir().unwrap();
+        let poly: Vec<Value> = (0..64).map(|i| json!([i as f64 / 64.0, 0.5])).collect();
+        // 40 minutes at 30 fps.
+        let frames: Vec<Value> = (0..72_000)
+            .map(|i| json!({ "t_s": i as f64 / 30.0, "bbox": [0.1, 0.1, 0.2, 0.2], "polygon": poly, "visible": true }))
+            .collect();
+        let path = write_track_file(dir.path(), frames);
+        let kfs = track_keyframes(&path).expect("keyframes");
+        assert!(kfs.as_array().unwrap().len() <= MAX_KEYFRAMES);
+        assert!(kfs.to_string().len() <= MAX_KEYFRAMES_BYTES);
+        assert!(track_keyframes(dir.path().join("missing.json").to_str().unwrap()).is_none());
     }
 }

@@ -61,13 +61,14 @@ by mock adapters are amber and labelled "demonstration data".
 
 ## Video overlays
 
-The API exposes, per video track, the time span (`start_s`, `end_s`) and the first box
-(`bbox_first`, normalized `[x, y, w, h]`). `lib/overlay.ts` interpolates keyframes by
+The API serves, per video track, the time span (`start_s`, `end_s`), the first box
+(`bbox_first`, normalized `[x, y, w, h]`) and `keyframes`: per-frame geometry the desktop
+downsampled at sync time (about 10 per second, every visibility change, polygons of at most 64
+vertices, at most 1200 entries / 512 KiB; masks stay on the desktop). `lib/overlay.ts` interpolates keyframes by
 presentation time (never by frame index), handles occlusion (`visible: false`) and letterboxing
 (`contentRect`), and `TrackOverlay` draws polygons or boxes with `react-native-svg` over
-`expo-video`, synchronized through the player's `timeUpdate` events (100 ms). Per-frame
-geometry is not yet served by the API, so mobile currently holds the first box across the track
-span; the math already supports full polygon keyframes when they become available.
+`expo-video`, synchronized through the player's `timeUpdate` events (100 ms). Tracks synced
+before keyframes existed fall back to the first box held across the span.
 
 ## Tests
 

@@ -5,6 +5,8 @@ package analysis
 
 import (
 	"encoding/json"
+	"fmt"
+	"math"
 	"net/http"
 	"time"
 
@@ -62,7 +64,8 @@ func (e *Encounter) Validate() error {
 	return errs.Err()
 }
 
-// Track is an object followed through one video. Geometry stays on the desktop.
+// Track is an object followed through one video. Full masks stay on the desktop; Keyframes
+// carries a bounded, downsampled outline for remote overlays.
 type Track struct {
 	entity.Base
 	OwnerUserID       string          `db:"owner_user_id" json:"owner_user_id"`
@@ -78,6 +81,7 @@ type Track struct {
 	TrackingQuality   *string         `db:"tracking_quality" json:"tracking_quality,omitempty"`
 	Origin            string          `db:"origin" json:"origin"`
 	BboxFirst         json.RawMessage `db:"bbox_first" json:"bbox_first,omitempty"`
+	Keyframes         json.RawMessage `db:"keyframes" json:"keyframes,omitempty"`
 	ShapeDescriptor   json.RawMessage `db:"shape_descriptor" json:"shape_descriptor,omitempty"`
 	ModelManifest     json.RawMessage `db:"model_manifest" json:"model_manifest,omitempty"`
 	Mock              bool            `db:"mock" json:"mock"`
@@ -110,7 +114,67 @@ func (t *Track) Validate() error {
 			errs.Add(name, "must be valid JSON")
 		}
 	}
+	if msg := validateKeyframes(t.Keyframes); msg != "" {
+		errs.Add("keyframes", msg)
+	}
 	return errs.Err()
+}
+
+// Keyframe limits keep synced geometry small: the desktop downsamples to fit.
+const (
+	MaxKeyframes        = 1200
+	MaxKeyframeVertices = 64
+	MaxKeyframesBytes   = 512 << 10
+)
+
+type keyframe struct {
+	TS      *float64    `json:"t_s"`
+	Bbox    []float64   `json:"bbox"`
+	Polygon [][]float64 `json:"polygon"`
+	Visible *bool       `json:"visible"`
+}
+
+// validateKeyframes returns "" when raw is empty or a well-formed keyframe list: ordered
+// times, normalized [x, y, w, h] boxes and polygons within the size limits.
+func validateKeyframes(raw json.RawMessage) string {
+	if len(raw) == 0 || string(raw) == "null" {
+		return ""
+	}
+	if len(raw) > MaxKeyframesBytes {
+		return fmt.Sprintf("must be at most %d bytes", MaxKeyframesBytes)
+	}
+	var kfs []keyframe
+	if err := json.Unmarshal(raw, &kfs); err != nil {
+		return "must be an array of {t_s, bbox, polygon?, visible?}"
+	}
+	if len(kfs) > MaxKeyframes {
+		return fmt.Sprintf("must have at most %d entries", MaxKeyframes)
+	}
+	norm := func(v float64) bool { return v >= -0.01 && v <= 1.01 }
+	prev := math.Inf(-1)
+	for i, k := range kfs {
+		if k.TS == nil || *k.TS < prev {
+			return fmt.Sprintf("entry %d: t_s missing or not ascending", i)
+		}
+		prev = *k.TS
+		if len(k.Bbox) != 4 {
+			return fmt.Sprintf("entry %d: bbox must be [x, y, w, h]", i)
+		}
+		for _, v := range k.Bbox {
+			if !norm(v) {
+				return fmt.Sprintf("entry %d: bbox must be normalized to [0,1]", i)
+			}
+		}
+		if len(k.Polygon) > MaxKeyframeVertices {
+			return fmt.Sprintf("entry %d: polygon has more than %d vertices", i, MaxKeyframeVertices)
+		}
+		for _, p := range k.Polygon {
+			if len(p) != 2 || !norm(p[0]) || !norm(p[1]) {
+				return fmt.Sprintf("entry %d: polygon points must be normalized [x, y]", i)
+			}
+		}
+	}
+	return ""
 }
 
 // Identification is one taxonomic claim about a subject. Append-only: corrections create a

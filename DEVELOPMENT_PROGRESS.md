@@ -120,8 +120,9 @@ run on a device against this dive.
 - **Coral detection** on real footage was not demonstrated: the available CC clips show fish
   over reef, and OWLv2 returned fish only. Coral prompts and the reef pipeline work, but no
   coral clip was tested.
-- **Track geometry is not synced**: the API stores each track's first box and time span, not
-  per-frame shapes, so web/mobile overlays hold one box per track. The desktop has full masks.
+- **Track geometry** syncs as downsampled keyframes (≈10/s, polygons ≤ 64 vertices; masks stay
+  local). Verified in the e2e run (40–45 keyframes per real track on the server) and by mobile
+  unit tests; the mobile overlay was not watched on a device. The web has no video player.
 - **Google Drive** is implemented and tested against a fake Drive server only (no OAuth client).
 - **CUDA** code paths were not run (no NVIDIA hardware).
 - **GPMF positive path**: no real GoPro file with telemetry was available.
@@ -163,9 +164,7 @@ the Rust host, 0013 offline-first sync, 0014 default model adapters. Other notes
    passport, reef observation, sync), fixing any UX issues found.
 2. Obtain coral footage (two dates, same plot) and verify coral detection prompts; tune
    `detection_threshold` and categories if needed.
-3. Sync per-frame track geometry (new API field or object-storage JSON) so web/mobile overlays
-   follow shapes.
-4. Package the worker as a Tauri sidecar with a relocatable Python env; run
+3. Package the worker as a Tauri sidecar with a relocatable Python env; run
    `pnpm build:desktop-app`.
-5. Run the mobile app on iOS/Android development builds against the API.
-6. Merge pulled remote records (others' reviews, entity updates) into the local reef views.
+4. Run the mobile app on iOS/Android development builds against the API.
+5. Merge pulled remote records (others' reviews, entity updates) into the local reef views.

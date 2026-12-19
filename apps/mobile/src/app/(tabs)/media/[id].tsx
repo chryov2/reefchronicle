@@ -20,7 +20,7 @@ import {
 } from '@/components/Ui';
 import { useQuery } from '@/hooks/useQuery';
 import { formatTimecode, titleCase } from '@/lib/format';
-import { keyframesFromSummary } from '@/lib/overlay';
+import { keyframesForTrack } from '@/lib/overlay';
 import { q } from '@/lib/queries';
 import { palette, radius, space, useTheme } from '@/lib/theme';
 
@@ -88,7 +88,7 @@ export default function MediaDetail() {
 				return {
 					id: tr.id,
 					label: titleCase(enc?.category ?? tr.category ?? 'object'),
-					keyframes: keyframesFromSummary(tr),
+					keyframes: keyframesForTrack(tr),
 					selected: !!selected && (tr.encounter_id === selected || tr.id === selected),
 					color: tr.mock ? palette.amber500 : undefined
 				};

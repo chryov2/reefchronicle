@@ -1,6 +1,7 @@
 import {
 	boxToPixels,
 	contentRect,
+	keyframesForTrack,
 	keyframesFromSummary,
 	polygonPoints,
 	shapeAt,
@@ -96,5 +97,34 @@ describe('overlay interpolation', () => {
 		).toHaveLength(2);
 		expect(keyframesFromSummary({ start_s: 5, bbox_first: [0, 0, 0.5, 0.5] })).toHaveLength(1);
 		expect(keyframesFromSummary({ start_s: 5 })).toEqual([]);
+	});
+
+	it('prefers synced per-frame keyframes and drops malformed entries', () => {
+		const kfs = keyframesForTrack({
+			start_s: 1,
+			end_s: 3,
+			bbox_first: [0, 0, 0.5, 0.5],
+			keyframes: [
+				{
+					t_s: 1,
+					bbox: [0.1, 0.1, 0.2, 0.2],
+					polygon: [
+						[0.1, 0.1],
+						[0.3, 0.1],
+						[0.2, 0.3]
+					]
+				},
+				{ t_s: 2, bbox: [0.1, 0.1] },
+				{ t_s: 2.5, bbox: [0.2, 0.1, 0.2, 0.2], visible: false },
+				{ t_s: 3, bbox: [0.3, 0.1, 0.2, 0.2], polygon: [[0.3, 0.1]] }
+			]
+		});
+		expect(kfs.map((k) => k.t_s)).toEqual([1, 2.5, 3]);
+		expect(kfs[0]!.polygon).toHaveLength(3);
+		expect(kfs[2]!.polygon).toBeUndefined();
+		expect(shapeAt(kfs, 2.6)?.presence).toBe(0.5);
+		expect(
+			keyframesForTrack({ start_s: 5, bbox_first: [0, 0, 0.5, 0.5], keyframes: [] })
+		).toEqual(keyframesFromSummary({ start_s: 5, bbox_first: [0, 0, 0.5, 0.5] }));
 	});
 });
