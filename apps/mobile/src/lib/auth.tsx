@@ -30,6 +30,7 @@ interface AuthState {
 
 export interface AuthContextValue extends AuthState {
 	api: Api;
+	getToken: () => Promise<string | null>;
 	signIn: () => Promise<void>;
 	signOut: () => Promise<void>;
 	refreshMe: () => Promise<void>;
@@ -219,6 +220,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 	const value: AuthContextValue = {
 		...state,
 		api,
+		getToken,
 		signIn,
 		signOut,
 		refreshMe,

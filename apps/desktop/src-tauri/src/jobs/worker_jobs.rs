@@ -299,3 +299,231 @@ mod tests {
         assert_eq!(stage_weighted("unknown", 0.5), 0.5);
     }
 }
+
+#[cfg(test)]
+mod e2e_tests {
+    //! Drives the real Python worker (mock adapters, no model downloads) through the job
+    //! manager on a synthetic clip. Requires `uv`; run with `cargo test -- --ignored`.
+    use super::*;
+    use crate::db::media::NewMediaAsset;
+    use crate::db::{Db, jobs as job_repo, media};
+    use crate::jobs::{Emitter, JobManager};
+    use crate::media::ffmpeg::{Ffmpeg, testutil::synth_video};
+    use crate::paths::LibraryPaths;
+    use std::time::Duration;
+
+    #[tokio::test]
+    #[ignore = "spawns the real Python worker via uv"]
+    async fn analyze_video_end_to_end_with_mock_adapters() {
+        let ff = Ffmpeg::locate().await.expect("ffmpeg");
+        let tmp = tempfile::tempdir().unwrap();
+        let paths = LibraryPaths::new(tmp.path().join("lib"));
+        paths.ensure().unwrap();
+        let db = Db::open(&paths.db_path()).unwrap();
+        let video = tmp.path().join("clip.mp4");
+        synth_video(&ff, &video, 4.0).await.unwrap();
+        let (summary, _) = ff.probe(&video).await.unwrap();
+        media::insert(
+            &db,
+            "m1",
+            &NewMediaAsset {
+                kind: "VIDEO".into(),
+                file_name: "clip.mp4".into(),
+                file_size_bytes: 1,
+                duration_s: summary.duration_s,
+                source: "LOCAL_FILE".into(),
+                original_path: video.to_string_lossy().into(),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+
+        // Force mock adapters regardless of what is installed on this machine.
+        for role in [
+            "DETECTOR",
+            "SEGMENTER",
+            "TRACKER",
+            "CLASSIFIER",
+            "EMBEDDER",
+            "REIDENTIFIER",
+        ] {
+            // SAFETY: test-only, single-threaded setup before the worker is spawned.
+            unsafe { std::env::set_var(format!("REEFCHRONICLE_ADAPTER_{role}"), "mock") };
+        }
+        let events: Arc<std::sync::Mutex<Vec<String>>> = Arc::new(std::sync::Mutex::new(vec![]));
+        let ev = events.clone();
+        let worker = WorkerManager::new(
+            paths.clone(),
+            Arc::new(move |e| ev.lock().unwrap().push(e.event.clone())),
+        );
+        let emit: Emitter = Arc::new(|_, _| {});
+        let manager = JobManager::new(db.clone(), paths.clone(), emit, 1);
+        manager.register(
+            ANALYZE,
+            Arc::new(WorkerJobRunner {
+                worker: worker.clone(),
+            }),
+        );
+
+        let job = manager
+            .enqueue(
+                ANALYZE,
+                Some("MEDIA"),
+                Some("m1"),
+                json!({ "media_asset_id": "m1", "categories": ["fish", "turtle"], "sample_fps": 2 }),
+            )
+            .unwrap();
+        let mut done = None;
+        for _ in 0..1200 {
+            let j = job_repo::get(&db, &job.id).unwrap();
+            if j.is_terminal() {
+                done = Some(j);
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(100)).await;
+        }
+        let job = done.expect("job finished");
+        assert_eq!(job.status, "SUCCEEDED", "{:?}", job.error);
+        let encs = repo::encounters_for_media(&db, "m1").unwrap();
+        assert!(!encs.is_empty(), "mock pipeline should yield encounters");
+        assert!(encs.iter().all(|e| e.mock), "mock output must be flagged");
+        assert!(encs.iter().all(|e| e.verification_state == "AI_UNVERIFIED"));
+        let tracks = repo::tracks_for_media(&db, "m1").unwrap();
+        assert_eq!(tracks.len(), encs.len());
+        for t in &tracks {
+            let raw = std::fs::read(&t.geometry_path).unwrap();
+            let g: Value = serde_json::from_slice(&raw).unwrap();
+            assert!(
+                g["frames"]
+                    .as_array()
+                    .map(|f| !f.is_empty())
+                    .unwrap_or(false)
+            );
+        }
+        let run = repo::run_for_job(&db, &job.id).unwrap().unwrap();
+        assert_eq!(run.status, "SUCCEEDED");
+        assert!(run.mock);
+        assert!(events.lock().unwrap().iter().any(|e| e == "job.progress"));
+        assert!(events.lock().unwrap().iter().any(|e| e == "job.finished"));
+        worker.shutdown().await;
+    }
+}
+
+#[cfg(test)]
+mod real_model_tests {
+    //! Real inference through the host on the CC-licensed fixture clip. Needs the `ml` extra,
+    //! installed models and `REEFCHRONICLE_ML_TESTS=1`; run with `cargo test -- --ignored`.
+    use super::*;
+    use crate::db::media::NewMediaAsset;
+    use crate::db::{Db, jobs as job_repo, media};
+    use crate::jobs::{Emitter, JobManager};
+    use crate::media::ffmpeg::Ffmpeg;
+    use crate::paths::LibraryPaths;
+    use std::time::Duration;
+
+    #[tokio::test]
+    #[ignore = "runs real models on local hardware (minutes)"]
+    async fn analyze_real_clip_with_real_models() {
+        if std::env::var("REEFCHRONICLE_ML_TESTS").ok().as_deref() != Some("1") {
+            eprintln!("skipping: set REEFCHRONICLE_ML_TESTS=1");
+            return;
+        }
+        let fixture: PathBuf = [
+            env!("CARGO_MANIFEST_DIR"),
+            "..",
+            "..",
+            "..",
+            "services",
+            "ai-worker",
+            "fixtures",
+            "real",
+            "titan_triggerfish_chesterfield.mp4",
+        ]
+        .iter()
+        .collect();
+        if !fixture.exists() {
+            eprintln!("skipping: fixture missing ({})", fixture.display());
+            return;
+        }
+        let ff = Ffmpeg::locate().await.expect("ffmpeg");
+        let tmp = tempfile::tempdir().unwrap();
+        let paths = LibraryPaths::new(tmp.path().join("lib"));
+        paths.ensure().unwrap();
+        // Share the user's installed models instead of downloading into the temp library.
+        let models = dirs_models();
+        // SAFETY: test-only setup before the worker is spawned.
+        unsafe { std::env::set_var("REEFCHRONICLE_MODELS_DIR", &models) };
+        let db = Db::open(&paths.db_path()).unwrap();
+        let (summary, _) = ff.probe(&fixture).await.unwrap();
+        media::insert(
+            &db,
+            "m1",
+            &NewMediaAsset {
+                kind: "VIDEO".into(),
+                file_name: "clip.mp4".into(),
+                file_size_bytes: 1,
+                duration_s: summary.duration_s,
+                source: "LOCAL_FILE".into(),
+                original_path: fixture.to_string_lossy().into(),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        let worker = WorkerManager::new(paths.clone(), Arc::new(|_| {}));
+        let emit: Emitter = Arc::new(|_, _| {});
+        let manager = JobManager::new(db.clone(), paths.clone(), emit, 1);
+        manager.register(
+            ANALYZE,
+            Arc::new(WorkerJobRunner {
+                worker: worker.clone(),
+            }),
+        );
+        let started = std::time::Instant::now();
+        let job = manager
+            .enqueue(
+                ANALYZE,
+                Some("MEDIA"),
+                Some("m1"),
+                json!({ "media_asset_id": "m1", "end_s": 6.0, "max_tracks": 3 }),
+            )
+            .unwrap();
+        let mut done = None;
+        for _ in 0..(20 * 60 * 2) {
+            let j = job_repo::get(&db, &job.id).unwrap();
+            if j.is_terminal() {
+                done = Some(j);
+                break;
+            }
+            tokio::time::sleep(Duration::from_millis(500)).await;
+        }
+        let job = done.expect("job finished");
+        assert_eq!(job.status, "SUCCEEDED", "{:?}", job.error);
+        let encs = repo::encounters_for_media(&db, "m1").unwrap();
+        eprintln!(
+            "real run: {} encounters in {:.0}s",
+            encs.len(),
+            started.elapsed().as_secs_f64()
+        );
+        for e in &encs {
+            eprintln!(
+                "  {} {:.1}-{:.1}s → {:?} ({})",
+                e.category,
+                e.start_s,
+                e.end_s,
+                e.identification.as_ref().map(|i| i.display_name.clone()),
+                e.verification_state
+            );
+        }
+        assert!(!encs.is_empty());
+        assert!(
+            encs.iter().all(|e| !e.mock),
+            "real adapters must not be flagged mock"
+        );
+        worker.shutdown().await;
+    }
+
+    fn dirs_models() -> PathBuf {
+        let home = std::env::var("HOME").unwrap_or_default();
+        PathBuf::from(home).join("Library/Application Support/org.reefchronicle.desktop/models")
+    }
+}

@@ -108,15 +108,20 @@ impl WorkerCommand {
         ]
         .iter()
         .collect();
+        // Never let `uv run` re-sync an environment the user set up with `--extra ml`:
+        // syncing without the extra would uninstall PyTorch. Use the venv as-is when it exists.
+        let mut args = vec!["run".to_string(), "--quiet".to_string()];
+        if project.join(".venv").exists() {
+            args.push("--no-sync".into());
+        }
+        args.extend([
+            "--project".to_string(),
+            project.to_string_lossy().into_owned(),
+            "reefchronicle-worker".to_string(),
+        ]);
         Self {
             program: "uv".into(),
-            args: vec![
-                "run".into(),
-                "--quiet".into(),
-                "--project".into(),
-                project.to_string_lossy().into_owned(),
-                "reefchronicle-worker".into(),
-            ],
+            args,
         }
     }
 
