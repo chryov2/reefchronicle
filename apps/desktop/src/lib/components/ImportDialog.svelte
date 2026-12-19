@@ -7,6 +7,7 @@
 	import { library } from '$lib/state/library.svelte';
 	import { ui } from '$lib/state/ui.svelte';
 	import Icon from './Icon.svelte';
+	import GdriveImport from './GdriveImport.svelte';
 
 	let {
 		open: isOpen = $bindable(false),
@@ -191,6 +192,8 @@
 							>{folderPath}</span
 						>{/if}
 				</div>
+
+				<GdriveImport diveId={targetDive} onqueued={() => close()} />
 
 				{#if files.length > 0}
 					<div class="list">

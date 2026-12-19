@@ -155,7 +155,7 @@ pub async fn import_media(
     Ok(outcomes)
 }
 
-async fn import_one(
+pub(crate) async fn import_one(
     app: &AppHandle,
     state: &AppState,
     raw: &str,

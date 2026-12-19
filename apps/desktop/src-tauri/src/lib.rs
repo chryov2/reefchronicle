@@ -2,6 +2,7 @@ mod analysis;
 mod commands;
 mod db;
 mod error;
+mod gdrive;
 mod jobs;
 mod media;
 mod passport;
@@ -83,6 +84,10 @@ fn init_state(app: &tauri::AppHandle) -> Result<AppState, String> {
         Arc::new(jobs::reef_jobs::ReefMatchRunner {
             worker: worker.clone(),
         }),
+    );
+    manager.register(
+        jobs::gdrive_jobs::KIND,
+        Arc::new(jobs::gdrive_jobs::GdriveImportRunner { app: app.clone() }),
     );
     manager.register(
         jobs::ingest::KIND,
@@ -220,6 +225,11 @@ pub fn run() {
             commands::research::run_validation,
             commands::research::validation_runs,
             commands::research::validation_result,
+            commands::gdrive::gdrive_status,
+            commands::gdrive::gdrive_connect,
+            commands::gdrive::gdrive_disconnect,
+            commands::gdrive::gdrive_list,
+            commands::gdrive::gdrive_import,
             commands::reef::list_projects,
             commands::reef::get_project,
             commands::reef::create_project,

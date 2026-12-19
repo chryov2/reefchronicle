@@ -3,6 +3,7 @@
 
 pub mod analysis;
 pub mod dives;
+pub mod gdrive;
 pub mod jobs;
 pub mod library;
 pub mod media;

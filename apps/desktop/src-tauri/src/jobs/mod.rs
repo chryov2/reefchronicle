@@ -3,6 +3,7 @@
 //! Jobs are persisted in SQLite so they survive restarts; unfinished jobs are re-queued when
 //! the app starts. Progress is pushed to the frontend as `job:update` events.
 
+pub mod gdrive_jobs;
 pub mod ingest;
 pub mod reef_jobs;
 pub mod worker_jobs;
