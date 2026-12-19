@@ -118,9 +118,9 @@ jobs:
       - uses: astral-sh/setup-uv@v10
       - working-directory: apps/desktop/src-tauri
         run: |
-          cargo fmt --check
-          cargo clippy --all-targets -- -D warnings
-          cargo test
+          cargo fmt --all --check
+          cargo clippy --workspace --all-targets -- -D warnings
+          cargo test --workspace
       - name: Install FFmpeg
         run: sudo apt-get install -y ffmpeg
       - name: Rust ↔ Python worker round-trips (mock adapters, no model downloads)

@@ -44,7 +44,7 @@ async fn wait(db: &Db, id: &str, secs: u64) -> crate::db::models::Job {
     panic!("job {id} did not finish in {secs}s");
 }
 
-async fn cut(ff: &Ffmpeg, src: &Path, out: &Path, start: f64, dur: f64) {
+async fn cut(ff: &Ffmpeg, src: &Path, out: &Path, start: f64, dur: f64, recorded: &str) {
     let status = tokio::process::Command::new(&ff.ffmpeg)
         .args([
             "-y",
@@ -67,7 +67,7 @@ async fn cut(ff: &Ffmpeg, src: &Path, out: &Path, start: f64, dur: f64) {
             "yuv420p",
             "-an",
         ])
-        .args(["-metadata", "creation_time=2027-07-14T01:10:00.000000Z"])
+        .args(["-metadata", &format!("creation_time={recorded}")])
         .arg(out)
         .status()
         .await
@@ -163,8 +163,24 @@ async fn definition_of_completion() {
     // 3. Import underwater video (two files: the two halves of the clip).
     let clip_a = tmp.path().join("DIVE_A_GX010001.mp4");
     let clip_b = tmp.path().join("DIVE_B_GX010002.mp4");
-    cut(&ff, &fixture, &clip_a, 0.0, 9.0).await;
-    cut(&ff, &fixture, &clip_b, 9.0, 9.8).await;
+    cut(
+        &ff,
+        &fixture,
+        &clip_a,
+        0.0,
+        9.0,
+        "2027-07-14T01:10:00.000000Z",
+    )
+    .await;
+    cut(
+        &ff,
+        &fixture,
+        &clip_b,
+        9.0,
+        9.8,
+        "2028-01-14T01:10:00.000000Z",
+    )
+    .await;
     let mut assets = Vec::new();
     for (dive, clip) in [(&dive_a, &clip_a), (&dive_b, &clip_b)] {
         let (summary, json_probe) = ff.probe(clip).await.unwrap();
@@ -317,14 +333,21 @@ async fn definition_of_completion() {
 
     // 14. Assign a reef observation to a monitoring plot. Prefer a coral detection; otherwise
     //     use the first encounter and record that coral was not detected in this clip.
-    let pick = |list: &[arepo::Encounter]| {
-        list.iter()
-            .find(|e| e.kind == "REEF_FEATURE")
-            .cloned()
-            .unwrap_or_else(|| list[0].clone())
+    // Animals are refused as reef observations; when the detector found no reef feature in
+    // this clip, reclassify explicitly (a recorded user action) to exercise the reef pipeline.
+    let animal = enc_a.iter().find(|e| e.kind != "REEF_FEATURE").cloned();
+    let coral_detected = enc_a.iter().any(|e| e.kind == "REEF_FEATURE")
+        && enc_b.iter().any(|e| e.kind == "REEF_FEATURE");
+    let pick = |list: &[arepo::Encounter]| match list.iter().find(|e| e.kind == "REEF_FEATURE") {
+        Some(e) => e.clone(),
+        None => crate::analysis::reclassify_encounter(
+            &db,
+            &list[0].id,
+            "REEF_FEATURE",
+            Some("e2e: exercising the reef pipeline; no coral detected in this clip"),
+        )
+        .unwrap(),
     };
-    let (reef_a, reef_b) = (pick(&enc_a), pick(&enc_b));
-    let coral_detected = reef_a.kind == "REEF_FEATURE" && reef_b.kind == "REEF_FEATURE";
     let site = rrepo::create_site(
         &db,
         json!({"name": "Chesterfield demo site", "latitude": -19.9, "longitude": 158.6}),
@@ -337,6 +360,27 @@ async fn definition_of_completion() {
         serde_json::Map::from_iter([("site_id".to_string(), json!(site.id))]),
     )
     .unwrap();
+    if let Some(a) = &animal {
+        let refused = reef::observe_encounter(
+            &db,
+            &NewObservationRequest {
+                encounter_id: a.id.clone(),
+                project_id: project.id.clone(),
+                plot_id: Some(plot.id.clone()),
+                survey_id: None,
+                depth_m: None,
+                condition: None,
+                coverage_note: None,
+                notes: None,
+                landmarks: None,
+            },
+        );
+        assert!(
+            refused.is_err(),
+            "animal sightings must not become reef observations"
+        );
+    }
+    let (reef_a, reef_b) = (pick(&enc_a), pick(&enc_b));
     let observe = |e: &arepo::Encounter| {
         reef::observe_encounter(
             &db,
@@ -372,7 +416,7 @@ async fn definition_of_completion() {
     step(
         "14_observation",
         json!({ "plot": plot.code, "entity": entity.code, "depth_m": obs_a.depth_m,
-        "coral_detected_in_clip": coral_detected, "encounter_kind_used": reef_a.kind }),
+        "coral_detected_in_clip": coral_detected, "reclassified_by_user": !coral_detected, "animal_refused": animal.is_some() }),
     );
 
     // 15. Candidate matches for the later survey (three methods, component scores).
