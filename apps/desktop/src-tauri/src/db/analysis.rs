@@ -366,7 +366,6 @@ pub fn encounters_for_dive(db: &Db, dive_id: &str) -> AppResult<Vec<Encounter>> 
 }
 
 /// All non-deleted encounters (for the passport and dive summaries).
-#[allow(dead_code)]
 pub fn all_encounters(db: &Db) -> AppResult<Vec<Encounter>> {
     let rows: Vec<Encounter> = {
         let conn = db.lock();

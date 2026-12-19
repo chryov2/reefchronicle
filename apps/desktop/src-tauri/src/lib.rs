@@ -4,8 +4,10 @@ mod db;
 mod error;
 mod jobs;
 mod media;
+mod passport;
 mod paths;
 mod state;
+mod taxonomy;
 mod telemetry;
 mod worker;
 mod worker_manager;
@@ -184,6 +186,16 @@ pub fn run() {
             commands::analysis::delete_encounter,
             commands::analysis::get_detection_categories,
             commands::analysis::set_detection_categories,
+            commands::taxonomy::resolve_taxon,
+            commands::taxonomy::taxon_profile,
+            commands::taxonomy::biology_for_name,
+            commands::taxonomy::search_taxa,
+            commands::taxonomy::list_taxa,
+            commands::taxonomy::bucket_list,
+            commands::taxonomy::bucket_add,
+            commands::taxonomy::bucket_achieve,
+            commands::taxonomy::bucket_remove,
+            commands::passport::passport,
         ])
         .build(tauri::generate_context!())
         .expect("error while building ReefChronicle desktop")

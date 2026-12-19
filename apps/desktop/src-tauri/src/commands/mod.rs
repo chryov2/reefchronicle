@@ -6,6 +6,8 @@ pub mod dives;
 pub mod jobs;
 pub mod library;
 pub mod media;
+pub mod passport;
+pub mod taxonomy;
 pub mod telemetry;
 
 use std::path::Path;
