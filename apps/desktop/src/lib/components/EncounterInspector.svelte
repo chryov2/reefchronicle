@@ -10,6 +10,7 @@
 	import { encounters } from '$lib/state/encounters.svelte';
 	import { ui } from '$lib/state/ui.svelte';
 	import Icon from './Icon.svelte';
+	import BiologyPanel from './BiologyPanel.svelte';
 
 	let { encounter, onseek }: { encounter: Encounter; onseek?: (t: number) => void } = $props();
 
@@ -266,6 +267,10 @@
 			<input type="checkbox" bind:checked={expertMode} /> I am reviewing as a marine expert
 		</label>
 	</section>
+
+	{#if ident && encounter.verification_state !== 'REJECTED'}
+		<BiologyPanel name={ident.display_name} aphiaId={ident.aphia_id} />
+	{/if}
 
 	<section>
 		<h4>Marine Life Passport</h4>

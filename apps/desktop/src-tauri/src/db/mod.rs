@@ -6,6 +6,7 @@ pub mod jobs;
 pub mod media;
 pub mod models;
 pub mod provenance;
+pub mod reef;
 pub mod settings;
 pub mod taxa;
 pub mod telemetry;
@@ -32,6 +33,7 @@ const MIGRATIONS: &[(&str, &str)] = &[
         "0004_taxonomy_passport",
         include_str!("migrations/0004_taxonomy_passport.sql"),
     ),
+    ("0005_reef", include_str!("migrations/0005_reef.sql")),
 ];
 
 #[derive(Clone)]
@@ -137,7 +139,8 @@ mod tests {
                 "0001_init",
                 "0002_telemetry",
                 "0003_analysis",
-                "0004_taxonomy_passport"
+                "0004_taxonomy_passport",
+                "0005_reef"
             ]
         );
         db.migrate().unwrap();

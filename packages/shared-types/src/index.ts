@@ -620,3 +620,5 @@ export function formatFps(num: number | null, den: number | null): string | null
 	const fps = num / den;
 	return Number.isInteger(fps) ? `${fps}` : fps.toFixed(2);
 }
+
+export * from './biology';

@@ -7,6 +7,7 @@
 	const nav = [
 		{ href: '/dives', label: 'Dives', icon: 'dive' as const },
 		{ href: '/media', label: 'All media', icon: 'film' as const },
+		{ href: '/passport', label: 'Passport', icon: 'passport' as const },
 		{ href: '/jobs', label: 'Processing', icon: 'jobs' as const },
 		{ href: '/settings', label: 'Settings', icon: 'settings' as const }
 	];

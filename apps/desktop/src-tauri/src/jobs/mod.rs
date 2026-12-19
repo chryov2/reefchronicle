@@ -4,6 +4,7 @@
 //! the app starts. Progress is pushed to the frontend as `job:update` events.
 
 pub mod ingest;
+pub mod reef_jobs;
 pub mod worker_jobs;
 
 use std::collections::HashMap;

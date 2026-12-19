@@ -6,6 +6,7 @@ mod jobs;
 mod media;
 mod passport;
 mod paths;
+mod reef;
 mod state;
 mod taxonomy;
 mod telemetry;
@@ -74,6 +75,12 @@ fn init_state(app: &tauri::AppHandle) -> Result<AppState, String> {
     ] {
         manager.register(kind, worker_runner.clone());
     }
+    manager.register(
+        jobs::reef_jobs::KIND,
+        Arc::new(jobs::reef_jobs::ReefMatchRunner {
+            worker: worker.clone(),
+        }),
+    );
     manager.register(
         jobs::ingest::KIND,
         Arc::new(jobs::ingest::IngestRunner {
@@ -196,6 +203,40 @@ pub fn run() {
             commands::taxonomy::bucket_achieve,
             commands::taxonomy::bucket_remove,
             commands::passport::passport,
+            commands::reef::list_projects,
+            commands::reef::get_project,
+            commands::reef::create_project,
+            commands::reef::update_project,
+            commands::reef::delete_project,
+            commands::reef::project_impact,
+            commands::reef::list_sites,
+            commands::reef::create_site,
+            commands::reef::update_site,
+            commands::reef::delete_site,
+            commands::reef::list_plots,
+            commands::reef::create_plot,
+            commands::reef::update_plot,
+            commands::reef::delete_plot,
+            commands::reef::list_surveys,
+            commands::reef::create_survey,
+            commands::reef::update_survey,
+            commands::reef::list_reef_entities,
+            commands::reef::get_reef_entity,
+            commands::reef::create_reef_entity,
+            commands::reef::update_reef_entity,
+            commands::reef::reef_entity_history,
+            commands::reef::observe_encounter,
+            commands::reef::observation_for_encounter,
+            commands::reef::update_observation,
+            commands::reef::delete_observation,
+            commands::reef::list_observations,
+            commands::reef::find_matches,
+            commands::reef::match_proposals,
+            commands::reef::unverified_match_proposals,
+            commands::reef::decide_match,
+            commands::reef::offer_contributions,
+            commands::reef::list_contributions,
+            commands::reef::respond_to_contribution,
         ])
         .build(tauri::generate_context!())
         .expect("error while building ReefChronicle desktop")

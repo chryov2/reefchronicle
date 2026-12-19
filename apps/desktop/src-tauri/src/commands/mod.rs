@@ -7,6 +7,7 @@ pub mod jobs;
 pub mod library;
 pub mod media;
 pub mod passport;
+pub mod reef;
 pub mod taxonomy;
 pub mod telemetry;
 
