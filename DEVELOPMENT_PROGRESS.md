@@ -19,24 +19,24 @@ Last updated: 2026-12-19 (session 1, stopped at the usage limit mid-Phase 2).
 
 ## Phase status
 
-| Phase | Scope                                                     | Status                                                                                       |
-| ----- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
-| 0     | Repository foundation                                     | ✅ verified, commit `7e21e77`                                                                |
-| 1     | SQLite, media library, ingestion, playback                | ✅ done, commit `4deb9ee` (Rust 31 tests, UI built; see "Verification gaps")                 |
-| 2     | Camera metadata, dive log, telemetry                      | 🔄 backend done (crate + host wiring + 3 tests); UI components written but **not yet wired** |
-| 3     | Worker lifecycle, jobs, adapters                          | 🔄 delegated to a subagent (services/ai-worker), **uncommitted work in progress on disk**    |
-| 4     | Real detection, segmentation, tracking                    | 🔄 same subagent (was verifying real inference on MPS when the session stopped)              |
-| 5     | Interactive player and encounter timeline                 | ⏳ player + filmstrip timeline exist; overlays/encounters pending                            |
-| 6     | Taxonomy and biological knowledge                         | ⏳ classifier adapters in the worker subagent's scope; WoRMS/OBIS providers in Go agent scope |
-| 7     | Species passport                                          | ⏳                                                                                           |
-| 8     | Projects, sites, plots, persistent entities               | ⏳ server entities in Go agent scope; desktop side pending                                   |
-| 9     | Cross-dive matching, longitudinal comparison              | ⏳ ReIdentifier in worker scope; UI pending                                                  |
-| 10    | Go backend, auth, PostGIS, object storage                 | 🔄 delegated to a subagent (services/api), **uncommitted work in progress on disk**          |
-| 11    | Sync, privacy, permissions, provenance                    | ⏳ server side in Go agent scope; desktop sync client pending                                |
-| 12    | Web application                                           | ⏳                                                                                           |
-| 13    | Mobile companion                                          | ⏳                                                                                           |
-| 14    | Integration, performance, accessibility, security         | ⏳                                                                                           |
-| 15    | Docs, demo dataset, scientific validation                 | ⏳                                                                                           |
+| Phase | Scope                                             | Status                                                                                        |
+| ----- | ------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| 0     | Repository foundation                             | ✅ verified, commit `7e21e77`                                                                 |
+| 1     | SQLite, media library, ingestion, playback        | ✅ done, commit `4deb9ee` (Rust 31 tests, UI built; see "Verification gaps")                  |
+| 2     | Camera metadata, dive log, telemetry              | 🔄 backend done (crate + host wiring + 3 tests); UI components written but **not yet wired**  |
+| 3     | Worker lifecycle, jobs, adapters                  | 🔄 delegated to a subagent (services/ai-worker), **uncommitted work in progress on disk**     |
+| 4     | Real detection, segmentation, tracking            | 🔄 same subagent (was verifying real inference on MPS when the session stopped)               |
+| 5     | Interactive player and encounter timeline         | ⏳ player + filmstrip timeline exist; overlays/encounters pending                             |
+| 6     | Taxonomy and biological knowledge                 | ⏳ classifier adapters in the worker subagent's scope; WoRMS/OBIS providers in Go agent scope |
+| 7     | Species passport                                  | ⏳                                                                                            |
+| 8     | Projects, sites, plots, persistent entities       | ⏳ server entities in Go agent scope; desktop side pending                                    |
+| 9     | Cross-dive matching, longitudinal comparison      | ⏳ ReIdentifier in worker scope; UI pending                                                   |
+| 10    | Go backend, auth, PostGIS, object storage         | 🔄 delegated to a subagent (services/api), **uncommitted work in progress on disk**           |
+| 11    | Sync, privacy, permissions, provenance            | ⏳ server side in Go agent scope; desktop sync client pending                                 |
+| 12    | Web application                                   | ⏳                                                                                            |
+| 13    | Mobile companion                                  | ⏳                                                                                            |
+| 14    | Integration, performance, accessibility, security | ⏳                                                                                            |
+| 15    | Docs, demo dataset, scientific validation         | ⏳                                                                                            |
 
 ## What exists and works (verified by running it)
 
@@ -82,24 +82,24 @@ Last updated: 2026-12-19 (session 1, stopped at the usage limit mid-Phase 2).
      (`import TelemetryPanel from '$lib/components/TelemetryPanel.svelte'`).
    - `apps/desktop/src/routes/media/[id]/+page.svelte`: load `mediaTelemetry(id)` in the
      `$effect`, keep `profiles` in state, render `<DepthProfile {profiles} duration={…}
-     {currentTime} onseek={(t) => player?.seek(t)} onoffset={async (s, o) => {
-     await setTelemetryAlignment(id, s, o); profiles = await mediaTelemetry(id); }}
-     onsuggest={(s) => suggestTelemetryAlignment(id, s)} />` under the `<Timeline>`, replacing
+{currentTime} onseek={(t) => player?.seek(t)} onoffset={async (s, o) => {
+await setTelemetryAlignment(id, s, o); profiles = await mediaTelemetry(id); }}
+onsuggest={(s) => suggestTelemetryAlignment(id, s)} />` under the `<Timeline>`, replacing
      the placeholder text; show depth/temp in the player status chip.
 2. Run `pnpm check && pnpm --filter @reefchronicle/desktop lint && cargo test
-   --manifest-path apps/desktop/src-tauri/Cargo.toml`, commit Phase 2, update this file.
+--manifest-path apps/desktop/src-tauri/Cargo.toml`, commit Phase 2, update this file.
 3. **Collect subagent output.** Two forks were still running when the session stopped:
    - Python worker (`services/ai-worker/**`, `docs/ai/models.md`): protocol v1 jobs/events,
      adapters (mock + Grounding DINO/OWLv2, SAM 2.1, DINOv2, BioCLIP/CLIP, ReIdentifier),
      `uv sync --extra ml`, real-inference verification on MPS. Check `git status
-     services/ai-worker`, run `uv run --directory services/ai-worker pytest` and `ruff check`,
+services/ai-worker`, run `uv run --directory services/ai-worker pytest` and `ruff check`,
      read its README, then commit.
    - Go backend (`services/api/**`, `infra/docker`, `packages/api-client/src/schema.d.ts`,
      `docs/api`, `docs/adr/0011-dev-oidc-issuer.md`, `.env.example` additions): migrations,
      modules, dev OIDC issuer, authz, sync, S3 pre-signed URLs, seed, tests. Check `git status
-     services/api`, run `go -C services/api test -race ./...` (integration tests need
+services/api`, run `go -C services/api test -race ./...` (integration tests need
      `TEST_DATABASE_URL`, infra via `pnpm dev:infra`), `pnpm generate:api`, then commit.
-   Neither agent runs git; anything they produced is uncommitted on disk.
+     Neither agent runs git; anything they produced is uncommitted on disk.
 4. Phase 3 host side: replace `worker.rs` one-shot health with a long-lived `WorkerManager`
    (spawn once, request/response map, forward `job.*` events to `JobManager` records, job
    workspaces under `<library>/jobs/<job_id>`), plus commands `analyze_media`,
