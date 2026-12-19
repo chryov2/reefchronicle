@@ -73,7 +73,19 @@ app use **Sync & sharing → Sign in**; on the web use **Log in**.
    and analysis results upload. The original video never does.
 8. See the shared dive on the web app (`/dives?mine=1`) and in the mobile app (Log tab).
 
-## 5. Tests
+## 5. Release build (desktop installer)
+
+```sh
+pnpm build:desktop-app    # packages the worker, then `tauri build` → .app/.dmg (unsigned)
+```
+
+The installer carries `uv` and the worker wheel with hash-pinned requirements (ADR 0015), but no
+Python or PyTorch. On first use, open **Settings → AI worker → Set up**: Python and the worker
+download once (about 100 MB) into the library folder. **Set up with AI runtime** adds PyTorch
+and the model libraries (several GB). Models are then installed from the same panel.
+`REEFCHRONICLE_WORKER_CMD` still overrides the worker command.
+
+## 6. Tests
 
 ```sh
 pnpm lint && pnpm check && pnpm test     # JS/TS, Go, Python, Rust unit tests
@@ -87,7 +99,7 @@ pnpm test:e2e:desktop                    # full definition-of-completion run: re
                                          # uv run --directory services/ai-worker python scripts/fetch_real_fixtures.py)
 ```
 
-## 6. Scientific validation
+## 7. Scientific validation
 
 ```sh
 pnpm validate synthetic /tmp/rc-demo/dataset.json      # SYNTHETIC data: tests the software only
@@ -99,7 +111,7 @@ Real datasets come from **Research → Export from my reef observations** in the
 (only human-confirmed entity links) or from your own CSV/JSON; see
 [the module docstring](../../services/ai-worker/src/reefchronicle_worker/validation.py).
 
-## 7. Ports
+## 8. Ports
 
 | Service            | Port        |
 | ------------------ | ----------- |

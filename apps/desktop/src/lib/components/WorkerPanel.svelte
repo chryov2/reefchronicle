@@ -29,6 +29,40 @@
 	>({});
 	let error = $state<string | null>(null);
 	let loading = $state(false);
+	let bundle = $state<api.WorkerBundleStatus | null>(null);
+
+	async function refreshBundle() {
+		bundle = await api.workerBundleStatus().catch(() => null);
+	}
+	void refreshBundle();
+
+	const setupJob = $derived(jobs.active.find((j) => j.kind === 'worker_setup'));
+	let wasSettingUp = false;
+	$effect(() => {
+		// When a setup finishes, restart the worker on the new environment and re-read state.
+		const running = !!setupJob;
+		if (wasSettingUp && !running) {
+			void refreshBundle()
+				.then(() => api.workerRestart().catch(() => null))
+				.then(refresh);
+		}
+		wasSettingUp = running;
+	});
+
+	async function setup(ml: boolean) {
+		try {
+			await api.workerSetup(ml);
+			ui.toast(
+				'info',
+				ml ? 'Installing the AI runtime' : 'Setting up the AI worker',
+				ml
+					? 'PyTorch and model libraries download once (several GB) into the library folder.'
+					: 'Python and the worker download once (about 100 MB) into the library folder.'
+			);
+		} catch (e) {
+			ui.error(e, 'Could not start setup');
+		}
+	}
 
 	async function refresh() {
 		loading = true;
@@ -97,6 +131,51 @@
 </script>
 
 <div class="stack">
+	{#if bundle?.bundled}
+		<div class="bundle">
+			<h4>Packaged worker</h4>
+			{#if setupJob}
+				<p class="small">
+					<span class="spinner"></span>
+					{setupJob.message ?? 'Setting up…'} ({Math.round(setupJob.progress * 100)}%)
+				</p>
+			{:else if !bundle.installed}
+				<p class="muted small">
+					Local AI needs a one-time setup: Python and the worker are downloaded into
+					<span class="mono">{bundle.env_dir}</span>. Nothing is installed elsewhere on
+					your computer.
+				</p>
+				<div class="row">
+					<button class="btn btn-sm btn-primary" onclick={() => setup(false)}
+						>Set up</button
+					>
+					<button class="btn btn-sm" onclick={() => setup(true)}
+						>Set up with AI runtime (several GB)</button
+					>
+				</div>
+			{:else}
+				<p class="small">
+					Installed {bundle.installed_version ?? ''}{bundle.ml_installed
+						? ' with the AI runtime'
+						: ' (mock and OpenCV adapters only)'}.
+				</p>
+				<div class="row">
+					{#if !bundle.ml_installed}
+						<button class="btn btn-sm btn-primary" onclick={() => setup(true)}
+							>Install AI runtime (several GB)</button
+						>
+					{/if}
+					{#if bundle.update_available}
+						<button
+							class="btn btn-sm"
+							onclick={() => setup(bundle?.ml_installed ?? false)}
+							>Update to {bundle.bundled_version}</button
+						>
+					{/if}
+				</div>
+			{/if}
+		</div>
+	{/if}
 	<div class="row">
 		<button class="btn btn-sm" onclick={refresh} disabled={loading}>
 			{#if loading}<span class="spinner"></span>{:else}<Icon name="refresh" size={12} />{/if}
@@ -131,7 +210,9 @@
 			<dd>
 				{hardware?.torch_installed
 					? `${hardware.torch_version}`
-					: 'not installed — run `uv sync --extra ml` in services/ai-worker'}
+					: bundle?.bundled
+						? 'not installed — use “Install AI runtime” above'
+						: 'not installed — run `uv sync --extra ml` in services/ai-worker'}
 			</dd>
 			<dt>Adapters</dt>
 			<dd>
@@ -204,6 +285,18 @@
 </div>
 
 <style>
+	.bundle {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-2);
+		padding: var(--space-3);
+		border: 1px solid var(--border);
+		border-radius: var(--radius-md);
+		background: var(--bg-sunken);
+	}
+	.bundle h4 {
+		margin: 0;
+	}
 	.small {
 		font-size: var(--text-sm);
 	}

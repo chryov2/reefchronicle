@@ -27,6 +27,7 @@ pnpm check                   # svelte-check / tsc
 pnpm test                    # vitest, go test -race, pytest, cargo test
 pnpm test:worker-bridge      # Rust ↔ Python round-trip
 pnpm build
+pnpm build:desktop-app       # packaged worker (uv sidecar, ADR 0015) + tauri build → .app/.dmg
 pnpm generate:api            # after editing services/api/openapi.yaml
 pnpm format
 ```
@@ -67,5 +68,7 @@ Scoped: `pnpm --filter @reefchronicle/<web|desktop|mobile> <script>`; `go -C ser
 - Still out of scope (future versions): 3D/SLAM, COLMAP, acoustic/DVL positioning, calibrated growth, custom model training, Redis, external queues, Kubernetes, microservices, cloud AI.
 - The worker venv may hold the optional `ml` extra: use `uv run --no-sync` so it is not uninstalled.
 - Desktop SQLite migrations live in `apps/desktop/src-tauri/src/db/migrations` (append only); API migrations in `services/api/migrations`.
+- Packaging: `tauri.bundle.conf.json` (sidecar + resources) is merged only by `build:desktop-app`;
+  keep it out of `tauri.conf.json` or `cargo test` will demand the sidecar binary.
 - Ignored Rust tests need extra setup: worker round trips need `uv`; `live_sync` needs the API on :8080; `definition_of_completion` needs real models, network and the API.
 - Record significant decisions as ADRs in `docs/adr/`.

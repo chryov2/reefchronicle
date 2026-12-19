@@ -135,8 +135,12 @@ run on a device against this dive.
 - **Google Drive** is implemented and tested against a fake Drive server only (no OAuth client).
 - **CUDA** code paths were not run (no NVIDIA hardware).
 - **GPMF positive path**: no real GoPro file with telemetry was available.
-- **Release packaging**: the worker is not bundled as a Tauri sidecar; release builds need
-  `REEFCHRONICLE_WORKER_CMD`. `pnpm build:desktop-app` was not run.
+- **Release packaging** (ADR 0015): `pnpm build:desktop-app` builds an unsigned
+  `ReefChronicle.app` (51 MB) and DMG (22 MB) carrying a `uv` sidecar and the worker wheel.
+  Verified: setup using the built app's own `uv` and resources (base install plus health check),
+  the hash-pinned ML runtime install (`import torch`), and the release app launching against a
+  fresh library. Not verified: clicking **Set up** in the running release app, code signing and
+  notarization, Windows/Linux bundles, CUDA wheels.
 - Pulled changes are merged (others' reviews appended; server edits to own records
   fast-forwarded when nothing local is pending; others' reef entities shown read-only). Others'
   reef entities are not editable on the desktop. Sync does not delete remote data when a dive is
@@ -175,6 +179,6 @@ the Rust host, 0013 offline-first sync, 0014 default model adapters. Other notes
    passport, reef observation, sync), fixing any UX issues found.
 2. Obtain coral footage (two dates, same plot) and verify coral detection prompts; tune
    `detection_threshold` and categories if needed.
-3. Package the worker as a Tauri sidecar with a relocatable Python env; run
-   `pnpm build:desktop-app`.
+3. Click through **Settings → AI worker → Set up** in the release app; add code signing and
+   notarization before distributing.
 4. Run the mobile app on iOS/Android development builds against the API.

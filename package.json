@@ -31,7 +31,7 @@
 		"test:rust": "sh infra/scripts/ensure-desktop-frontend.sh && cargo test --workspace --manifest-path apps/desktop/src-tauri/Cargo.toml",
 		"test:worker-bridge": "sh infra/scripts/ensure-desktop-frontend.sh && cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml -- --ignored health_round_trip long_lived_worker analyze_video_end_to_end reef_match_end_to_end",
 		"build": "pnpm --filter @reefchronicle/web --filter @reefchronicle/desktop build && go -C services/api build -o bin/api ./cmd/api",
-		"build:desktop-app": "pnpm --filter @reefchronicle/desktop tauri build",
+		"build:desktop-app": "sh infra/scripts/package-worker.sh && pnpm --filter @reefchronicle/desktop tauri build --config src-tauri/tauri.bundle.conf.json",
 		"dev:stack": "sh infra/scripts/dev-stack.sh",
 		"test:e2e:web": "pnpm --filter @reefchronicle/web test:e2e",
 		"test:api-integration": "sh infra/scripts/api-integration-test.sh",

@@ -71,19 +71,20 @@ pub struct WorkerCommand {
 }
 
 impl WorkerCommand {
-    /// `REEFCHRONICLE_WORKER_CMD` (whitespace-separated, no shell quoting) takes precedence.
-    /// Debug builds fall back to running the in-repo worker through `uv`.
-    /// Release builds require the variable until the worker is packaged as a sidecar.
+    /// `REEFCHRONICLE_WORKER_CMD` (whitespace-separated, no shell quoting) takes precedence,
+    /// then the packaged worker once set up (`worker_bundle`). Debug builds fall back to
+    /// running the in-repo worker through `uv`.
     pub fn from_env() -> Result<Self, String> {
         if let Ok(raw) = std::env::var(WORKER_CMD_ENV) {
             return Self::parse(&raw);
         }
+        if let Some(cmd) = crate::worker_bundle::layout().and_then(|l| l.installed_command()) {
+            return Ok(cmd);
+        }
         if cfg!(debug_assertions) {
             return Ok(Self::dev_default());
         }
-        Err(format!(
-            "{WORKER_CMD_ENV} is not set; bundled worker packaging is not implemented yet"
-        ))
+        Err("The AI worker is not set up yet. Open Settings → AI worker and choose Set up.".into())
     }
 
     pub fn parse(raw: &str) -> Result<Self, String> {
@@ -274,6 +275,6 @@ mod tests {
         let health = health(&WorkerCommand::dev_default()).await.unwrap();
         assert_eq!(health.status, "ok");
         assert_eq!(health.protocol_version, PROTOCOL_VERSION);
-        assert!(health.mock);
+        // `mock` depends on whether this machine has the ML extra and models installed.
     }
 }

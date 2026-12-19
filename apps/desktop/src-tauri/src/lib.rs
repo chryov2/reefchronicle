@@ -15,6 +15,7 @@ mod sync;
 mod taxonomy;
 mod telemetry;
 mod worker;
+mod worker_bundle;
 mod worker_manager;
 
 use std::sync::Arc;
@@ -43,6 +44,34 @@ async fn worker_health() -> Result<worker::Health, String> {
     worker::health(&command).await
 }
 
+/// Whether this build carries the packaged AI worker and whether it is set up.
+#[tauri::command]
+fn worker_bundle_status() -> Option<worker_bundle::BundleStatus> {
+    worker_bundle::layout().map(|l| l.status())
+}
+
+/// Starts the `worker_setup` job (explicit user action; downloads Python and dependencies).
+#[tauri::command]
+fn worker_setup(
+    state: tauri::State<'_, AppState>,
+    ml: bool,
+) -> Result<db::models::Job, error::AppError> {
+    if state
+        .jobs
+        .has_active_for("WORKER", "bundle", worker_bundle::SETUP_KIND)
+    {
+        return Err(error::AppError::Conflict(
+            "AI worker setup is already running".into(),
+        ));
+    }
+    state.jobs.enqueue(
+        worker_bundle::SETUP_KIND,
+        Some("WORKER"),
+        Some("bundle"),
+        serde_json::json!({ "ml": ml }),
+    )
+}
+
 fn init_state(app: &tauri::AppHandle) -> Result<AppState, String> {
     let app_data = app.path().app_data_dir().ok();
     let paths = LibraryPaths::resolve(app_data)?;
@@ -50,6 +79,7 @@ fn init_state(app: &tauri::AppHandle) -> Result<AppState, String> {
         .ensure()
         .map_err(|e| format!("library dir {}: {e}", paths.root.display()))?;
     let db = db::Db::open(&paths.db_path()).map_err(|e| e.to_string())?;
+    worker_bundle::init(app.path().resource_dir().ok(), &paths.root);
     log::info!("library at {}", paths.root.display());
 
     let handle = app.clone();
@@ -89,6 +119,10 @@ fn init_state(app: &tauri::AppHandle) -> Result<AppState, String> {
     manager.register(
         jobs::gdrive_jobs::KIND,
         Arc::new(jobs::gdrive_jobs::GdriveImportRunner { app: app.clone() }),
+    );
+    manager.register(
+        worker_bundle::SETUP_KIND,
+        Arc::new(worker_bundle::SetupRunner),
     );
     manager.register(
         jobs::ingest::KIND,
@@ -142,6 +176,8 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             worker_health,
+            worker_bundle_status,
+            worker_setup,
             commands::library::library_info,
             commands::library::relocate_ffmpeg,
             commands::library::scan_folder,

@@ -2,3 +2,7 @@
 # will have compiled files and executables
 /target/
 /gen/schemas
+
+# Packaged AI worker (infra/scripts/package-worker.sh)
+/resources/worker/
+/binaries/

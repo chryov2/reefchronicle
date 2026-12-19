@@ -74,6 +74,7 @@ Docs: [product requirements](docs/product/requirements.md) ·
 | `pnpm dev:desktop`          | Tauri desktop app                                                |
 | `pnpm dev:web`              | Web app on :5173                                                 |
 | `pnpm dev:mobile`           | Expo dev server                                                  |
+| `pnpm build:desktop-app`    | Desktop installer with the packaged AI worker (unsigned)         |
 | `pnpm lint` / `pnpm check`  | Prettier, ESLint, gofmt/vet, ruff, rustfmt/clippy / type checks  |
 | `pnpm test`                 | Vitest, Go, pytest, cargo unit tests                             |
 | `pnpm test:worker-bridge`   | Rust ↔ Python worker round trips with mock adapters              |

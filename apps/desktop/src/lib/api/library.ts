@@ -176,3 +176,16 @@ export function playbackSource(asset: MediaAsset): { url: string | null; isProxy
 	if (asset.file_status === 'MISSING') return { url: null, isProxy: false };
 	return { url: fileUrl(asset.original_path), isProxy: false };
 }
+
+export interface WorkerBundleStatus {
+	bundled: boolean;
+	installed: boolean;
+	ml_installed: boolean;
+	update_available: boolean;
+	bundled_version: string | null;
+	installed_version: string | null;
+	env_dir: string;
+}
+/** Null when the app was not built with the packaged worker (development builds). */
+export const workerBundleStatus = () => call<WorkerBundleStatus | null>('worker_bundle_status');
+export const workerSetup = (ml: boolean) => call<Job>('worker_setup', { ml });
