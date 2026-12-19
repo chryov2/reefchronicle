@@ -1,0 +1,14 @@
+packages:
+  - apps/*
+  - packages/*
+
+# pnpm enforces a minimum release age for new versions (supply-chain policy).
+# Do not add minimumReleaseAgeExclude entries; wait for versions to mature instead.
+
+engineStrict: true
+
+peerDependencyRules:
+  allowedVersions:
+    # openapi-typescript 7.x declares typescript ^5 but generates correctly with TS 6
+    # (verified by the api-client drift check in CI).
+    openapi-typescript>typescript: '6'

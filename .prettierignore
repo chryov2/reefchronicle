@@ -1,0 +1,19 @@
+# Lockfiles
+pnpm-lock.yaml
+uv.lock
+
+# Generated / build output (also covered by .gitignore)
+.svelte-kit/
+build/
+dist/
+target/
+apps/desktop/src-tauri/gen/
+apps/mobile/.expo/
+packages/api-client/src/schema.d.ts
+
+# Static assets
+apps/*/static/
+
+# Non-JS services are formatted by their own toolchains (gofmt, ruff, rustfmt)
+services/ai-worker/
+services/api/**/*.go

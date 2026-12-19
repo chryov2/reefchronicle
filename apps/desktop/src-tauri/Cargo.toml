@@ -1,0 +1,25 @@
+[package]
+name = "reefchronicle-desktop"
+version = "0.1.0"
+description = "ReefChronicle desktop host: local video/AI processing orchestrator"
+edition = "2024"
+rust-version = "1.90"
+publish = false
+
+[lib]
+name = "reefchronicle_desktop_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2.7.4", features = [] }
+
+[dependencies]
+serde_json = "1.0"
+serde = { version = "1.0", features = ["derive"] }
+log = "0.4"
+tauri = { version = "2.12.5", features = [] }
+tauri-plugin-log = "2"
+tokio = { version = "1", features = ["process", "io-util", "time", "macros"] }
+
+[dev-dependencies]
+tokio = { version = "1", features = ["rt-multi-thread"] }

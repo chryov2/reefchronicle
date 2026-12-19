@@ -1,0 +1,88 @@
+openapi: 3.1.0
+info:
+  title: ReefChronicle API
+  version: 0.1.0
+  description: |
+    Shared backend for metadata synchronization, organizations, conservation projects,
+    derived observations, shared content, taxonomy caching and collaboration.
+
+    This API never accepts or processes video for AI analysis. Heavy processing runs
+    locally on the desktop. Original video stays local by default.
+
+    This file is the source of truth for the HTTP contract. TypeScript types in
+    packages/api-client are generated from it (`pnpm generate:api`).
+servers:
+  - url: http://localhost:8080
+    description: Local development
+tags:
+  - name: ops
+    description: Operational probes
+paths:
+  /health:
+    get:
+      operationId: getHealth
+      summary: Liveness probe
+      description: Always succeeds while the process is serving. Does not check dependencies.
+      tags: [ops]
+      security: []
+      responses:
+        '200':
+          description: The API process is alive.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+  /ready:
+    get:
+      operationId: getReadiness
+      summary: Readiness probe
+      description: Reports whether dependencies (PostgreSQL) are reachable.
+      tags: [ops]
+      security: []
+      responses:
+        '200':
+          description: Ready to serve traffic.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Readiness'
+        '503':
+          description: Not ready; see `checks`.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Readiness'
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: |
+        Access token issued by the configured OAuth2/OIDC provider (authorization code
+        flow with PKCE for web, desktop and mobile clients). Validated server-side against
+        OIDC_ISSUER_URL and OIDC_AUDIENCE. Not enforced in Phase 0.
+  schemas:
+    Health:
+      type: object
+      required: [status, version]
+      properties:
+        status:
+          type: string
+          const: ok
+        version:
+          type: string
+          description: Build version of the API binary.
+    Readiness:
+      type: object
+      required: [status, checks]
+      properties:
+        status:
+          type: string
+          enum: [ready, not_ready]
+        checks:
+          type: object
+          description: Per-dependency status.
+          additionalProperties:
+            type: string
+            enum: [ok, unavailable, not_configured]

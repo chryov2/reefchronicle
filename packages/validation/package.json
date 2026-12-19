@@ -1,0 +1,22 @@
+{
+	"name": "@reefchronicle/validation",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"description": "Runtime validation (zod) for data crossing trust boundaries.",
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"scripts": {
+		"check": "tsc --noEmit",
+		"test": "vitest --run"
+	},
+	"dependencies": {
+		"@reefchronicle/shared-types": "workspace:*",
+		"zod": "^4.6.7"
+	},
+	"devDependencies": {
+		"typescript": "~6.0.3",
+		"vitest": "^5.1.0"
+	}
+}

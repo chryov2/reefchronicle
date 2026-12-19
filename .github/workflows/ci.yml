@@ -1,0 +1,151 @@
+# CI never downloads AI models or checkpoints: the worker has no model dependencies,
+# and future model-backed tests must be opt-in and excluded from this workflow.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  js:
+    name: JS/TS lint, typecheck, test, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Generated API client matches openapi.yaml
+        run: |
+          pnpm generate:api
+          git diff --exit-code -- packages/api-client/src/schema.d.ts
+      - run: pnpm lint:js
+      - run: pnpm check
+      - run: pnpm test:js
+      - name: Build web and desktop frontend
+        run: pnpm --filter @reefchronicle/web --filter @reefchronicle/desktop build
+
+  mobile:
+    name: Mobile (Expo) validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Dependencies match the Expo SDK
+        run: pnpm --filter @reefchronicle/mobile deps:check
+      - name: Bundle JS for iOS and Android (no native build)
+        run: pnpm --filter @reefchronicle/mobile export:bundle
+
+  go:
+    name: Go API
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/api
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: services/api/go.mod
+          cache-dependency-path: services/api/go.sum
+      - name: gofmt
+        run: test -z "$(gofmt -l .)" || (gofmt -l . && exit 1)
+      - run: go vet ./...
+      - run: go test -race ./...
+      - run: go build -o bin/api ./cmd/api
+
+  python:
+    name: Python AI worker
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/ai-worker
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
+          cache-dependency-glob: services/ai-worker/uv.lock
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest
+
+  desktop-rust:
+    name: Desktop host (Rust/Tauri)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Tauri Linux system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential file \
+            libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # tauri::generate_context! embeds the frontend at compile time.
+      - run: pnpm --filter @reefchronicle/desktop build
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri
+      - uses: astral-sh/setup-uv@v10
+      - working-directory: apps/desktop/src-tauri
+        run: |
+          cargo fmt --check
+          cargo clippy --all-targets -- -D warnings
+          cargo test
+      - name: Rust ↔ Python worker round-trip
+        working-directory: apps/desktop/src-tauri
+        run: cargo test -- --ignored
+
+  infra:
+    name: Infra (Compose + API image)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Validate compose file
+        run: docker compose --project-directory . -f infra/docker/compose.yaml config --quiet
+      - name: Start PostgreSQL/PostGIS and MinIO
+        run: docker compose --project-directory . -f infra/docker/compose.yaml up -d --wait
+      - name: Build API image
+        run: docker build --build-arg VERSION=${{ github.sha }} -t reefchronicle-api:ci services/api
+      - name: API is ready against PostGIS
+        run: |
+          docker run -d --name api --network host \
+            -e DATABASE_URL='postgres://reefchronicle:reefchronicle-dev-only@127.0.0.1:5432/reefchronicle?sslmode=disable' \
+            reefchronicle-api:ci
+          for _ in $(seq 1 30); do curl -fsS http://127.0.0.1:8080/health && break; sleep 1; done
+          curl -fsS http://127.0.0.1:8080/ready
+          docker compose --project-directory . -f infra/docker/compose.yaml exec -T postgres \
+            psql -U reefchronicle -d reefchronicle -tAc 'SELECT postgis_version()'
+      - name: Logs on failure
+        if: failure()
+        run: |
+          docker compose --project-directory . -f infra/docker/compose.yaml logs
+          docker logs api || true
+      - name: Tear down
+        if: always()
+        run: docker compose --project-directory . -f infra/docker/compose.yaml down --volumes

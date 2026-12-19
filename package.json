@@ -1,0 +1,44 @@
+{
+	"name": "reefchronicle",
+	"private": true,
+	"type": "module",
+	"packageManager": "pnpm@12.21.0",
+	"engines": {
+		"node": ">=24.3"
+	},
+	"scripts": {
+		"dev:web": "sh infra/scripts/with-env.sh pnpm --filter @reefchronicle/web dev",
+		"dev:desktop": "sh infra/scripts/with-env.sh pnpm --filter @reefchronicle/desktop tauri dev",
+		"dev:mobile": "sh infra/scripts/with-env.sh pnpm --filter @reefchronicle/mobile start",
+		"dev:api": "sh infra/scripts/with-env.sh go -C services/api run ./cmd/api",
+		"dev:infra": "docker compose --project-directory . -f infra/docker/compose.yaml up -d --wait",
+		"infra:down": "docker compose --project-directory . -f infra/docker/compose.yaml down",
+		"infra:logs": "docker compose --project-directory . -f infra/docker/compose.yaml logs -f",
+		"infra:reset": "docker compose --project-directory . -f infra/docker/compose.yaml down --volumes",
+		"worker:health": "sh infra/scripts/worker-health.sh",
+		"generate:api": "pnpm --filter @reefchronicle/api-client generate",
+		"lint": "pnpm lint:js && pnpm lint:go && pnpm lint:py && pnpm lint:rust",
+		"lint:js": "prettier --check . && eslint packages && pnpm -r lint",
+		"lint:go": "gofmt -l services/api | (! grep .) && go -C services/api vet ./...",
+		"lint:py": "uv run --directory services/ai-worker ruff check . && uv run --directory services/ai-worker ruff format --check .",
+		"lint:rust": "sh infra/scripts/ensure-desktop-frontend.sh && cargo fmt --manifest-path apps/desktop/src-tauri/Cargo.toml --check && cargo clippy --manifest-path apps/desktop/src-tauri/Cargo.toml --all-targets -- -D warnings",
+		"format": "prettier --write . && gofmt -w services/api && uv run --directory services/ai-worker ruff format . && cargo fmt --manifest-path apps/desktop/src-tauri/Cargo.toml",
+		"check": "pnpm -r check",
+		"test": "pnpm test:js && pnpm test:go && pnpm test:py && pnpm test:rust",
+		"test:js": "pnpm -r test",
+		"test:go": "go -C services/api test -race ./...",
+		"test:py": "uv run --directory services/ai-worker pytest",
+		"test:rust": "sh infra/scripts/ensure-desktop-frontend.sh && cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml",
+		"test:worker-bridge": "sh infra/scripts/ensure-desktop-frontend.sh && cargo test --manifest-path apps/desktop/src-tauri/Cargo.toml -- --ignored",
+		"build": "pnpm --filter @reefchronicle/web --filter @reefchronicle/desktop build && go -C services/api build -o bin/api ./cmd/api",
+		"build:desktop-app": "pnpm --filter @reefchronicle/desktop tauri build"
+	},
+	"devDependencies": {
+		"@eslint/js": "^10.0.1",
+		"eslint": "^10.15.0",
+		"prettier": "^3.10.1",
+		"prettier-plugin-svelte": "^4.1.1",
+		"typescript": "~6.0.3",
+		"typescript-eslint": "^8.72.2"
+	}
+}

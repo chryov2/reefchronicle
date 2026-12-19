@@ -1,0 +1,34 @@
+# Architecture Decision Records
+
+Short records of significant decisions. Supersede an ADR with a new one instead of rewriting
+history.
+
+| ADR                                         | Title                                                  | Status   |
+| ------------------------------------------- | ------------------------------------------------------ | -------- |
+| [0001](0001-pnpm-monorepo.md)               | pnpm monorepo without a build orchestrator             | Accepted |
+| [0002](0002-tauri-desktop.md)               | Tauri 2 desktop with a Rust host and SvelteKit SPA     | Accepted |
+| [0003](0003-local-python-ai-worker.md)      | Local Python AI worker over versioned NDJSON           | Accepted |
+| [0004](0004-go-modular-monolith-api.md)     | Go modular monolith for the shared backend             | Accepted |
+| [0005](0005-postgresql-postgis.md)          | PostgreSQL + PostGIS                                   | Accepted |
+| [0006](0006-local-first-video-policy.md)    | Local-first video policy                               | Accepted |
+| [0007](0007-s3-compatible-storage.md)       | S3-compatible object storage (MinIO-compatible in dev) | Accepted |
+| [0008](0008-mobile-passive-companion.md)    | Mobile as a passive Expo companion                     | Accepted |
+| [0009](0009-svelte5-sveltekit2.md)          | Svelte 5 + SvelteKit 2 + TypeScript 6                  | Accepted |
+| [0010](0010-provenance-and-verification.md) | Provenance and verification as first-class data        | Accepted |
+
+## Template
+
+```markdown
+# NNNN. Title
+
+- Status: Proposed | Accepted | Superseded by NNNN
+- Date: YYYY-MM-DD
+
+## Context
+
+## Decision
+
+## Consequences
+
+## Alternatives considered
+```

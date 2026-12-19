@@ -1,0 +1,16 @@
+{
+	"name": "@reefchronicle/shared-types",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"description": "Domain types shared by web, desktop and mobile. No runtime dependencies.",
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"scripts": {
+		"check": "tsc --noEmit"
+	},
+	"devDependencies": {
+		"typescript": "~6.0.3"
+	}
+}
