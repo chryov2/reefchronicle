@@ -7,6 +7,7 @@ mod media;
 mod passport;
 mod paths;
 mod reef;
+mod research;
 mod state;
 mod sync;
 mod taxonomy;
@@ -73,6 +74,7 @@ fn init_state(app: &tauri::AppHandle) -> Result<AppState, String> {
         jobs::worker_jobs::SEGMENT_POINT,
         jobs::worker_jobs::MODEL_INSTALL,
         jobs::worker_jobs::MATCH_CANDIDATES,
+        jobs::worker_jobs::VALIDATE,
     ] {
         manager.register(kind, worker_runner.clone());
     }
@@ -214,6 +216,10 @@ pub fn run() {
             commands::sync::sync_resolve_conflict,
             commands::sync::sync_retry_failed,
             commands::sync::sync_preview,
+            commands::research::export_validation_dataset,
+            commands::research::run_validation,
+            commands::research::validation_runs,
+            commands::research::validation_result,
             commands::reef::list_projects,
             commands::reef::get_project,
             commands::reef::create_project,

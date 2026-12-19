@@ -8,6 +8,7 @@ pub mod library;
 pub mod media;
 pub mod passport;
 pub mod reef;
+pub mod research;
 pub mod sync;
 pub mod taxonomy;
 pub mod telemetry;

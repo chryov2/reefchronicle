@@ -394,3 +394,23 @@ def model_install(ctx: JobContext, params: dict[str, Any]) -> dict[str, Any]:
         "path": str(snap),
         "size_bytes": spec.size_bytes,
     }
+
+
+def validate_matching(ctx: JobContext, params: dict[str, Any]) -> dict[str, Any]:
+    """Scientific validation: compares appearance-only, location-only and combined matching."""
+    from reefchronicle_worker import validation
+
+    dataset = require(params, "dataset_path", str)
+    if not Path(dataset).is_file():
+        raise InvalidParams(f"dataset not found: {dataset}", "dataset_path")
+    out_dir = str(optional(params, "out_dir", str, str(ctx.path("validation"))))
+    threshold = int(optional(params, "threshold", int, validation.DEFAULT_THRESHOLD))
+    gallery = str(optional(params, "gallery", str, "earlier"))
+    if gallery not in ("earlier", "other_surveys"):
+        raise InvalidParams("gallery must be 'earlier' or 'other_surveys'", "gallery")
+    ctx.stage("evaluate", "evaluating three matching methods")
+    result = validation.run(
+        dataset, out_dir, threshold, gallery, int(optional(params, "bootstrap", int, 1000))
+    )
+    ctx.progress(1.0, "done")
+    return {"summary": result["summary"], "files": result["files"]}

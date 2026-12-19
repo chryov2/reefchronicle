@@ -13,6 +13,7 @@ JOB_KINDS: dict[str, JobFn] = {
     "embed_track": tools.embed_track,
     "match_candidates": tools.match_candidates,
     "model_install": tools.model_install,
+    "validate_matching": tools.validate_matching,
 }
 
 __all__ = ["JOB_KINDS"]

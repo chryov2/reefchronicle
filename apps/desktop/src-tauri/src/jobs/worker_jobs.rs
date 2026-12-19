@@ -20,6 +20,7 @@ pub const TRACK_OBJECT: &str = "track_object";
 pub const SEGMENT_POINT: &str = "segment_point";
 pub const MODEL_INSTALL: &str = "model_install";
 pub const MATCH_CANDIDATES: &str = "match_candidates";
+pub const VALIDATE: &str = "validate_matching";
 
 pub struct WorkerJobRunner {
     pub worker: Arc<WorkerManager>,
