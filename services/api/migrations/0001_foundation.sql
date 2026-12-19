@@ -68,7 +68,7 @@ CREATE TABLE conservation_projects (
     ended_on             date,
     visibility           text NOT NULL DEFAULT 'ORGANIZATION_ONLY',
     location_visibility  text NOT NULL DEFAULT 'PUBLIC_APPROXIMATE_LOCATION',
-    accepts_contributions boolean NOT NULL DEFAULT true,
+    accepts_contributions boolean NOT NULL DEFAULT false,
     owner_user_id        text NOT NULL REFERENCES users (id),
     created_at           timestamptz NOT NULL DEFAULT now(),
     updated_at           timestamptz NOT NULL DEFAULT now(),

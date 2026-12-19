@@ -87,8 +87,8 @@ func Insert(ctx context.Context, q Querier, table string, v any) error {
 	places := make([]string, 0, len(cols))
 	args := make([]any, 0, len(cols))
 	for _, c := range cols {
-		if c.name == "created_at" || c.name == "updated_at" {
-			continue // database defaults
+		if c.name == "created_at" || c.name == "updated_at" || c.name == "geom" {
+			continue // database defaults / trigger-maintained
 		}
 		names = append(names, quote(c.name))
 		places = append(places, fmt.Sprintf("$%d", len(args)+1))
@@ -156,7 +156,7 @@ func Update(ctx context.Context, q Querier, table string, v any, expectedVersion
 		case "id":
 			id = fv.Interface()
 			continue
-		case "created_at", "deleted_at":
+		case "created_at", "deleted_at", "geom":
 			continue
 		case "version":
 			versionField = fv

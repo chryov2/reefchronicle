@@ -48,7 +48,9 @@ func (ProvenanceApplier) Delete(context.Context, postgres.Querier, *auth.Princip
 }
 
 // Redact implements Applier.
-func (ProvenanceApplier) Redact(_ *auth.Principal, payload json.RawMessage) json.RawMessage { return payload }
+func (ProvenanceApplier) Redact(_ *auth.Principal, payload json.RawMessage) json.RawMessage {
+	return payload
+}
 
 // ReviewApplier appends reviews made offline on the desktop.
 type ReviewApplier struct{}
@@ -111,6 +113,8 @@ func (ReviewApplier) Delete(context.Context, postgres.Querier, *auth.Principal, 
 }
 
 // Redact implements Applier.
-func (ReviewApplier) Redact(_ *auth.Principal, payload json.RawMessage) json.RawMessage { return payload }
+func (ReviewApplier) Redact(_ *auth.Principal, payload json.RawMessage) json.RawMessage {
+	return payload
+}
 
 var _ = errors.New

@@ -1,6 +1,6 @@
 # Privacy and visibility
 
-Status: **design intent**. Nothing in Phase 0 stores user data.
+Status: **enforced in the API** (`internal/authz`); see [docs/api/README.md](../api/README.md#authorization-and-locations).
 
 ## Defaults
 
@@ -29,7 +29,10 @@ restoration structures).
   tiles, exports, EXIF or embedded video metadata.
 - Publishing at `PUBLIC` precision requires an explicit decision by someone with authority over
   the site or project.
-- Location generalization happens server-side before data leaves the API.
+- Location generalization happens server-side before data leaves the API: `PUBLIC_APPROXIMATE_LOCATION`
+  rounds to the centre of a 0.1° cell (≈11 km); monitoring plots, reef entities and `sensitive` sites
+  return no coordinates at all without project access, whatever their visibility. Every response with
+  coordinates states its `location_precision`.
 
 ## Enforcement
 

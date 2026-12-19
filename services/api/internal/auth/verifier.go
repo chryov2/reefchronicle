@@ -40,7 +40,9 @@ func NewVerifier(audience string) *Verifier {
 }
 
 // AddIssuer registers an issuer with its key source. Issuer URLs are compared exactly.
-func (v *Verifier) AddIssuer(issuer string, keys KeySource) { v.issuers[strings.TrimSuffix(issuer, "/")] = keys }
+func (v *Verifier) AddIssuer(issuer string, keys KeySource) {
+	v.issuers[strings.TrimSuffix(issuer, "/")] = keys
+}
 
 // Issuers lists the configured issuer URLs.
 func (v *Verifier) Issuers() []string {

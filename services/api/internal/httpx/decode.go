@@ -61,7 +61,9 @@ func DecodeValid(r *http.Request, dst Validator) error {
 type Errs struct{ fields []FieldError }
 
 // Add records an error for a field.
-func (e *Errs) Add(field, msg string) { e.fields = append(e.fields, FieldError{Field: field, Message: msg}) }
+func (e *Errs) Add(field, msg string) {
+	e.fields = append(e.fields, FieldError{Field: field, Message: msg})
+}
 
 // Require adds an error when s is blank.
 func (e *Errs) Require(field, s string) {

@@ -50,9 +50,24 @@ type StoreApplier[T any, PT interface {
 // Apply implements Applier.
 func (a *StoreApplier[T, PT]) Apply(ctx context.Context, q postgres.Querier, p *auth.Principal, entityID string, baseVersion int, payload json.RawMessage, changeID string) (int, any, error) {
 	var in T
-	dec := json.NewDecoder(bytesReader(payload))
-	if err := dec.Decode(&in); err != nil {
-		return 0, nil, httpx.Invalid("payload", err.Error())
+	if baseVersion > 0 {
+		// Updates merge onto the stored record so partial payloads keep unspecified fields.
+		existing, err := postgres.Get[T](ctx, q, a.Store.Table, entityID)
+		if err == nil {
+			merged, perr := entity.Patch(&existing, payload)
+			if perr != nil {
+				return 0, nil, perr
+			}
+			in = *merged
+		} else if !errors.Is(err, postgres.ErrNotFound) {
+			return 0, nil, err
+		}
+	} else {
+		dec := json.NewDecoder(bytesReader(payload))
+		dec.DisallowUnknownFields()
+		if err := dec.Decode(&in); err != nil {
+			return 0, nil, httpx.Invalid("payload", err.Error())
+		}
 	}
 	pt := PT(&in)
 	pt.SetID(entityID)

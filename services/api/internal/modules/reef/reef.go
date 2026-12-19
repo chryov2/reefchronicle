@@ -788,7 +788,7 @@ func (h *Handler) reviewsOf(subjectType string) http.HandlerFunc {
 
 // HistoryEntry is one dated observation of an entity with its identification and matches.
 type HistoryEntry struct {
-	Observation    Observation             `json:"observation"`
+	Observation    Observation              `json:"observation"`
 	Identification *analysis.Identification `json:"identification,omitempty"`
 	Match          *MatchProposal           `json:"match,omitempty"`
 	Reviews        []Review                 `json:"reviews"`

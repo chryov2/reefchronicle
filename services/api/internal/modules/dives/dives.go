@@ -21,29 +21,32 @@ import (
 // Dive is a logged dive.
 type Dive struct {
 	entity.Base
-	OwnerUserID      string          `db:"owner_user_id" json:"owner_user_id"`
-	OrgID            *string         `db:"org_id" json:"org_id,omitempty"`
-	DiveNumber       *int            `db:"dive_number" json:"dive_number,omitempty"`
-	StartedAt        time.Time       `db:"started_at" json:"started_at"`
-	Timezone         string          `db:"timezone" json:"timezone"`
-	SiteID           *string         `db:"site_id" json:"site_id,omitempty"`
-	SiteName         *string         `db:"site_name" json:"site_name,omitempty"`
-	SurfaceLatitude  *float64        `db:"surface_latitude" json:"surface_latitude,omitempty"`
-	SurfaceLongitude *float64        `db:"surface_longitude" json:"surface_longitude,omitempty"`
-	LocationSource   *string         `db:"location_source" json:"location_source,omitempty"`
-	DurationS        *float64        `db:"duration_s" json:"duration_s,omitempty"`
-	MaxDepthM        *float64        `db:"max_depth_m" json:"max_depth_m,omitempty"`
-	AvgDepthM        *float64        `db:"avg_depth_m" json:"avg_depth_m,omitempty"`
-	WaterTempC       *float64        `db:"water_temp_c" json:"water_temp_c,omitempty"`
-	VisibilityM      *float64        `db:"visibility_m" json:"visibility_m,omitempty"`
-	Current          *string         `db:"current" json:"current,omitempty"`
-	Buddies          json.RawMessage `db:"buddies" json:"buddies"`
-	Divemaster       *string         `db:"divemaster" json:"divemaster,omitempty"`
-	OperatorName     *string         `db:"operator_name" json:"operator_name,omitempty"`
-	OperatorOrgID    *string         `db:"operator_org_id" json:"operator_org_id,omitempty"`
-	Equipment        json.RawMessage `db:"equipment" json:"equipment"`
-	Notes            string          `db:"notes" json:"notes"`
-	Visibility       string          `db:"visibility" json:"visibility"`
+	OwnerUserID      string    `db:"owner_user_id" json:"owner_user_id"`
+	OrgID            *string   `db:"org_id" json:"org_id,omitempty"`
+	DiveNumber       *int      `db:"dive_number" json:"dive_number,omitempty"`
+	StartedAt        time.Time `db:"started_at" json:"started_at"`
+	Timezone         string    `db:"timezone" json:"timezone"`
+	SiteID           *string   `db:"site_id" json:"site_id,omitempty"`
+	SiteName         *string   `db:"site_name" json:"site_name,omitempty"`
+	SurfaceLatitude  *float64  `db:"surface_latitude" json:"surface_latitude,omitempty"`
+	SurfaceLongitude *float64  `db:"surface_longitude" json:"surface_longitude,omitempty"`
+	LocationSource   *string   `db:"location_source" json:"location_source,omitempty"`
+	// Geom is maintained by a database trigger from the coordinates; never exposed.
+	Geom *string `db:"geom" json:"-"`
+
+	DurationS     *float64        `db:"duration_s" json:"duration_s,omitempty"`
+	MaxDepthM     *float64        `db:"max_depth_m" json:"max_depth_m,omitempty"`
+	AvgDepthM     *float64        `db:"avg_depth_m" json:"avg_depth_m,omitempty"`
+	WaterTempC    *float64        `db:"water_temp_c" json:"water_temp_c,omitempty"`
+	VisibilityM   *float64        `db:"visibility_m" json:"visibility_m,omitempty"`
+	Current       *string         `db:"current" json:"current,omitempty"`
+	Buddies       json.RawMessage `db:"buddies" json:"buddies"`
+	Divemaster    *string         `db:"divemaster" json:"divemaster,omitempty"`
+	OperatorName  *string         `db:"operator_name" json:"operator_name,omitempty"`
+	OperatorOrgID *string         `db:"operator_org_id" json:"operator_org_id,omitempty"`
+	Equipment     json.RawMessage `db:"equipment" json:"equipment"`
+	Notes         string          `db:"notes" json:"notes"`
+	Visibility    string          `db:"visibility" json:"visibility"`
 	// FieldProvenance (field → source) is returned alongside the dive; stored separately.
 	FieldProvenance   map[string]FieldSource `db:"-" json:"field_provenance,omitempty"`
 	LocationPrecision string                 `db:"-" json:"location_precision,omitempty"`

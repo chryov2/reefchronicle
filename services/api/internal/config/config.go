@@ -22,6 +22,8 @@ type Config struct {
 	CORSOrigins     []string
 	RateLimit       RateLimitConfig
 	Taxonomy        TaxonomyConfig
+	// AdminEmails are granted the ADMIN global role when their account is first created.
+	AdminEmails []string
 }
 
 // AuthConfig describes the OAuth2/OIDC (PKCE) boundary. Clients obtain tokens from a
@@ -150,6 +152,12 @@ func Load(getenv func(string) string) (Config, error) {
 	for _, o := range strings.Split(get("CORS_ALLOWED_ORIGINS", "http://localhost:5173,http://localhost:1420,http://localhost:8081,tauri://localhost,http://tauri.localhost"), ",") {
 		if o = strings.TrimSpace(o); o != "" {
 			cfg.CORSOrigins = append(cfg.CORSOrigins, o)
+		}
+	}
+
+	for _, e := range strings.Split(get("ADMIN_EMAILS", ""), ",") {
+		if e = strings.TrimSpace(e); e != "" {
+			cfg.AdminEmails = append(cfg.AdminEmails, e)
 		}
 	}
 

@@ -15,6 +15,7 @@ history.
 | [0008](0008-mobile-passive-companion.md)    | Mobile as a passive Expo companion                     | Accepted |
 | [0009](0009-svelte5-sveltekit2.md)          | Svelte 5 + SvelteKit 2 + TypeScript 6                  | Accepted |
 | [0010](0010-provenance-and-verification.md) | Provenance and verification as first-class data        | Accepted |
+| [0011](0011-dev-oidc-issuer.md)             | Embedded development OIDC issuer (never in production) | Accepted |
 
 ## Template
 

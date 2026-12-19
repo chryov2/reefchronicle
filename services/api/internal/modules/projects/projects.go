@@ -70,11 +70,13 @@ type Site struct {
 	Latitude           *float64 `db:"latitude" json:"latitude,omitempty"`
 	Longitude          *float64 `db:"longitude" json:"longitude,omitempty"`
 	LocationPrecisionM *float64 `db:"location_precision_m" json:"location_precision_m,omitempty"`
-	Description        string   `db:"description" json:"description"`
-	DepthMinM          *float64 `db:"depth_min_m" json:"depth_min_m,omitempty"`
-	DepthMaxM          *float64 `db:"depth_max_m" json:"depth_max_m,omitempty"`
-	Sensitive          bool     `db:"sensitive" json:"sensitive"`
-	Visibility         string   `db:"visibility" json:"visibility"`
+	// Geom is maintained by a database trigger from the coordinates; never exposed.
+	Geom        *string  `db:"geom" json:"-"`
+	Description string   `db:"description" json:"description"`
+	DepthMinM   *float64 `db:"depth_min_m" json:"depth_min_m,omitempty"`
+	DepthMaxM   *float64 `db:"depth_max_m" json:"depth_max_m,omitempty"`
+	Sensitive   bool     `db:"sensitive" json:"sensitive"`
+	Visibility  string   `db:"visibility" json:"visibility"`
 	// LocationPrecision tells the client how precise the returned coordinates are:
 	// FULL, APPROXIMATE or NONE. Never stored.
 	LocationPrecision string `db:"-" json:"location_precision,omitempty"`
@@ -105,17 +107,19 @@ func (s *Site) Validate() error {
 // Plot is a monitoring plot inside a project at a site. Its position is always sensitive.
 type Plot struct {
 	entity.Base
-	OrgID             string          `db:"org_id" json:"org_id"`
-	ProjectID         string          `db:"project_id" json:"project_id"`
-	SiteID            string          `db:"site_id" json:"site_id"`
-	Code              string          `db:"code" json:"code"`
-	Name              string          `db:"name" json:"name"`
-	Description       string          `db:"description" json:"description"`
-	DepthMinM         *float64        `db:"depth_min_m" json:"depth_min_m,omitempty"`
-	DepthMaxM         *float64        `db:"depth_max_m" json:"depth_max_m,omitempty"`
-	Latitude          *float64        `db:"latitude" json:"latitude,omitempty"`
-	Longitude         *float64        `db:"longitude" json:"longitude,omitempty"`
-	RadiusM           *float64        `db:"radius_m" json:"radius_m,omitempty"`
+	OrgID       string   `db:"org_id" json:"org_id"`
+	ProjectID   string   `db:"project_id" json:"project_id"`
+	SiteID      string   `db:"site_id" json:"site_id"`
+	Code        string   `db:"code" json:"code"`
+	Name        string   `db:"name" json:"name"`
+	Description string   `db:"description" json:"description"`
+	DepthMinM   *float64 `db:"depth_min_m" json:"depth_min_m,omitempty"`
+	DepthMaxM   *float64 `db:"depth_max_m" json:"depth_max_m,omitempty"`
+	Latitude    *float64 `db:"latitude" json:"latitude,omitempty"`
+	Longitude   *float64 `db:"longitude" json:"longitude,omitempty"`
+	RadiusM     *float64 `db:"radius_m" json:"radius_m,omitempty"`
+	// Geom is maintained by a database trigger from the coordinates; never exposed.
+	Geom              *string         `db:"geom" json:"-"`
 	Landmarks         json.RawMessage `db:"landmarks" json:"landmarks"`
 	Visibility        string          `db:"visibility" json:"visibility"`
 	OwnerUserID       string          `db:"owner_user_id" json:"owner_user_id"`
