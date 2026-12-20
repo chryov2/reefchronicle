@@ -85,3 +85,21 @@ def test_registry_explicit_unknown_or_unready_adapter(mock_env):
         registry.resolve("segmenter", "sam2")  # weights absent in the temp models dir
     info = registry.resolve("detector", "mock").adapter.info().to_dict()
     assert info["mock"] is True and info["role"] == "detector" and info["family"]
+
+
+def test_bioclip_2_is_an_opt_in_classifier(monkeypatch, tmp_path):
+    monkeypatch.setenv(models.MODELS_DIR_ENV, str(tmp_path / "m"))
+    spec = models.get("bioclip-2")
+    assert spec is not None and spec.repo_id == "imageomics/bioclip-2"
+    assert spec.role == "taxonomy_classifier" and spec.license == "MIT"
+    # Only the safetensors copy of the weights is downloaded, never the duplicate .bin.
+    assert "open_clip_model.safetensors" in spec.allow_patterns
+    assert not any(p.endswith(".bin") for p in spec.allow_patterns)
+
+    registry = AdapterRegistry()
+    ids = registry.ids("taxonomy_classifier")
+    assert ids.index("bioclip") < ids.index("bioclip-2")  # BioCLIP stays the auto default
+    info = registry.instance("taxonomy_classifier", "bioclip-2").info()
+    assert info.id == "bioclip-2" and info.family == "BioCLIP 2" and not info.mock
+    ok, reason = registry.instance("taxonomy_classifier", "bioclip-2").ready()
+    assert not ok and reason  # not installed in the empty models dir

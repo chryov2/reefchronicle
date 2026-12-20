@@ -67,6 +67,9 @@ FACTORIES: dict[str, dict[str, Factory]] = {
     },
     "taxonomy_classifier": {
         "bioclip": _lazy("bioclip", "BioClipClassifier"),
+        # Opt-in until measured on reef footage (ADR 0014 default stays BioCLIP); auto picks
+        # it only when BioCLIP itself is not installed.
+        "bioclip-2": _lazy("bioclip", "BioClip2Classifier"),
         "clip": _lazy("clip_classifier", "ClipClassifier"),
         "mock": mock.MockTaxonomyClassifier,
     },

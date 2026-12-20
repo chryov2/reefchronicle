@@ -1,4 +1,4 @@
-"""BioCLIP zero-shot taxonomy classifier (open_clip, TreeOfLife-10M training).
+"""BioCLIP and BioCLIP 2 zero-shot taxonomy classifiers (open_clip).
 
 Candidates come from the curated taxon list; prompts use the full taxonomic string that
 BioCLIP was trained with. Scores are softmaxed similarities, aggregated per rank, and the
@@ -32,8 +32,11 @@ def taxonomic_prompt(taxon: Taxon) -> str:
 
 
 class BioClipClassifier(TorchAdapterBase, TaxonomyClassifier):
+    """BioCLIP (ViT-B/16, TreeOfLife-10M)."""
+
     id = "bioclip"
     model_id = "bioclip"
+    family = "BioCLIP"
     temperature = 1.0
 
     def __init__(self, device: str | None = None) -> None:
@@ -48,7 +51,7 @@ class BioClipClassifier(TorchAdapterBase, TaxonomyClassifier):
         return AdapterInfo(
             role=self.role,
             id=self.id,
-            family="BioCLIP",
+            family=self.family,
             checkpoint=spec.repo_id if spec else self.model_id,
             version=(spec.snapshot_path().name if spec and spec.snapshot_path() else None),
             device=self.device,
@@ -148,6 +151,15 @@ class BioClipClassifier(TorchAdapterBase, TaxonomyClassifier):
                 "candidate_count": len(taxa),
             },
         )
+
+
+class BioClip2Classifier(BioClipClassifier):
+    """BioCLIP 2 (ViT-L/14, TreeOfLife-200M). Same prompts and rank aggregation; larger and
+    slower than BioCLIP, and not yet measured on reef footage (opt-in, see docs/ai/models.md)."""
+
+    id = "bioclip-2"
+    model_id = "bioclip-2"
+    family = "BioCLIP 2"
 
 
 def _empty(taxa) -> Identification:

@@ -160,7 +160,9 @@ def main() -> int:
 
     timed("embedder:dinov2", run_embed)
 
-    for clf_id in ("bioclip", "clip"):
+    for clf_id in ("bioclip", "bioclip-2", "clip"):
+        if not registry.instance("taxonomy_classifier", clf_id).ready()[0]:
+            continue  # optional classifier not installed
 
         def run_clf(clf_id=clf_id):
             clf = registry.instance("taxonomy_classifier", clf_id)

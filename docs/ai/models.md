@@ -14,14 +14,15 @@ under it, so nothing else on the machine is touched. Delete the directory to uni
 
 ## Catalogue
 
-| id                    | Role                          | Model / checkpoint                                                                              | License    | Size (approx.) | Notes                                                               |
-| --------------------- | ----------------------------- | ----------------------------------------------------------------------------------------------- | ---------- | -------------- | ------------------------------------------------------------------- |
-| `owlv2-base`          | detector (default)            | [google/owlv2-base-patch16-ensemble](https://huggingface.co/google/owlv2-base-patch16-ensemble) | Apache-2.0 | 620 MB         | Open-vocabulary; text queries built from the configured categories  |
-| `grounding-dino-tiny` | detector                      | [IDEA-Research/grounding-dino-tiny](https://huggingface.co/IDEA-Research/grounding-dino-tiny)   | Apache-2.0 | 700 MB         | Alternative; phrases joined with periods                            |
-| `sam2.1-hiera-tiny`   | segmenter + tracker           | [facebook/sam2.1-hiera-tiny](https://huggingface.co/facebook/sam2.1-hiera-tiny)                 | Apache-2.0 | 160 MB         | Promptable masks; streaming video propagation in bounded chunks     |
-| `dinov2-small`        | embedding_extractor           | [facebook/dinov2-small](https://huggingface.co/facebook/dinov2-small)                           | Apache-2.0 | 90 MB          | 384-D L2-normalized embeddings (CLS + mean patch)                   |
-| `bioclip`             | taxonomy_classifier (default) | [imageomics/bioclip](https://huggingface.co/imageomics/bioclip) (open_clip, ViT-B/16)           | MIT        | 600 MB         | Zero-shot over `data/marine_taxa.json` using full taxonomic strings |
-| `clip-vit-b-32`       | taxonomy_classifier           | [openai/clip-vit-base-patch32](https://huggingface.co/openai/clip-vit-base-patch32)             | MIT        | 610 MB         | Fallback classifier (PyTorch `.bin` weights)                        |
+| id                    | Role                          | Model / checkpoint                                                                              | License    | Size (approx.) | Notes                                                                 |
+| --------------------- | ----------------------------- | ----------------------------------------------------------------------------------------------- | ---------- | -------------- | --------------------------------------------------------------------- |
+| `owlv2-base`          | detector (default)            | [google/owlv2-base-patch16-ensemble](https://huggingface.co/google/owlv2-base-patch16-ensemble) | Apache-2.0 | 620 MB         | Open-vocabulary; text queries built from the configured categories    |
+| `grounding-dino-tiny` | detector                      | [IDEA-Research/grounding-dino-tiny](https://huggingface.co/IDEA-Research/grounding-dino-tiny)   | Apache-2.0 | 700 MB         | Alternative; phrases joined with periods                              |
+| `sam2.1-hiera-tiny`   | segmenter + tracker           | [facebook/sam2.1-hiera-tiny](https://huggingface.co/facebook/sam2.1-hiera-tiny)                 | Apache-2.0 | 160 MB         | Promptable masks; streaming video propagation in bounded chunks       |
+| `dinov2-small`        | embedding_extractor           | [facebook/dinov2-small](https://huggingface.co/facebook/dinov2-small)                           | Apache-2.0 | 90 MB          | 384-D L2-normalized embeddings (CLS + mean patch)                     |
+| `bioclip`             | taxonomy_classifier (default) | [imageomics/bioclip](https://huggingface.co/imageomics/bioclip) (open_clip, ViT-B/16)           | MIT        | 600 MB         | Zero-shot over `data/marine_taxa.json` using full taxonomic strings   |
+| `bioclip-2`           | taxonomy_classifier (opt-in)  | [imageomics/bioclip-2](https://huggingface.co/imageomics/bioclip-2) (open_clip, ViT-L/14)       | MIT        | 1.6 GB         | TreeOfLife-200M; same prompts; safetensors only (no duplicate `.bin`) |
+| `clip-vit-b-32`       | taxonomy_classifier           | [openai/clip-vit-base-patch32](https://huggingface.co/openai/clip-vit-base-patch32)             | MIT        | 610 MB         | Fallback classifier (PyTorch `.bin` weights)                          |
 
 No model is required for the mock adapters or for the test-suite. The rule-based
 `ReIdentifier` and the OpenCV optical-flow box tracker need no weights.
@@ -47,7 +48,7 @@ From the desktop app the same happens through the protocol (`models.list`, `mode
 Adapter selection is automatic (first real adapter with installed weights, otherwise mock).
 Override per role with `REEFCHRONICLE_ADAPTER_DETECTOR=grounding-dino`,
 `…_SEGMENTER`, `…_TRACKER` (`sam2-video`, `opencv-flow`, `mock`), `…_TAXONOMY_CLASSIFIER`
-(`bioclip`, `clip`, `mock`), `…_EMBEDDING_EXTRACTOR` (`dinov2`, `mock`), or per job
+(`bioclip`, `bioclip-2`, `clip`, `mock`), `…_EMBEDDING_EXTRACTOR` (`dinov2`, `mock`), or per job
 (`params.detector`, `segmenter`, `tracker`, `classifier`, `embedder`).
 
 ## Hardware
@@ -73,6 +74,18 @@ Measured with `uv run python scripts/ml_smoke.py` on a 1080p CC BY 4.0 reef clip
 | DINOv2 small embeddings  | mps    | 0.1 s             | 0.02 s / crop batch      | 384-D unit vector                                              |
 | BioCLIP classifier       | mps    | 1.8 s             | 0.26 s / crop            | Honest `Teleostei (class)` on a small fish crop                |
 | CLIP ViT-B/32 classifier | mps    | 0.8 s             | 0.30 s / crop            | `Teleostei (class)`                                            |
+| BioCLIP 2 classifier     | mps    | 4.8 s             | 0.55 s / crop            | `Epinephelidae (family)` on the same crop (see below)          |
+
+**BioCLIP vs BioCLIP 2** (2026-12-19, same Apple M5 / MPS). Nine OWLv2 fish crops at 3, 8 and
+15 s of `titan_triggerfish_chesterfield.mp4`, whose source (Ifremer) records _Balistoides
+viridescens_. On the two largest crops (≈70×45 px) BioCLIP answered _Mola mola_ at 0.66–0.99, which
+is wrong, and BioCLIP 2 answered _Balistoides viridescens_ (0.90) and _Balistoides sp._ (0.56). On a
+third crop, both said _Mola mola_. BioCLIP named _Odonus niger_ (0.99) where BioCLIP 2 stayed at
+`Teleostei`. All crops under 30 px stayed at class level for both. This is one clip of fish, with
+no coral, which is a sanity check rather than a validation. BioCLIP 2 therefore stays opt-in
+(`REEFCHRONICLE_ADAPTER_TAXONOMY_CLASSIFIER=bioclip-2` or `params.classifier`). Automatic
+selection uses it only when BioCLIP is not installed. It is about 2× slower per crop and the
+download is 1.6 GB.
 
 End-to-end `analyze_video` on the full 18.9 s / 1080p clip with defaults (auto adapters =
 OWLv2 + SAM 2.1 video + DINOv2 + BioCLIP, 1 fps sampling, 6 tracks, `track_fps=5`,

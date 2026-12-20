@@ -161,6 +161,21 @@ CATALOGUE: tuple[ModelSpec, ...] = (
         extras={"open_clip": True},
     ),
     ModelSpec(
+        id="bioclip-2",
+        role="taxonomy_classifier",
+        family="BioCLIP 2",
+        repo_id="imageomics/bioclip-2",
+        revision=None,
+        license="MIT",
+        source_url="https://huggingface.co/imageomics/bioclip-2",
+        size_bytes=1640 * MB,
+        description="CLIP ViT-L/14 trained on TreeOfLife-200M; zero-shot taxonomy by taxon name.",
+        # The repository ships the same weights twice; open_clip prefers the safetensors copy.
+        allow_patterns=("*.json", "*.txt", "open_clip_model.safetensors"),
+        key_files=("open_clip_config.json", "open_clip_model.safetensors"),
+        extras={"open_clip": True},
+    ),
+    ModelSpec(
         id="clip-vit-b-32",
         role="taxonomy_classifier",
         family="CLIP",

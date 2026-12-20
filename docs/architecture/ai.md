@@ -24,7 +24,7 @@ images never cross the protocol; jobs write artifacts to the workspace and retur
 | `Detector`           | Find candidate objects (animals, coral, structures, divers) in frames | `owlv2` (default), `grounding-dino`, `mock`                             |
 | `Segmenter`          | Mask for one object in one frame (box or point prompt)                | `sam2`, `mock`                                                          |
 | `Tracker`            | Follow one object through **one video** → Video Track                 | `sam2-video` (mask propagation, chunked), `opencv-flow` (boxes), `mock` |
-| `TaxonomyClassifier` | Ranked taxa with per-rank confidence                                  | `bioclip` (default), `clip`, `mock`                                     |
+| `TaxonomyClassifier` | Ranked taxa with per-rank confidence                                  | `bioclip` (default), `bioclip-2`, `clip`, `mock`                        |
 | `EmbeddingExtractor` | Visual embeddings for similarity and re-identification                | `dinov2`, `mock`                                                        |
 | `ReIdentifier`       | Rank candidate Persistent Reef Entities for a new observation         | `rule-based` (appearance / location / combined weighting)               |
 

@@ -74,3 +74,6 @@ Thumbs.db
 # Playwright output
 test-results/
 playwright-report/
+
+# Local knowledge graph (graphify)
+graphify-out/

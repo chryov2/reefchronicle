@@ -147,6 +147,8 @@ run on a device against this dive.
   unselected.
 - SAM 2 tracking speed: about 15 GPU-seconds per tracked second per encounter at 480 px on M5.
 - BioCLIP rarely reaches species level on small crops (identifications stay at order/family).
+  BioCLIP 2 (`bioclip-2`, opt-in, 1.6 GB) named the recorded triggerfish on the two largest
+  crops of the real clip where BioCLIP said _Mola mola_. Its result on coral is unmeasured.
 - The web shows dive times in the viewer's time zone, not the dive's recorded time zone.
 - The e2e runs leave demo dives owned by `dev-diver` in the dev database (`pnpm infra:reset` clears them).
 - Web: review queue spans all visible organizations; bucket list has no taxon picker; OSM tiles
@@ -179,6 +181,8 @@ the Rust host, 0013 offline-first sync, 0014 default model adapters. Other notes
    passport, reef observation, sync), fixing any UX issues found.
 2. Obtain coral footage (two dates, same plot) and verify coral detection prompts; tune
    `detection_threshold` and categories if needed.
+   Compare `bioclip` and `bioclip-2` on the coral crops (`pnpm validate`) before choosing the
+   default classifier.
 3. Click through **Settings → AI worker → Set up** in the release app; add code signing and
    notarization before distributing.
 4. Run the mobile app on iOS/Android development builds against the API.
