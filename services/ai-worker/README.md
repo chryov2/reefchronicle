@@ -37,6 +37,7 @@ Model sources, licences and hardware notes: [docs/ai/models.md](../../docs/ai/mo
 | `adapters/sam2.py`                | SAM 2.1 image segmenter and chunked streaming video tracker                            |
 | `adapters/opencv_tracker.py`      | Optical-flow box tracker (no weights)                                                  |
 | `adapters/dinov2.py`              | Visual embeddings                                                                      |
+| `scripts/coral_eval`                 | Labelled Commons coral photos; compares taxonomy classifiers (docs/ai/models.md)      |
 | `adapters/{bioclip,clip_classifier}` | Zero-shot taxonomy (BioCLIP, BioCLIP 2, CLIP)                                       |
 | `adapters/reid.py`                | Rule-based re-identification scorer (appearance / location / combined)                |
 | `taxonomy.py`, `data/marine_taxa.json` | Candidate taxa (WoRMS-resolved) and per-rank confidence aggregation              |

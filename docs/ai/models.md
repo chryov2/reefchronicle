@@ -87,6 +87,46 @@ no coral, which is a sanity check rather than a validation. BioCLIP 2 therefore 
 selection uses it only when BioCLIP is not installed. It is about 2× slower per crop and the
 download is 1.6 GB.
 
+**Coral photos** (2026-12-19, `scripts/coral_eval`). The test set is 140 CC and public-domain photos
+of live coral from Wikimedia Commons: 42 of the 44 coral and soft-coral taxa in the candidate
+list, labelled by their Commons species category. Drawings, microscopy, museum specimens and two
+fish photos are excluded in the manifest. Each photo was classified within its category, once
+at full size and once shrunk to 64 px, which is about the size of a coral in a 720p frame.
+
+| Classifier | Size  | Top-1 species / genus / family | Specific name shown¹ | Shown name correct | Shown name wrong |
+| ---------- | ----- | ------------------------------ | -------------------- | ------------------ | ---------------- |
+| BioCLIP    | full  | 26% / 31% / 41%                | 112 of 140           | 36 (32%)           | 76               |
+| BioCLIP 2  | full  | 39% / 45% / 51%                | 86 of 140            | 59 (69%)           | 27               |
+| BioCLIP    | 64 px | 11% / 19% / 28%                | 107 of 140           | 16 (15%)           | 91               |
+| BioCLIP 2  | 64 px | 19% / 23% / 32%                | 48 of 140            | 20 (42%)           | 28               |
+
+¹ The app showed a species, genus or family. In the other cases it showed only "Scleractinia
+(order)" or something coarser.
+
+Results:
+
+- BioCLIP 2 is more accurate at every rank.
+- When BioCLIP 2 shows a specific name, that name is right about twice as often as BioCLIP's.
+- BioCLIP 2 makes about a third as many wrong specific claims.
+- Each model has a favourite wrong guess. BioCLIP over-predicts _Favites_ (24 guesses, 8 right)
+  and _Euphyllia_. BioCLIP 2 over-predicts _Heliopora_ (18 guesses).
+- Neither model is reliable at video-crop size.
+
+Caveats:
+
+- The labels are Commons categories, not expert identifications.
+- There are about 3 photos per species, so per-genus numbers are noise.
+- These are still photos, not video frames.
+- Commons images may be in either model's training data (TreeOfLife draws on EOL, which uses
+  Commons). This could flatter both models, and BioCLIP 2's 200M-image set more.
+
+Reproduce:
+
+```sh
+uv run --no-sync python scripts/coral_eval/fetch.py /tmp/coral
+uv run --no-sync python scripts/coral_eval/evaluate.py /tmp/coral bioclip bioclip-2
+```
+
 End-to-end `analyze_video` on the full 18.9 s / 1080p clip with defaults (auto adapters =
 OWLv2 + SAM 2.1 video + DINOv2 + BioCLIP, 1 fps sampling, 6 tracks, `track_fps=5`,
 `track_max_side=480`): 255 detections, 6 encounters, **303 s wall-clock** (detect 11 s, track
