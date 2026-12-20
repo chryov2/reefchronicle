@@ -32,7 +32,7 @@ Real AI models (local, never in CI):
 ```sh
 uv sync --extra ml --directory services/ai-worker
 uv run --no-sync --directory services/ai-worker reefchronicle-worker \
-  --install owlv2-base sam2.1-hiera-tiny dinov2-small bioclip
+  --install owlv2-base sam2.1-hiera-tiny dinov2-small bioclip-2
 ```
 
 Models are explicit, bounded downloads (about 2.6 GB total) into the desktop library's

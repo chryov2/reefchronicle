@@ -20,8 +20,8 @@ under it, so nothing else on the machine is touched. Delete the directory to uni
 | `grounding-dino-tiny` | detector                      | [IDEA-Research/grounding-dino-tiny](https://huggingface.co/IDEA-Research/grounding-dino-tiny)   | Apache-2.0 | 700 MB         | Alternative; phrases joined with periods                              |
 | `sam2.1-hiera-tiny`   | segmenter + tracker           | [facebook/sam2.1-hiera-tiny](https://huggingface.co/facebook/sam2.1-hiera-tiny)                 | Apache-2.0 | 160 MB         | Promptable masks; streaming video propagation in bounded chunks       |
 | `dinov2-small`        | embedding_extractor           | [facebook/dinov2-small](https://huggingface.co/facebook/dinov2-small)                           | Apache-2.0 | 90 MB          | 384-D L2-normalized embeddings (CLS + mean patch)                     |
-| `bioclip`             | taxonomy_classifier (default) | [imageomics/bioclip](https://huggingface.co/imageomics/bioclip) (open_clip, ViT-B/16)           | MIT        | 600 MB         | Zero-shot over `data/marine_taxa.json` using full taxonomic strings   |
-| `bioclip-2`           | taxonomy_classifier (opt-in)  | [imageomics/bioclip-2](https://huggingface.co/imageomics/bioclip-2) (open_clip, ViT-L/14)       | MIT        | 1.6 GB         | TreeOfLife-200M; same prompts; safetensors only (no duplicate `.bin`) |
+| `bioclip`             | taxonomy_classifier           | [imageomics/bioclip](https://huggingface.co/imageomics/bioclip) (open_clip, ViT-B/16)           | MIT        | 600 MB         | Zero-shot over `data/marine_taxa.json` using full taxonomic strings   |
+| `bioclip-2`           | taxonomy_classifier (default) | [imageomics/bioclip-2](https://huggingface.co/imageomics/bioclip-2) (open_clip, ViT-L/14)       | MIT        | 1.6 GB         | TreeOfLife-200M; same prompts; safetensors only (no duplicate `.bin`) |
 | `clip-vit-b-32`       | taxonomy_classifier           | [openai/clip-vit-base-patch32](https://huggingface.co/openai/clip-vit-base-patch32)             | MIT        | 610 MB         | Fallback classifier (PyTorch `.bin` weights)                          |
 
 No model is required for the mock adapters or for the test-suite. The rule-based
@@ -37,7 +37,7 @@ Taxon candidates come from `services/ai-worker/src/reefchronicle_worker/data/mar
 cd services/ai-worker
 uv sync --extra ml                                   # torch, transformers, open_clip, ...
 uv run reefchronicle-worker --list-models
-uv run reefchronicle-worker --install owlv2-base sam2.1-hiera-tiny dinov2-small bioclip
+uv run reefchronicle-worker --install owlv2-base sam2.1-hiera-tiny dinov2-small bioclip-2
 # optional alternatives
 uv run reefchronicle-worker --install grounding-dino-tiny clip-vit-b-32
 ```
@@ -48,7 +48,7 @@ From the desktop app the same happens through the protocol (`models.list`, `mode
 Adapter selection is automatic (first real adapter with installed weights, otherwise mock).
 Override per role with `REEFCHRONICLE_ADAPTER_DETECTOR=grounding-dino`,
 `…_SEGMENTER`, `…_TRACKER` (`sam2-video`, `opencv-flow`, `mock`), `…_TAXONOMY_CLASSIFIER`
-(`bioclip`, `bioclip-2`, `clip`, `mock`), `…_EMBEDDING_EXTRACTOR` (`dinov2`, `mock`), or per job
+(`bioclip-2`, `bioclip`, `clip`, `mock`), `…_EMBEDDING_EXTRACTOR` (`dinov2`, `mock`), or per job
 (`params.detector`, `segmenter`, `tracker`, `classifier`, `embedder`).
 
 ## Hardware
@@ -82,10 +82,10 @@ viridescens_. On the two largest crops (≈70×45 px) BioCLIP answered _Mola mol
 is wrong, and BioCLIP 2 answered _Balistoides viridescens_ (0.90) and _Balistoides sp._ (0.56). On a
 third crop, both said _Mola mola_. BioCLIP named _Odonus niger_ (0.99) where BioCLIP 2 stayed at
 `Teleostei`. All crops under 30 px stayed at class level for both. This is one clip of fish, with
-no coral, which is a sanity check rather than a validation. BioCLIP 2 therefore stays opt-in
-(`REEFCHRONICLE_ADAPTER_TAXONOMY_CLASSIFIER=bioclip-2` or `params.classifier`). Automatic
-selection uses it only when BioCLIP is not installed. It is about 2× slower per crop and the
-download is 1.6 GB.
+no coral, which is a sanity check rather than a validation. The coral photo evaluation below
+made BioCLIP 2 the default (ADR 0016). It is about 2× slower per crop and the download is
+1.6 GB; BioCLIP is used automatically when BioCLIP 2 is not installed, or with
+`REEFCHRONICLE_ADAPTER_TAXONOMY_CLASSIFIER=bioclip`.
 
 **Coral photos** (2026-12-19, `scripts/coral_eval`). The test set is 263 CC and public-domain
 photos of live coral from Wikimedia Commons: 42 of the 44 coral and soft-coral taxa in the

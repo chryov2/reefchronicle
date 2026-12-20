@@ -15,7 +15,7 @@ pytestmark = pytest.mark.ml
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "real"
 REAL = FIXTURES / "titan_triggerfish_chesterfield.mp4"
-REQUIRED = ("owlv2-base", "sam2.1-hiera-tiny", "dinov2-small", "bioclip")
+REQUIRED = ("owlv2-base", "sam2.1-hiera-tiny", "dinov2-small", "bioclip-2")
 
 
 def _ready() -> str | None:
@@ -82,7 +82,7 @@ def test_real_pipeline_on_reef_footage(real_worker, tmp_path):
     assert prov["detector"]["id"] in {"owlv2", "grounding-dino"}
     assert prov["detector"]["mock"] is False
     assert prov["tracker"]["id"] == "sam2-video"
-    assert prov["taxonomy_classifier"]["id"] == "bioclip"
+    assert prov["taxonomy_classifier"]["id"] == "bioclip-2"
     analysis = json.loads((ws / "analysis.json").read_text())
     enc = analysis["encounters"][0]
     track = json.loads(Path(enc["track"]["path"]).read_text())

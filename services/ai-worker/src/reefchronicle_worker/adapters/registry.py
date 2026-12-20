@@ -66,10 +66,10 @@ FACTORIES: dict[str, dict[str, Factory]] = {
         "mock": mock.MockTracker,
     },
     "taxonomy_classifier": {
-        "bioclip": _lazy("bioclip", "BioClipClassifier"),
-        # Opt-in until measured on reef footage (ADR 0014 default stays BioCLIP); auto picks
-        # it only when BioCLIP itself is not installed.
+        # BioCLIP 2 first: on 263 labelled coral photos its displayed names were right about
+        # twice as often as BioCLIP's (ADR 0016, docs/ai/models.md).
         "bioclip-2": _lazy("bioclip", "BioClip2Classifier"),
+        "bioclip": _lazy("bioclip", "BioClipClassifier"),
         "clip": _lazy("clip_classifier", "ClipClassifier"),
         "mock": mock.MockTaxonomyClassifier,
     },

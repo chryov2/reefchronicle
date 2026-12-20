@@ -20,6 +20,7 @@ history.
 | [0013](0013-offline-sync-protocol.md)       | Offline-first sync with explicit conflicts             | Accepted |
 | [0014](0014-model-defaults.md)              | Default model adapters                                 | Accepted |
 | [0015](0015-packaged-ai-worker.md)          | Packaged AI worker (uv sidecar, on-demand env)         | Accepted |
+| [0016](0016-bioclip-2-default.md)           | BioCLIP 2 default taxonomy classifier                  | Accepted |
 
 ## Template
 

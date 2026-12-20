@@ -154,8 +154,8 @@ class BioClipClassifier(TorchAdapterBase, TaxonomyClassifier):
 
 
 class BioClip2Classifier(BioClipClassifier):
-    """BioCLIP 2 (ViT-L/14, TreeOfLife-200M). Same prompts and rank aggregation; larger and
-    slower than BioCLIP, and not yet measured on reef footage (opt-in, see docs/ai/models.md)."""
+    """BioCLIP 2 (ViT-L/14, TreeOfLife-200M), the default classifier (ADR 0016). Same prompts
+    and rank aggregation as BioCLIP; larger and about 2x slower per crop."""
 
     id = "bioclip-2"
     model_id = "bioclip-2"

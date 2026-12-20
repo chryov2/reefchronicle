@@ -147,7 +147,7 @@ run on a device against this dive.
   unselected.
 - SAM 2 tracking speed: about 15 GPU-seconds per tracked second per encounter at 480 px on M5.
 - BioCLIP rarely reaches species level on small crops (identifications stay at order/family).
-  BioCLIP 2 (`bioclip-2`, opt-in, 1.6 GB) named the recorded triggerfish on the two largest
+  BioCLIP 2 (`bioclip-2`, the default since ADR 0016, 1.6 GB) named the recorded triggerfish on the two largest
   crops of the real clip where BioCLIP said _Mola mola_. On 263 labelled coral photos
   (`scripts/coral_eval`, two disjoint rounds that agree, docs/ai/models.md) its displayed
   specific names were right 67% of the time against BioCLIP's 32%, falling to 40% against 12% at
@@ -185,8 +185,8 @@ the Rust host, 0013 offline-first sync, 0014 default model adapters. Other notes
    passport, reef observation, sync), fixing any UX issues found.
 2. Obtain coral footage (two dates, same plot) and verify coral detection prompts; tune
    `detection_threshold` and categories if needed.
-   Compare `bioclip` and `bioclip-2` on the coral crops (`pnpm validate`) before choosing the
-   default classifier.
+   Re-check the classifiers on real coral video crops (`scripts/coral_eval`, `pnpm validate`);
+   BioCLIP 2 became the default on photo evidence only (ADR 0016).
 3. Click through **Settings → AI worker → Set up** in the release app; add code signing and
    notarization before distributing.
 4. Run the mobile app on iOS/Android development builds against the API.

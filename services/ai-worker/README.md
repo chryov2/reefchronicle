@@ -14,7 +14,7 @@ echo '{"v":1,"id":"1","method":"health"}' | uv run reefchronicle-worker
 
 uv sync --extra ml                       # torch, transformers, open_clip (real adapters)
 uv run reefchronicle-worker --list-models
-uv run reefchronicle-worker --install owlv2-base sam2.1-hiera-tiny dinov2-small bioclip
+uv run reefchronicle-worker --install owlv2-base sam2.1-hiera-tiny dinov2-small bioclip-2
 REEFCHRONICLE_ML_TESTS=1 uv run pytest -m ml   # real-model tests (needs fixtures/real)
 uv run python scripts/ml_smoke.py        # time every real adapter on this machine
 ```

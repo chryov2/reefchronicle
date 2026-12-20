@@ -1,4 +1,4 @@
-"""General CLIP zero-shot classifier (fallback when BioCLIP is not installed)."""
+"""General CLIP zero-shot classifier (fallback when neither BioCLIP model is installed)."""
 
 from __future__ import annotations
 

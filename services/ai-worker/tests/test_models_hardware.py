@@ -87,7 +87,7 @@ def test_registry_explicit_unknown_or_unready_adapter(mock_env):
     assert info["mock"] is True and info["role"] == "detector" and info["family"]
 
 
-def test_bioclip_2_is_an_opt_in_classifier(monkeypatch, tmp_path):
+def test_bioclip_2_is_the_default_classifier(monkeypatch, tmp_path):
     monkeypatch.setenv(models.MODELS_DIR_ENV, str(tmp_path / "m"))
     spec = models.get("bioclip-2")
     assert spec is not None and spec.repo_id == "imageomics/bioclip-2"
@@ -98,7 +98,7 @@ def test_bioclip_2_is_an_opt_in_classifier(monkeypatch, tmp_path):
 
     registry = AdapterRegistry()
     ids = registry.ids("taxonomy_classifier")
-    assert ids.index("bioclip") < ids.index("bioclip-2")  # BioCLIP stays the auto default
+    assert ids[0] == "bioclip-2" and "bioclip" in ids  # BioCLIP remains the fallback
     info = registry.instance("taxonomy_classifier", "bioclip-2").info()
     assert info.id == "bioclip-2" and info.family == "BioCLIP 2" and not info.mock
     ok, reason = registry.instance("taxonomy_classifier", "bioclip-2").ready()

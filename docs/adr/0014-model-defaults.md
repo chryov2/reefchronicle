@@ -39,3 +39,6 @@ BioCLIP 2 (`bioclip-2`, ViT-L/14, MIT) was added as an opt-in taxonomy classifie
 fish clip it named the recorded species where BioCLIP did not (see docs/ai/models.md). It has not
 been measured on coral or across a dataset, so BioCLIP remains the automatic default until a
 validation run on coral footage compares the two.
+
+**Superseded for the taxonomy role by [ADR 0016](0016-bioclip-2-default.md):** BioCLIP 2 is now
+the default classifier.
