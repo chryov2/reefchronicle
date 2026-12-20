@@ -148,9 +148,10 @@ run on a device against this dive.
 - SAM 2 tracking speed: about 15 GPU-seconds per tracked second per encounter at 480 px on M5.
 - BioCLIP rarely reaches species level on small crops (identifications stay at order/family).
   BioCLIP 2 (`bioclip-2`, opt-in, 1.6 GB) named the recorded triggerfish on the two largest
-  crops of the real clip where BioCLIP said _Mola mola_. On 140 labelled coral photos
-  (`scripts/coral_eval`, docs/ai/models.md) its displayed specific names were right 69% of the
-  time against BioCLIP's 32%, falling to 42% against 15% at video-crop size (64 px). This was
+  crops of the real clip where BioCLIP said _Mola mola_. On 263 labelled coral photos
+  (`scripts/coral_eval`, two disjoint rounds that agree, docs/ai/models.md) its displayed
+  specific names were right 67% of the time against BioCLIP's 32%, falling to 40% against 12% at
+  video-crop size (64 px). This was
   measured on photos only; coral video is still untested.
 - The web shows dive times in the viewer's time zone, not the dive's recorded time zone.
 - The e2e runs leave demo dives owned by `dev-diver` in the dev database (`pnpm infra:reset` clears them).

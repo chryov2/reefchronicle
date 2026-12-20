@@ -87,21 +87,26 @@ no coral, which is a sanity check rather than a validation. BioCLIP 2 therefore 
 selection uses it only when BioCLIP is not installed. It is about 2× slower per crop and the
 download is 1.6 GB.
 
-**Coral photos** (2026-12-19, `scripts/coral_eval`). The test set is 140 CC and public-domain photos
-of live coral from Wikimedia Commons: 42 of the 44 coral and soft-coral taxa in the candidate
-list, labelled by their Commons species category. Drawings, microscopy, museum specimens and two
-fish photos are excluded in the manifest. Each photo was classified within its category, once
-at full size and once shrunk to 64 px, which is about the size of a coral in a 720p frame.
+**Coral photos** (2026-12-19, `scripts/coral_eval`). The test set is 263 CC and public-domain
+photos of live coral from Wikimedia Commons: 42 of the 44 coral and soft-coral taxa in the
+candidate list, labelled by their Commons species category. It was collected in two rounds that
+share no photos (140 and 123). Drawings, microscopy, museum specimens, paper figures and photos
+whose subject is a fish or shrimp (49 in all) are marked `excluded` in the manifest. Each photo was
+classified within its category, once at full size and once shrunk to 64 px, which is about the
+size of a coral in a 720p frame.
 
 | Classifier | Size  | Top-1 species / genus / family | Specific name shown¹ | Shown name correct | Shown name wrong |
 | ---------- | ----- | ------------------------------ | -------------------- | ------------------ | ---------------- |
-| BioCLIP    | full  | 26% / 31% / 41%                | 112 of 140           | 36 (32%)           | 76               |
-| BioCLIP 2  | full  | 39% / 45% / 51%                | 86 of 140            | 59 (69%)           | 27               |
-| BioCLIP    | 64 px | 11% / 19% / 28%                | 107 of 140           | 16 (15%)           | 91               |
-| BioCLIP 2  | 64 px | 19% / 23% / 32%                | 48 of 140            | 20 (42%)           | 28               |
+| BioCLIP    | full  | 24% / 29% / 39%                | 201 of 263           | 64 (32%)           | 137              |
+| BioCLIP 2  | full  | 40% / 49% / 54%                | 173 of 263           | 116 (67%)          | 57               |
+| BioCLIP    | 64 px | 9% / 15% / 25%                 | 202 of 263           | 24 (12%)           | 178              |
+| BioCLIP 2  | 64 px | 18% / 22% / 29%                | 83 of 263            | 33 (40%)           | 50               |
 
 ¹ The app showed a species, genus or family. In the other cases it showed only "Scleractinia
 (order)" or something coarser.
+
+The two rounds agree. On full-size photos, BioCLIP 2's shown names were correct 69% of the time
+in round 1 and 66% in round 2, against BioCLIP's 32% and 31%.
 
 Results:
 
