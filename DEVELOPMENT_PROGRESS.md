@@ -146,13 +146,27 @@ run on a device against this dive.
   reef entities are not editable on the desktop. Sync does not delete remote data when a dive is
   unselected.
 - SAM 2 tracking speed: about 15 GPU-seconds per tracked second per encounter at 480 px on M5.
+- **Tracked outlines** (2026-12-20). The backward pass used to put the seed box on the first
+  frame of the range, seconds before the seed, so most tracks were wrong for their first
+  seconds; trackers now run backward from the seed (`reverse`). Tracks start at the first
+  detection and use every detection as a checkpoint (restart where the outline disagrees,
+  hide what still disagrees, ignore detections of implausible size). Masks are smoothed before
+  tracing and the desktop blends outlines between keyframes and draws them as curves. On the
+  13 s bannerfish clip (20 tracks), outlines matching no detection fell from 26% to 5%;
+  tracking time rose from 683 s to 976 s. Known gap: grouping can still chain different
+  animals in a dense school into one encounter, and the tracker then follows that chain.
 - BioCLIP rarely reaches species level on small crops (identifications stay at order/family).
   BioCLIP 2 (`bioclip-2`, the default since ADR 0016, 1.6 GB) named the recorded triggerfish on the two largest
-  crops of the real clip where BioCLIP said _Mola mola_. On 263 labelled coral photos
+  crops of the real clip where BioCLIP said _Mola mola_. On 261 labelled coral photos
   (`scripts/coral_eval`, two disjoint rounds that agree, docs/ai/models.md) its displayed
   specific names were right 67% of the time against BioCLIP's 32%, falling to 40% against 12% at
   video-crop size (64 px). This was
   measured on photos only; coral video is still untested.
+- **Possible-bleaching suggestions** (ADR 0017): a linear probe on BioCLIP 2 features, hard
+  corals only. On 51 bleached and 256 healthy photos (grouped cross-validation) it caught 71% of
+  bleached corals and flagged 8% of healthy ones at video-crop size. Labels are by eye, not
+  expert-verified, and it has not been tested on coral video. Suggestions stay `AI_UNVERIFIED`
+  and are applied to an observation only by the user.
 - The web shows dive times in the viewer's time zone, not the dive's recorded time zone.
 - The e2e runs leave demo dives owned by `dev-diver` in the dev database (`pnpm infra:reset` clears them).
 - Web: review queue spans all visible organizations; bucket list has no taxon picker; OSM tiles
@@ -169,7 +183,8 @@ run on a device against this dive.
 
 ## Architectural decisions
 
-ADRs 0001–0014 in `docs/adr/`. Added this session: 0011 dev OIDC issuer, 0012 desktop SQLite in
+ADRs 0001–0017 in `docs/adr/` (0015 packaged worker, 0016 BioCLIP 2 default, 0017 bleaching
+probe). Added this session: 0011 dev OIDC issuer, 0012 desktop SQLite in
 the Rust host, 0013 offline-first sync, 0014 default model adapters. Other notes:
 
 - Worker venv: always `uv run --no-sync` once the `ml` extra is installed (plain `uv run`

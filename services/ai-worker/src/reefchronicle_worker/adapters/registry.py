@@ -32,6 +32,7 @@ ROLES = (
     "taxonomy_classifier",
     "embedding_extractor",
     "reidentifier",
+    "condition_assessor",
 )
 
 Factory = Callable[[], Adapter]
@@ -66,7 +67,7 @@ FACTORIES: dict[str, dict[str, Factory]] = {
         "mock": mock.MockTracker,
     },
     "taxonomy_classifier": {
-        # BioCLIP 2 first: on 263 labelled coral photos its displayed names were right about
+        # BioCLIP 2 first: on 261 labelled coral photos its displayed names were right about
         # twice as often as BioCLIP's (ADR 0016, docs/ai/models.md).
         "bioclip-2": _lazy("bioclip", "BioClip2Classifier"),
         "bioclip": _lazy("bioclip", "BioClipClassifier"),
@@ -79,6 +80,11 @@ FACTORIES: dict[str, dict[str, Factory]] = {
     },
     "reidentifier": {
         "rule-based": RuleBasedReIdentifier,
+    },
+    "condition_assessor": {
+        # Possible bleaching on hard-coral tracks (ADR 0017). Needs BioCLIP 2 installed.
+        "bioclip-2-bleaching": _lazy("bleaching", "BioClip2BleachingAssessor"),
+        "mock": mock.MockConditionAssessor,
     },
 }
 

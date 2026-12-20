@@ -157,6 +157,29 @@ class Identification:
 
 
 @dataclass
+class ConditionAssessment:
+    """Per-flag condition suggestions for one coral track, e.g. ``possible_bleaching``.
+
+    Each flag is ``{"score": 0..1, "flag": bool, "threshold": float}``. Scores are not
+    calibrated probabilities; the flag only means the score passed the adapter's threshold.
+    """
+
+    flags: dict[str, dict[str, Any]]
+    frames_used: list[float] = field(default_factory=list)
+    calibrated: bool = False
+    extra: dict[str, Any] = field(default_factory=dict)
+
+    def to_dict(self) -> dict[str, Any]:
+        out = {
+            "flags": self.flags,
+            "frames_used": self.frames_used,
+            "calibrated": self.calibrated,
+        }
+        out.update(self.extra)
+        return out
+
+
+@dataclass
 class MatchQuery:
     embedding: np.ndarray | None
     shape: dict[str, Any] | None
@@ -256,9 +279,12 @@ class Tracker(Adapter):
         frame_step: int = 1,
         progress: ProgressFn | None = None,
         should_cancel: Callable[[], bool] | None = None,
+        reverse: bool = False,
     ) -> list[TrackFrame]:
-        """Follow the seeded object through [start_s, end_s].
+        """Follow the seeded object through [start_s, end_s], frames in time order.
 
+        The seed belongs to the first processed frame: ``start_s``, or ``end_s`` when
+        ``reverse`` (tracking backward in time from the seed).
         ``frame_step`` processes every n-th decoded frame (the UI interpolates between
         keyframes); ``chunk_frames`` bounds memory per propagation chunk.
         """
@@ -271,6 +297,20 @@ class TaxonomyClassifier(Adapter):
     def classify(
         self, crops: Iterable[np.ndarray], category: str | None = None
     ) -> Identification: ...
+
+
+class ConditionAssessor(Adapter):
+    role = "condition_assessor"
+
+    @abstractmethod
+    def applies_to(self, category: str | None) -> bool:
+        """Whether the adapter can judge tracks of this detection category."""
+
+    @abstractmethod
+    def assess(
+        self, crops: Iterable[np.ndarray], category: str | None = None
+    ) -> ConditionAssessment:
+        """Suggest condition flags from the track's representative crops."""
 
 
 class EmbeddingExtractor(Adapter):

@@ -431,7 +431,27 @@ export interface Encounter {
 	created_at: string;
 	updated_at: string;
 	version: number;
+	/** AI condition suggestion for a hard-coral track; always unverified (ADR 0017). */
+	condition_suggestion?: ConditionSuggestion | null;
 	identification: Identification | null;
+}
+
+export interface ConditionSuggestionFlag {
+	/** 0..1 probe score; not a calibrated probability. */
+	score: number;
+	/** True when the score passed the threshold. */
+	flag: boolean;
+	threshold: number;
+}
+
+export interface ConditionSuggestion {
+	flags: { possible_bleaching?: ConditionSuggestionFlag };
+	frames_used: number[];
+	calibrated: boolean;
+	mock: boolean;
+	verification_state: 'AI_UNVERIFIED';
+	probe_version?: string;
+	provenance?: { condition_assessor?: { id: string; family: string; version: string | null } };
 }
 
 export interface VideoTrack {
@@ -576,13 +596,79 @@ export function trackFrameAt(
 		lerp(a.bbox[3], b.bbox[3])
 	];
 	let polygon = f < 0.5 ? a.polygon : b.polygon;
-	if (a.polygon && b.polygon && a.polygon.length === b.polygon.length) {
-		polygon = a.polygon.map((p, i) => [
-			lerp(p[0], b.polygon![i]![0]),
-			lerp(p[1], b.polygon![i]![1])
-		]);
+	if (a.polygon && b.polygon && a.polygon.length >= 3 && b.polygon.length >= 3) {
+		polygon = morphPolygons(a.polygon, b.polygon, f);
 	}
 	return { t_s: t, bbox, polygon, score: a.score, visible: true };
+}
+
+/**
+ * Blend two outlines of the same object. Keyframes have different vertex counts, so both are
+ * resampled to `n` points evenly spaced along the outline, turned the same way round and
+ * rotated to line up before blending. The outline then glides between keyframes.
+ */
+export function morphPolygons(
+	a: [number, number][],
+	b: [number, number][],
+	f: number,
+	n = 64
+): [number, number][] {
+	const ra = resamplePolygon(a, n);
+	let rb = resamplePolygon(b, n);
+	if (Math.sign(signedArea(ra)) !== Math.sign(signedArea(rb))) rb = rb.reverse();
+	let best = 0;
+	let bestCost = Infinity;
+	for (let shift = 0; shift < n; shift++) {
+		let cost = 0;
+		for (let i = 0; i < n && cost < bestCost; i++) {
+			const p = ra[i]!;
+			const q = rb[(i + shift) % n]!;
+			cost += (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2;
+		}
+		if (cost < bestCost) {
+			bestCost = cost;
+			best = shift;
+		}
+	}
+	return ra.map((p, i) => {
+		const q = rb[(i + best) % n]!;
+		return [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f];
+	});
+}
+
+/** `n` points evenly spaced along a closed outline, starting at its first vertex. */
+export function resamplePolygon(poly: [number, number][], n: number): [number, number][] {
+	const m = poly.length;
+	const cum = [0];
+	for (let i = 0; i < m; i++) {
+		const p = poly[i]!;
+		const q = poly[(i + 1) % m]!;
+		cum.push(cum[i]! + Math.hypot(q[0] - p[0], q[1] - p[1]));
+	}
+	const total = cum[m]!;
+	if (total <= 0) return Array.from({ length: n }, () => [poly[0]![0], poly[0]![1]]);
+	const out: [number, number][] = [];
+	let seg = 0;
+	for (let k = 0; k < n; k++) {
+		const d = (k / n) * total;
+		while (seg < m - 1 && cum[seg + 1]! < d) seg++;
+		const p = poly[seg]!;
+		const q = poly[(seg + 1) % m]!;
+		const len = cum[seg + 1]! - cum[seg]!;
+		const u = len > 0 ? (d - cum[seg]!) / len : 0;
+		out.push([p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u]);
+	}
+	return out;
+}
+
+function signedArea(poly: [number, number][]): number {
+	let s = 0;
+	for (let i = 0; i < poly.length; i++) {
+		const p = poly[i]!;
+		const q = poly[(i + 1) % poly.length]!;
+		s += p[0] * q[1] - q[0] * p[1];
+	}
+	return s / 2;
 }
 
 // ─── Formatting helpers shared by all clients ───────────────────────────────────────────────

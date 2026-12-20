@@ -18,6 +18,8 @@ from reefchronicle_worker import geometry
 from reefchronicle_worker.adapters.base import (
     AdapterInfo,
     Box,
+    ConditionAssessment,
+    ConditionAssessor,
     Detection,
     Detector,
     EmbeddingExtractor,
@@ -31,7 +33,7 @@ from reefchronicle_worker.adapters.base import (
     TrackFrame,
 )
 from reefchronicle_worker.taxonomy import aggregate_ranks, load_taxa, softmax
-from reefchronicle_worker.video import iter_frames_between
+from reefchronicle_worker.video import frames_for_tracking
 
 MOCK_VERSION = "mock-1"
 
@@ -198,6 +200,7 @@ class MockTracker(Tracker):
         frame_step: int = 1,
         progress: ProgressFn | None = None,
         should_cancel: Callable[[], bool] | None = None,
+        reverse: bool = False,
     ) -> list[TrackFrame]:
         frames: list[TrackFrame] = []
         current = (
@@ -208,8 +211,13 @@ class MockTracker(Tracker):
         lost = 0
         total = max(end_s - start_s, 1e-3)
         for n, frame in enumerate(
-            iter_frames_between(
-                video_path, start_s, end_s, max_side=max_side, step=max(1, frame_step)
+            frames_for_tracking(
+                video_path,
+                start_s,
+                end_s,
+                max_side=max_side,
+                step=max(1, frame_step),
+                reverse=reverse,
             )
         ):
             if should_cancel and should_cancel():
@@ -247,10 +255,13 @@ class MockTracker(Tracker):
                     )
                 )
             if progress and n % 10 == 0:
-                progress(min((frame.t_s - start_s) / total, 1.0), f"tracking {frame.t_s:.1f}s")
+                progress(
+                    min(abs(frame.t_s - (end_s if reverse else start_s)) / total, 1.0),
+                    f"tracking {frame.t_s:.1f}s",
+                )
             if lost > 15:
                 break
-        return frames
+        return sorted(frames, key=lambda f: f.t_s)
 
 
 class MockTaxonomyClassifier(TaxonomyClassifier):
@@ -339,3 +350,38 @@ class MockEmbeddingExtractor(EmbeddingExtractor):
             acc /= n
         norm = float(np.linalg.norm(acc))
         return acc / norm if norm > 0 else acc
+
+
+class MockConditionAssessor(ConditionAssessor):
+    """Demonstration only: share of bright, colourless pixels as a fake bleaching score."""
+
+    id = "mock"
+
+    def info(self) -> AdapterInfo:
+        return AdapterInfo(
+            role=self.role,
+            id=self.id,
+            family="mock-condition",
+            checkpoint=None,
+            version=MOCK_VERSION,
+            device="cpu",
+            mock=True,
+        )
+
+    def applies_to(self, category: str | None) -> bool:
+        return "coral" in (category or "").lower() and "soft" not in (category or "").lower()
+
+    def assess(
+        self, crops: Iterable[np.ndarray], category: str | None = None
+    ) -> ConditionAssessment:
+        crops = [c for c in crops if c is not None and c.size]
+        if not crops:
+            return ConditionAssessment(flags={})
+        shares = []
+        for c in crops:
+            hsv = cv2.cvtColor(c, cv2.COLOR_BGR2HSV)
+            shares.append(float(((hsv[..., 1] < 46) & (hsv[..., 2] > 166)).mean()))
+        score = round(float(np.mean(shares)), 4)
+        return ConditionAssessment(
+            flags={"possible_bleaching": {"score": score, "flag": score >= 0.5, "threshold": 0.5}}
+        )

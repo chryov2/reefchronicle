@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { sampleAt, trackFrameAt, type TrackGeometry } from '@reefchronicle/shared-types';
+import {
+	morphPolygons,
+	resamplePolygon,
+	sampleAt,
+	trackFrameAt,
+	type TrackGeometry
+} from '@reefchronicle/shared-types';
 
 const geometry: TrackGeometry = {
 	track_id: 't',
@@ -53,7 +59,7 @@ describe('trackFrameAt', () => {
 		expect(trackFrameAt(geometry, 11.4)).toBeNull();
 	});
 
-	it('falls back to the nearer polygon when vertex counts differ', () => {
+	it('falls back to the nearer polygon when one is degenerate', () => {
 		const f = trackFrameAt(geometry, 11.9)!;
 		expect(f.polygon?.length).toBe(2);
 	});
@@ -82,5 +88,50 @@ describe('sampleAt', () => {
 		expect(sampleAt(samples, -3)?.depth_m).toBe(0);
 		expect(sampleAt(samples, 70)).toBeNull();
 		expect(sampleAt([], 1)).toBeNull();
+	});
+});
+
+describe('morphPolygons', () => {
+	const square: [number, number][] = [
+		[0, 0],
+		[1, 0],
+		[1, 1],
+		[0, 1]
+	];
+	// The same square shifted right, with more vertices, starting elsewhere and wound the
+	// other way: what consecutive keyframes from a mask tracer look like.
+	const shifted: [number, number][] = [
+		[3, 1],
+		[2, 1],
+		[2, 0.5],
+		[2, 0],
+		[2.5, 0],
+		[3, 0],
+		[3, 0.5]
+	];
+
+	it('resamples evenly along the outline', () => {
+		const r = resamplePolygon(square, 8);
+		expect(r).toHaveLength(8);
+		expect(r[1]![0]).toBeCloseTo(0.5);
+		expect(r[2]![0]).toBeCloseTo(1);
+		expect(r[3]![1]).toBeCloseTo(0.5);
+	});
+
+	it('blends outlines with different vertex counts, start points and winding', () => {
+		const mid = morphPolygons(square, shifted, 0.5, 16);
+		expect(mid).toHaveLength(16);
+		// Halfway is the square moved by 1, not a twisted shape.
+		const xs = mid.map((p) => p[0]);
+		const ys = mid.map((p) => p[1]);
+		expect(Math.min(...xs)).toBeCloseTo(1);
+		expect(Math.max(...xs)).toBeCloseTo(2);
+		expect(Math.min(...ys)).toBeCloseTo(0);
+		expect(Math.max(...ys)).toBeCloseTo(1);
+	});
+
+	it('returns the first outline at f = 0', () => {
+		const start = morphPolygons(square, shifted, 0, 4);
+		expect(start).toEqual(resamplePolygon(square, 4));
 	});
 });

@@ -104,7 +104,10 @@ restoration_activity}` each `{flag: bool, note}`), `coverage_note` (what was and
 - **encounters**: meaningful grouping of tracks ("Green Sea Turtle at 08:32"). `id`,
   `dive_id`, `media_asset_id`, `kind` (`ANIMAL_SIGHTING`, `REEF_FEATURE`, `DIVER`, `DEBRIS`,
   `OTHER`), `primary_track_id`, `start_s`, `end_s`, `category`, `thumbnail_path`, `notes`,
-  `verification_state`, `visibility`, `passport_added_at`.
+  `verification_state`, `visibility`, `passport_added_at`, `condition_suggestion` (JSON from the
+  worker's `condition_assessor`, e.g. `{flags: {possible_bleaching: {score, flag, threshold}},
+provenance, mock, verification_state: "AI_UNVERIFIED"}`; hard corals only; a suggestion the
+  user may copy into a reef observation's condition, never applied automatically).
 - **taxa**: cached taxonomy. `id`, `aphia_id`, `scientific_name`, `rank`, `kingdom`, `phylum`,
   `class`, `order`, `family`, `genus`, `species`, `authority`, `status`, `common_names` (JSON
   list of `{name, language, source}`), `source_provider`, `source_record_id`, `retrieved_at`.

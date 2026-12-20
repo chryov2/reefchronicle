@@ -21,7 +21,7 @@ from reefchronicle_worker.adapters.base import (
     Tracker,
     TrackFrame,
 )
-from reefchronicle_worker.video import iter_frames_between
+from reefchronicle_worker.video import frames_for_tracking
 
 LOST_AFTER_FRAMES = 15
 MIN_POINTS = 6
@@ -55,6 +55,7 @@ class FlowBoxTracker(Tracker):
         frame_step: int = 1,
         progress: ProgressFn | None = None,
         should_cancel: Callable[[], bool] | None = None,
+        reverse: bool = False,
     ) -> list[TrackFrame]:
         box: Box = seed.box or (
             geometry.clamp_box([seed.point[0] - 0.05, seed.point[1] - 0.05, 0.1, 0.1])
@@ -74,8 +75,13 @@ class FlowBoxTracker(Tracker):
             "criteria": (cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 30, 0.01),
         }
         for n, frame in enumerate(
-            iter_frames_between(
-                video_path, start_s, end_s, max_side=max_side, step=max(1, frame_step)
+            frames_for_tracking(
+                video_path,
+                start_s,
+                end_s,
+                max_side=max_side,
+                step=max(1, frame_step),
+                reverse=reverse,
             )
         ):
             if should_cancel and should_cancel():
@@ -114,7 +120,10 @@ class FlowBoxTracker(Tracker):
             out.append(self._frame(frame, box, min(1.0, len(good_new) / 40.0 + 0.3), True))
             prev_gray, points = gray, good_new.reshape(-1, 1, 2)
             if progress and n % 10 == 0:
-                progress(min((frame.t_s - start_s) / total, 1.0), f"tracking {frame.t_s:.1f}s")
+                progress(
+                    min(abs(frame.t_s - (end_s if reverse else start_s)) / total, 1.0),
+                    f"tracking {frame.t_s:.1f}s",
+                )
         return out
 
     @staticmethod

@@ -58,6 +58,9 @@ pub struct Encounter {
     pub created_at: String,
     pub updated_at: String,
     pub version: i64,
+    /// AI condition suggestion (possible bleaching), never verified truth (ADR 0017).
+    #[serde(default)]
+    pub condition_suggestion: Option<Value>,
     /// Current identification (joined), if any.
     #[serde(default)]
     pub identification: Option<Identification>,
@@ -241,7 +244,7 @@ pub fn finish_run(
 
 const ENC_COLS: &str = "e.id, e.dive_id, e.media_asset_id, e.analysis_run_id, e.kind, e.category, e.start_s, e.end_s,
     e.confidence, e.primary_track_id, e.thumbnail_path, e.seed_box, e.notes, e.mock, e.verification_state,
-    e.visibility, e.passport_added_at, e.created_at, e.updated_at, e.version";
+    e.visibility, e.passport_added_at, e.created_at, e.updated_at, e.version, e.condition_suggestion";
 
 fn map_encounter(r: &Row<'_>) -> rusqlite::Result<Encounter> {
     Ok(Encounter {
@@ -265,6 +268,7 @@ fn map_encounter(r: &Row<'_>) -> rusqlite::Result<Encounter> {
         created_at: r.get(17)?,
         updated_at: r.get(18)?,
         version: r.get(19)?,
+        condition_suggestion: json_value(r.get(20)?),
         identification: None,
     })
 }
@@ -284,6 +288,7 @@ pub struct NewEncounter {
     pub thumbnail_path: Option<String>,
     pub seed_box: Option<Value>,
     pub mock: bool,
+    pub condition_suggestion: Option<Value>,
 }
 
 pub fn insert_encounter(db: &Db, e: &NewEncounter) -> AppResult<Encounter> {
@@ -291,8 +296,9 @@ pub fn insert_encounter(db: &Db, e: &NewEncounter) -> AppResult<Encounter> {
     let ts = now();
     db.lock().execute(
         "INSERT INTO encounters (id, dive_id, media_asset_id, analysis_run_id, kind, category, start_s, end_s,
-            confidence, primary_track_id, thumbnail_path, seed_box, mock, created_at, updated_at)
-         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?14)",
+            confidence, primary_track_id, thumbnail_path, seed_box, mock, created_at, updated_at,
+            condition_suggestion)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?14, ?15)",
         params![
             id,
             e.dive_id,
@@ -307,7 +313,8 @@ pub fn insert_encounter(db: &Db, e: &NewEncounter) -> AppResult<Encounter> {
             e.thumbnail_path,
             e.seed_box.as_ref().map(|v| v.to_string()),
             e.mock as i64,
-            ts
+            ts,
+            e.condition_suggestion.as_ref().map(|v| v.to_string())
         ],
     )?;
     get_encounter(db, &id)

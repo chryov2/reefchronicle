@@ -170,6 +170,7 @@ def track_object(ctx: JobContext, params: dict[str, Any]) -> dict[str, Any]:
             frame_step=frame_step,
             progress=lambda p, m: ctx.progress(0.5 + p * 0.5, m),
             should_cancel=ctx.should_cancel,
+            reverse=True,
         )
         frames = [f for f in backward if f.t_s < t_s - 1e-6] + frames
     ctx.check_cancelled()

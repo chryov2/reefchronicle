@@ -65,7 +65,7 @@ Scoped: `pnpm --filter @reefchronicle/<web|desktop|mobile> <script>`; `go -C ser
 - Mobile: use `pnpm expo install <pkg>` for Expo-managed deps. Mobile pins ESLint 9 (ADR-0008).
 - Keep every API route in `openapi.yaml`. A Go test enforces it, and CI checks the generated TS client is current.
 - Rust checks need `apps/desktop/build` (Tauri embeds it). The root scripts build it if missing.
-- Still out of scope (future versions): 3D/SLAM, COLMAP, acoustic/DVL positioning, calibrated growth, custom model training, Redis, external queues, Kubernetes, microservices, cloud AI.
+- Still out of scope (future versions): 3D/SLAM, COLMAP, acoustic/DVL positioning, calibrated growth, custom model training (exception: small linear probes on frozen backbones, ADR 0017), Redis, external queues, Kubernetes, microservices, cloud AI.
 - The worker venv may hold the optional `ml` extra: use `uv run --no-sync` so it is not uninstalled.
 - Desktop SQLite migrations live in `apps/desktop/src-tauri/src/db/migrations` (append only); API migrations in `services/api/migrations`.
 - Packaging: `tauri.bundle.conf.json` (sidecar + resources) is merged only by `build:desktop-app`;

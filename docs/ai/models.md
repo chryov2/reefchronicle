@@ -48,8 +48,9 @@ From the desktop app the same happens through the protocol (`models.list`, `mode
 Adapter selection is automatic (first real adapter with installed weights, otherwise mock).
 Override per role with `REEFCHRONICLE_ADAPTER_DETECTOR=grounding-dino`,
 `…_SEGMENTER`, `…_TRACKER` (`sam2-video`, `opencv-flow`, `mock`), `…_TAXONOMY_CLASSIFIER`
-(`bioclip-2`, `bioclip`, `clip`, `mock`), `…_EMBEDDING_EXTRACTOR` (`dinov2`, `mock`), or per job
-(`params.detector`, `segmenter`, `tracker`, `classifier`, `embedder`).
+(`bioclip-2`, `bioclip`, `clip`, `mock`), `…_EMBEDDING_EXTRACTOR` (`dinov2`, `mock`),
+`…_CONDITION_ASSESSOR` (`bioclip-2-bleaching`, `mock`), or per job (`params.detector`,
+`segmenter`, `tracker`, `classifier`, `embedder`, `condition_assessor`).
 
 ## Hardware
 
@@ -87,20 +88,21 @@ made BioCLIP 2 the default (ADR 0016). It is about 2× slower per crop and the d
 1.6 GB; BioCLIP is used automatically when BioCLIP 2 is not installed, or with
 `REEFCHRONICLE_ADAPTER_TAXONOMY_CLASSIFIER=bioclip`.
 
-**Coral photos** (2026-12-19, `scripts/coral_eval`). The test set is 263 CC and public-domain
+**Coral photos** (2026-12-19, `scripts/coral_eval`). The test set is 261 CC and public-domain
 photos of live coral from Wikimedia Commons: 42 of the 44 coral and soft-coral taxa in the
 candidate list, labelled by their Commons species category. It was collected in two rounds that
-share no photos (140 and 123). Drawings, microscopy, museum specimens, paper figures and photos
-whose subject is a fish or shrimp (49 in all) are marked `excluded` in the manifest. Each photo was
+share no photos (140 and 123). Drawings, microscopy, museum specimens, paper figures, photos
+whose subject is a fish or shrimp, and one image filed under two species on Commons (51 in all)
+are marked `excluded` in the manifest. Each photo was
 classified within its category, once at full size and once shrunk to 64 px, which is about the
 size of a coral in a 720p frame.
 
 | Classifier | Size  | Top-1 species / genus / family | Specific name shown¹ | Shown name correct | Shown name wrong |
 | ---------- | ----- | ------------------------------ | -------------------- | ------------------ | ---------------- |
-| BioCLIP    | full  | 24% / 29% / 39%                | 201 of 263           | 64 (32%)           | 137              |
-| BioCLIP 2  | full  | 40% / 49% / 54%                | 173 of 263           | 116 (67%)          | 57               |
-| BioCLIP    | 64 px | 9% / 15% / 25%                 | 202 of 263           | 24 (12%)           | 178              |
-| BioCLIP 2  | 64 px | 18% / 22% / 29%                | 83 of 263            | 33 (40%)           | 50               |
+| BioCLIP    | full  | 24% / 30% / 39%                | 201 of 261           | 64 (32%)           | 137              |
+| BioCLIP 2  | full  | 40% / 49% / 54%                | 173 of 261           | 116 (67%)          | 57               |
+| BioCLIP    | 64 px | 9% / 15% / 26%                 | 200 of 261           | 24 (12%)           | 176              |
+| BioCLIP 2  | 64 px | 18% / 23% / 29%                | 83 of 261            | 33 (40%)           | 50               |
 
 ¹ The app showed a species, genus or family. In the other cases it showed only "Scleractinia
 (order)" or something coarser.
@@ -151,6 +153,42 @@ Every adapter ran on MPS without CPU fallback. Decisions taken from these number
   overlays between keyframes. Expect roughly 0.5–1 min of GPU time per minute of encounter
   footage on an M-series Mac; the desktop shows progress and the job can be cancelled and
   resumed.
+
+## Coral condition: possible bleaching
+
+`bioclip-2-bleaching` (role `condition_assessor`, ADR 0017) is not a separate download: it is
+a 768-weight linear probe, `src/reefchronicle_worker/data/bleaching_probe.json`, applied to
+BioCLIP 2 image features of a hard-coral track's representative crops. It is available whenever
+`bioclip-2` is installed and reuses the loaded model. Its output is a suggestion
+(`condition_suggestion`, `AI_UNVERIFIED`) that the user may apply to a reef observation.
+
+Training data (`scripts/bleaching/manifest.json`): 51 bleached and 256 healthy hard-coral
+photos. Bleached photos come from Wikimedia Commons (`Category:Coral bleaching` and title
+searches) and Openverse (mostly Flickr); healthy ones are the live-coral photos of
+`scripts/coral_eval`, minus six that look pale. All are CC BY, CC BY-SA, CC0 or public domain;
+license and creator are listed per photo. Maps, slides, aerial shots, nurseries, people, dead
+skeletons and mixed scenes were excluded. Labels were set by eye and are not expert-verified.
+
+Evaluation (2026-12-20, `train.py`; 5-fold cross-validation repeated 10 times, photos with
+image-feature cosine > 0.9 kept in the same fold, centre 70% crop):
+
+| Method                         | Size   | AUC  | Bleached caught | Healthy flagged |
+| ------------------------------ | ------ | ---- | --------------- | --------------- |
+| Linear probe (shipped)         | 64 px  | 0.92 | 36 of 51 (71%)  | 20 of 256 (8%)  |
+| Linear probe (shipped)         | 512 px | 0.89 | 34 of 51 (67%)  | 24 of 256 (9%)  |
+| BioCLIP 2 zero-shot prompts \* | 512 px | 0.81 | 5 of 28         | 7 of 255        |
+| Colour (pale, unsaturated) \*  | 512 px | 0.65 | 10 of 28        | 38 of 255       |
+
+\* Earlier, smaller set (28 bleached, 255 healthy).
+
+The most confident false alarms were pale staghorn, white-tipped _Acropora_ and brain coral next
+to dead staghorn. Coral video has not been tested. Reproduce:
+
+```sh
+uv run --no-sync python scripts/bleaching/fetch.py /tmp/bleach
+uv run --no-sync python scripts/bleaching/train.py /tmp/bleach          # evaluation only
+uv run --no-sync python scripts/bleaching/train.py /tmp/bleach --write  # rewrite the probe
+```
 
 ## Troubleshooting
 

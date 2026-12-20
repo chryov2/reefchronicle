@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -16,7 +17,13 @@ from typing import Any
 import numpy as np
 
 from reefchronicle_worker import geometry
-from reefchronicle_worker.adapters.base import Detection, Seed, Track, TrackFrame
+from reefchronicle_worker.adapters.base import (
+    AdapterUnavailable,
+    Detection,
+    Seed,
+    Track,
+    TrackFrame,
+)
 from reefchronicle_worker.ids import uuid7
 from reefchronicle_worker.jobs.common import (
     DEFAULT_CATEGORIES,
@@ -66,6 +73,8 @@ class Settings:
     track_max_side: int = 480
     nms_iou: float = 0.7
     representative_frames: int = 5
+    anchor_iou: float = 0.5
+    max_reseeds: int = 4
     extra: dict[str, Any] = field(default_factory=dict)
 
     @classmethod
@@ -97,6 +106,8 @@ class Settings:
             track_max_side=int(optional(params, "track_max_side", int, 480)),
             nms_iou=float(optional(params, "nms_iou", (int, float), 0.7)),
             representative_frames=int(optional(params, "representative_frames", int, 5)),
+            anchor_iou=float(optional(params, "anchor_iou", (int, float), 0.5)),
+            max_reseeds=int(optional(params, "max_reseeds", int, 4)),
         )
 
     def to_dict(self) -> dict[str, Any]:
@@ -136,6 +147,10 @@ class EncounterDraft:
             "mean_score": round(self.mean_score, 4),
             "seed": {"t_s": best.t_s, "box": best.box, "score": best.score},
             "first_box": self.detections[0].box,
+            # Every detection of this encounter: the tracker is checked against these.
+            "anchors": [
+                {"t_s": d.t_s, "box": d.box, "score": round(d.score, 4)} for d in self.detections
+            ],
         }
 
 
@@ -220,6 +235,9 @@ def run(ctx: JobContext, params: dict[str, Any]) -> dict[str, Any]:
     embedder = roles["embedding_extractor"].adapter
     provenance = adapter_provenance(*roles.values())
     mock = any_mock(provenance)
+    assessor = _condition_assessor(ctx, params, mock)
+    if assessor is not None:
+        provenance.update(adapter_provenance(assessor))
     timings: dict[str, float] = {}
 
     checkpoint = ctx.load_checkpoint()
@@ -317,13 +335,13 @@ def run(ctx: JobContext, params: dict[str, Any]) -> dict[str, Any]:
     described: dict[str, dict[str, Any]] = state.setdefault("described", {})
     todo = [e for e in encounter_dicts if e["encounter_id"] not in described]
     if todo:
-        ctx.stage("describe", "extracting embeddings and proposing identifications")
+        ctx.stage("describe", "extracting embeddings, identifications and coral condition")
         t0 = time.monotonic()
         for i, enc in enumerate(todo):
             ctx.check_cancelled()
             track_meta = tracks_state[enc["encounter_id"]]
             described[enc["encounter_id"]] = _describe_track(
-                ctx, settings, embedder, classifier, track_meta, enc, provenance, mock
+                ctx, settings, embedder, classifier, assessor, track_meta, enc, provenance, mock
             )
             ctx.progress(
                 (i + 1) / len(todo),
@@ -354,6 +372,7 @@ def run(ctx: JobContext, params: dict[str, Any]) -> dict[str, Any]:
                 "identification": described.get(enc["encounter_id"], {}).get("identification"),
                 "embedding_path": described.get(enc["encounter_id"], {}).get("embedding_path"),
                 "shape": described.get(enc["encounter_id"], {}).get("shape"),
+                "condition": described.get(enc["encounter_id"], {}).get("condition"),
             }
             for enc in encounter_dicts
         ],
@@ -455,38 +474,48 @@ def _track_encounter(
         category=enc["category"],
         score=float(enc["seed"]["score"]),
     )
-    start = max(s.start_s, enc["start_s"] - s.track_pad_s)
-    end = min(video_end_s, enc["end_s"] + s.track_pad_s, start + s.max_track_duration_s)
-    if end <= start:
-        end = min(video_end_s, start + 1.0)
+    anchors = [
+        Seed(
+            t_s=float(a["t_s"]),
+            box=list(a["box"]),
+            category=enc["category"],
+            score=float(a["score"]),
+        )
+        for a in enc.get("anchors") or []
+    ] or [seed]  # encounters checkpointed before anchors existed: track forward from the seed
+    anchors, size_range = plausible_anchors(anchors)
+    first = anchors[0]
+    end = min(video_end_s, enc["end_s"] + s.track_pad_s, first.t_s + s.max_track_duration_s)
+    if end <= first.t_s:
+        end = min(video_end_s, first.t_s + 1.0)
     track_id = uuid7()
     step = frame_step_for(float(ctx._video_info.get("nominal_fps") or 0.0), s.track_fps)
-    # Track forward from the seed, then backward to the encounter start, and stitch.
-    forward = tracker.track(
-        s.video_path,
-        seed,
-        seed.t_s,
-        end,
-        max_side=s.track_max_side,
-        chunk_frames=s.chunk_frames,
-        frame_step=step,
-        progress=lambda p, m: ctx.progress(ctx.record.progress, m),
-        should_cancel=ctx.should_cancel,
-    )
-    frames: list[TrackFrame] = forward
-    if seed.t_s - start > 0.25:
-        backward = tracker.track(
+    tolerance = step / max(float(ctx._video_info.get("nominal_fps") or 0.0), 1.0) / 2 + 0.05
+
+    def track_from(a: Seed, until: float = end, reverse: bool = False) -> list[TrackFrame]:
+        return tracker.track(
             s.video_path,
-            seed,
-            start,
-            seed.t_s,
+            a,
+            until if reverse else a.t_s,
+            a.t_s if reverse else until,
             max_side=s.track_max_side,
             chunk_frames=s.chunk_frames,
             frame_step=step,
+            progress=lambda p, m: ctx.progress(ctx.record.progress, m),
             should_cancel=ctx.should_cancel,
+            reverse=reverse,
         )
-        # The backward pass tracks forward from `start`; keep frames before the seed only.
-        frames = [f for f in backward if f.t_s < seed.t_s - 1e-6] + forward
+
+    frames, checks, reseeds = track_with_anchors(
+        track_from, anchors, end, tolerance, s.anchor_iou, s.max_reseeds, ctx.should_cancel
+    )
+    # Lead-in: backward in time from the first detection, so the outline is there as the
+    # animal enters (seeded on the detection's own frame).
+    lead_start = max(s.start_s, enc["start_s"] - s.track_pad_s)
+    if first.t_s - lead_start > 0.25 and not ctx.should_cancel():
+        lead = track_from(first, until=lead_start, reverse=True)
+        frames = [f for f in lead if f.t_s < first.t_s - 1e-6] + frames
+    frames = hide_implausible_sizes(frames, size_range)
     ctx.check_cancelled()
     visible = [f for f in frames if f.visible]
     confidence = (
@@ -505,12 +534,22 @@ def _track_encounter(
         frame_size=frame_size,
         notes=list(getattr(tracker, "notes", []) or []),
     )
+    agreement = sum(1 for c in checks if c["iou"] >= s.anchor_iou) / len(checks) if checks else 1.0
+    if track.tracking_quality == "GOOD" and agreement < 0.6:
+        track.tracking_quality = "UNCERTAIN"
     thumb = save_track_thumbnail(ctx, s.video_path, track_id, frames, s.max_side)
     data = track_to_dict(
         track,
         provenance,
         mock,
-        {"encounter_id": enc["encounter_id"], "thumbnail_path": thumb, "seed": enc["seed"]},
+        {
+            "encounter_id": enc["encounter_id"],
+            "thumbnail_path": thumb,
+            "seed": enc["seed"],
+            "detector_checks": checks,
+            "detector_agreement": round(agreement, 3),
+            "reseeds": reseeds,
+        },
     )
     write_track(ctx, data)
     if hasattr(tracker, "notes"):
@@ -518,11 +557,154 @@ def _track_encounter(
     return data
 
 
+ANCHOR_SIZE_RATIO = 4.0
+
+
+def plausible_anchors(anchors: list[Seed]) -> tuple[list[Seed], tuple[float, float]]:
+    """Detections of a sensible size for this animal, and the box-area range that implies.
+
+    The detector sometimes boxes a distant school as one "fish", or a speck, and grouping can
+    put that box in an encounter. Box area more than 4x from the encounter's median is not
+    used as a checkpoint.
+    """
+    areas = [a.box[2] * a.box[3] for a in anchors if a.box is not None]
+    if not areas:
+        return anchors, (0.0, 1.0)
+    median = float(np.median(areas))
+    lo, hi = median / ANCHOR_SIZE_RATIO, median * ANCHOR_SIZE_RATIO
+    kept = [a for a in anchors if a.box is None or lo <= a.box[2] * a.box[3] <= hi]
+    return kept or anchors, (lo, hi)
+
+
+def hide_implausible_sizes(
+    frames: list[TrackFrame], size_range: tuple[float, float]
+) -> list[TrackFrame]:
+    """Hide frames whose outline swelled (or shrank) far outside the animal's size range."""
+    lo, hi = size_range
+    return [
+        f
+        if not f.visible or lo <= f.box[2] * f.box[3] <= hi
+        else TrackFrame(f.t_s, f.frame_index, f.box, [], None, f.score, visible=False)
+        for f in frames
+    ]
+
+
+def track_with_anchors(
+    track_from: Callable[[Seed, float], list[TrackFrame]],
+    anchors: list[Seed],
+    end: float,
+    tolerance: float,
+    anchor_iou: float,
+    max_reseeds: int,
+    should_cancel: Callable[[], bool] = lambda: False,
+) -> tuple[list[TrackFrame], list[dict[str, Any]], int]:
+    """Track forward from the first detection, using every later detection as a checkpoint.
+
+    Where the outline has drifted, lost the animal or covers only part of it (box IoU with the
+    detection below ``anchor_iou``), tracking restarts from the detector's box, at most
+    ``max_reseeds`` times. A restart only re-tracks up to the next detection the earlier
+    outline already agreed with, and keeps the earlier frames from there, so a restart costs
+    the bad stretch, not the rest of the track. Stretches that still disagree are hidden.
+    ``track_from(seed, until)`` tracks forward from the seed's time. Returns the frames, the
+    per-detection checks and the number of restarts.
+    """
+    frames = track_from(anchors[0], end)
+    reseeds = 0
+    for k, a in enumerate(anchors[1:], start=1):
+        if a.t_s > end or should_cancel():
+            break
+        if anchor_agreement(frames, a, tolerance) >= anchor_iou or reseeds >= max_reseeds:
+            continue
+        rejoin = next(
+            (
+                b.t_s
+                for b in anchors[k + 1 :]
+                if b.t_s <= end and anchor_agreement(frames, b, tolerance) >= anchor_iou
+            ),
+            None,
+        )
+        until = end if rejoin is None else rejoin
+        retracked = track_from(a, until)
+        before = [f for f in frames if f.t_s < a.t_s - 1e-6]
+        if rejoin is None:
+            frames = before + retracked
+        else:
+            frames = (
+                before
+                + [f for f in retracked if f.t_s < rejoin - 1e-6]
+                + [f for f in frames if f.t_s >= rejoin - 1e-6]
+            )
+        reseeds += 1
+    checks = [
+        {"t_s": round(a.t_s, 4), "iou": round(anchor_agreement(frames, a, tolerance), 3)}
+        for a in anchors
+        if a.t_s <= end
+    ]
+    return hide_disagreeing(frames, checks, anchor_iou), checks, reseeds
+
+
+def anchor_agreement(frames: list[TrackFrame], anchor: Seed, tolerance: float) -> float:
+    """IoU between the tracked box nearest the detection's time and the detection's box."""
+    near = [f for f in frames if abs(f.t_s - anchor.t_s) <= tolerance]
+    if not near or anchor.box is None:
+        return 0.0
+    f = min(near, key=lambda f: abs(f.t_s - anchor.t_s))
+    return geometry.box_iou(f.box, anchor.box) if f.visible else 0.0
+
+
+def hide_disagreeing(
+    frames: list[TrackFrame], checks: list[dict[str, Any]], threshold: float
+) -> list[TrackFrame]:
+    """Mark frames invisible from a failed detector check until the next passing one.
+
+    A wrong outline is worse than none: the stretch is kept (so the timeline is continuous)
+    but not drawn.
+    """
+    if not checks:
+        return frames
+    bad_from: list[tuple[float, float]] = []
+    for i, c in enumerate(checks):
+        if c["iou"] >= threshold:
+            continue
+        nxt = next((d["t_s"] for d in checks[i + 1 :] if d["iou"] >= threshold), float("inf"))
+        bad_from.append((c["t_s"], nxt))
+    if not bad_from:
+        return frames
+    out = []
+    for f in frames:
+        if f.visible and any(a - 1e-6 <= f.t_s < b - 1e-6 for a, b in bad_from):
+            f = TrackFrame(f.t_s, f.frame_index, f.box, [], None, f.score, visible=False)
+        out.append(f)
+    return out
+
+
+def _condition_assessor(ctx: JobContext, params: dict[str, Any], mock: bool):
+    """The condition assessor for this run, or None.
+
+    A mock assessor is only used when the whole run is a demonstration, so a real analysis is
+    never marked as demonstration data because BioCLIP 2 is missing.
+    """
+    try:
+        adapter = resolve_roles(ctx.registry, params, {"condition_assessor": "condition_assessor"})[
+            "condition_assessor"
+        ].adapter
+    except AdapterUnavailable as exc:
+        ctx.notes.append(f"coral condition not assessed: {exc}")
+        return None
+    if adapter.info().mock and not mock:
+        ctx.notes.append(
+            "coral condition not assessed: install bioclip-2 for possible-bleaching suggestions"
+        )
+        return None
+    return adapter
+
+
 def _describe_track(
     ctx: JobContext,
     s: Settings,
     embedder,
     classifier,
+    assessor,
     track_meta: dict[str, Any],
     enc: dict[str, Any],
     provenance: dict[str, Any],
@@ -559,6 +741,15 @@ def _describe_track(
     ident["mock"] = mock
     ident["verification_state"] = "AI_UNVERIFIED"
     ident["category"] = enc["category"]
+    if assessor is not None and assessor.applies_to(enc["category"]):
+        assessment = assessor.assess(crops, enc["category"])
+        assessment.frames_used = used
+        condition = assessment.to_dict()
+        condition["provenance"] = {"condition_assessor": provenance.get("condition_assessor")}
+        condition["mock"] = assessor.info().mock
+        condition["verification_state"] = "AI_UNVERIFIED"
+        result["condition"] = condition
+        track_data["condition_suggestion"] = condition
     ident_path = ctx.path("tracks", f"{track_meta['track_id']}.identification.json")
     write_json_atomic(ident_path, ident)
     result["identification"] = ident

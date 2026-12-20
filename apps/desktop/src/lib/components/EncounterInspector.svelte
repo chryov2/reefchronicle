@@ -150,6 +150,15 @@
 				>{formatTimecode(encounter.end_s)}</button
 			>
 			{#if encounter.mock}<span class="badge badge-warning">demonstration data</span>{/if}
+			{#if encounter.condition_suggestion?.flags.possible_bleaching?.flag}
+				<span
+					class="badge badge-warning"
+					title="AI suggestion from {encounter.condition_suggestion.provenance
+						?.condition_assessor?.family ??
+						'the condition assessor'}; not verified. Check the coral yourself."
+					>AI: possible bleaching · unverified</span
+				>
+			{/if}
 		</div>
 	</header>
 

@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import os
 import subprocess
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -135,6 +135,23 @@ def iter_sampled_frames(
                     next_t = t_s
     finally:
         cap.release()
+
+
+def frames_for_tracking(
+    path: str,
+    start_s: float,
+    end_s: float,
+    max_side: int | None = None,
+    step: int = 1,
+    reverse: bool = False,
+) -> Iterable[Frame]:
+    """Frames for a tracker: forward from ``start_s``, or backward from ``end_s``.
+
+    Video decodes forward only, so a backward pass holds the downscaled frames of
+    [start_s, end_s] in memory (about 175 MB for 90 s at 5 fps and 480 px).
+    """
+    frames = iter_frames_between(path, start_s, end_s, max_side=max_side, step=step)
+    return list(frames)[::-1] if reverse else frames
 
 
 def iter_frames_between(

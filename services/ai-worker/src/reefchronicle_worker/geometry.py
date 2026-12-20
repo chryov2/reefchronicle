@@ -97,15 +97,21 @@ def rle_area(rle: dict[str, Any]) -> int:
 
 
 def mask_to_polygon(mask: np.ndarray, max_points: int = 64) -> Polygon:
-    """Largest external contour of the mask, simplified, as normalized points."""
-    binary = (np.asarray(mask) > 0).astype(np.uint8)
+    """Largest external contour of the mask, smoothed and simplified, as normalized points.
+
+    Masks come from a downscaled frame, so their edges are pixel staircases. A light blur
+    before tracing and a moving average along the contour remove the steps without eating
+    thin parts such as fins (see ``smooth_mask``).
+    """
+    binary = smooth_mask(mask)
     h, w = binary.shape[:2]
-    contours, _ = cv2.findContours(binary, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    contours, _ = cv2.findContours(binary, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
     if not contours:
         return []
     contour = max(contours, key=cv2.contourArea)
     if len(contour) < 3:
         return []
+    contour = _smooth_contour(contour.reshape(-1, 2).astype(np.float32))
     epsilon = 0.002 * cv2.arcLength(contour, True)
     simplified = cv2.approxPolyDP(contour, epsilon, True)
     # Increase tolerance until we are within the point budget.
@@ -113,9 +119,35 @@ def mask_to_polygon(mask: np.ndarray, max_points: int = 64) -> Polygon:
         epsilon *= 1.5
         simplified = cv2.approxPolyDP(contour, epsilon, True)
     points = simplified.reshape(-1, 2).astype(np.float64)
-    points[:, 0] /= max(w, 1)
-    points[:, 1] /= max(h, 1)
+    points[:, 0] = np.clip(points[:, 0] / max(w, 1), 0.0, 1.0)
+    points[:, 1] = np.clip(points[:, 1] / max(h, 1), 0.0, 1.0)
     return [[round(float(x), 5), round(float(y), 5)] for x, y in points]
+
+
+def smooth_mask(mask: np.ndarray) -> np.ndarray:
+    """Binary mask with pixel noise and one-pixel notches removed (blur, re-threshold)."""
+    binary = (np.asarray(mask) > 0).astype(np.uint8)
+    area = int(binary.sum())
+    if area < 64:
+        return binary
+    # Kernel grows with the object (about 3% of its size), from 3 to 9 px.
+    k = int(np.clip(round(np.sqrt(area) * 0.03), 1, 4)) * 2 + 1
+    blurred = cv2.GaussianBlur(binary.astype(np.float32), (k, k), 0)
+    return (blurred >= 0.5).astype(np.uint8)
+
+
+def _smooth_contour(points: np.ndarray, window: int = 5) -> np.ndarray:
+    """Circular moving average along a closed contour (float32, shape (n, 1, 2))."""
+    n = len(points)
+    if n < window * 2:
+        return points.reshape(-1, 1, 2)
+    kernel = np.ones(window, dtype=np.float32) / window
+    pad = window // 2
+    out = np.empty_like(points)
+    for d in range(2):
+        wrapped = np.concatenate([points[-pad:, d], points[:, d], points[:pad, d]])
+        out[:, d] = np.convolve(wrapped, kernel, mode="valid")
+    return out.reshape(-1, 1, 2)
 
 
 def polygon_to_mask(polygon: Polygon, height: int, width: int) -> np.ndarray:

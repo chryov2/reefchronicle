@@ -100,6 +100,14 @@
 		const cur = condition[f] ?? { flag: false, note: '' };
 		condition = { ...condition, [f]: { ...cur, flag: !cur.flag } };
 	}
+	const bleaching = $derived(encounter.condition_suggestion?.flags.possible_bleaching ?? null);
+	function applyBleachingSuggestion() {
+		if (!bleaching) return;
+		const family =
+			encounter.condition_suggestion?.provenance?.condition_assessor?.family ?? 'AI';
+		const note = `AI suggestion applied (${family}, score ${bleaching.score.toFixed(2)}); checked by eye`;
+		condition = { ...condition, possible_bleaching: { flag: true, note } };
+	}
 	function noteCondition(f: (typeof CONDITION_FIELDS)[number], note: string) {
 		const cur = condition[f] ?? { flag: false };
 		condition = { ...condition, [f]: { ...cur, note } };
@@ -342,6 +350,22 @@
 										/>
 										{CONDITION_LABELS[f]}</label
 									>
+									{#if f === 'possible_bleaching' && bleaching?.flag && !condition[f]?.flag}
+										<div class="row small suggestion">
+											<span class="badge badge-warning"
+												>AI suggestion · unverified</span
+											>
+											<span class="muted"
+												>looks bleached (score {bleaching.score.toFixed(
+													2
+												)}). Apply only if you can see it.</span
+											>
+											<button
+												class="btn btn-ghost btn-sm"
+												onclick={applyBleachingSuggestion}>Apply</button
+											>
+										</div>
+									{/if}
 									{#if condition[f]?.flag}
 										<input
 											class="input"
@@ -479,6 +503,11 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.3rem;
+	}
+	.suggestion {
+		flex-wrap: wrap;
+		gap: 0.4rem;
+		margin: 0.15rem 0 0.25rem 1.4rem;
 	}
 	.chip {
 		border: 1px solid var(--border);

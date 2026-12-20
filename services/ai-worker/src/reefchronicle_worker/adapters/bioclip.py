@@ -22,6 +22,40 @@ from reefchronicle_worker.adapters._torch_common import (
 from reefchronicle_worker.adapters.base import AdapterInfo, Identification, TaxonomyClassifier
 from reefchronicle_worker.taxonomy import RANKS, Taxon, aggregate_ranks, load_taxa
 
+_SHARED: dict[tuple[str, str], tuple] = {}
+
+
+def load_open_clip(repo_id: str, device: str) -> tuple:
+    """(model, preprocess, tokenizer) for an installed open_clip checkpoint, loaded once per
+    process and device. Never downloads (``HF_HUB_OFFLINE``)."""
+    key = (repo_id, device)
+    if key in _SHARED:
+        return _SHARED[key]
+    import open_clip
+
+    models.configure_environment()
+    previous = os.environ.get("HF_HUB_OFFLINE")
+    os.environ["HF_HUB_OFFLINE"] = "1"  # never download implicitly
+    try:
+        model, _, preprocess = open_clip.create_model_and_transforms(
+            f"hf-hub:{repo_id}", cache_dir=str(models.hub_cache_dir()), device="cpu"
+        )
+        tokenizer = open_clip.get_tokenizer(
+            f"hf-hub:{repo_id}", cache_dir=str(models.hub_cache_dir())
+        )
+    finally:
+        if previous is None:
+            os.environ.pop("HF_HUB_OFFLINE", None)
+        else:
+            os.environ["HF_HUB_OFFLINE"] = previous
+    model.to(device).eval()
+    _SHARED[key] = (model, preprocess, tokenizer)
+    return _SHARED[key]
+
+
+def release_open_clip(repo_id: str, device: str) -> None:
+    _SHARED.pop((repo_id, device), None)
+
 
 def taxonomic_prompt(taxon: Taxon) -> str:
     parts = [taxon.name_at(r) for r in RANKS if taxon.name_at(r)]
@@ -64,29 +98,15 @@ class BioClipClassifier(TorchAdapterBase, TaxonomyClassifier):
         if self._loaded:
             return
         torch = require_torch()
-        import open_clip
-
-        spec = self.spec()
-        models.configure_environment()
-        previous = os.environ.get("HF_HUB_OFFLINE")
-        os.environ["HF_HUB_OFFLINE"] = "1"  # never download implicitly
-        try:
-            self.model, _, self.preprocess = open_clip.create_model_and_transforms(
-                f"hf-hub:{spec.repo_id}", cache_dir=str(models.hub_cache_dir()), device="cpu"
-            )
-            self.tokenizer = open_clip.get_tokenizer(
-                f"hf-hub:{spec.repo_id}", cache_dir=str(models.hub_cache_dir())
-            )
-        finally:
-            if previous is None:
-                os.environ.pop("HF_HUB_OFFLINE", None)
-            else:
-                os.environ["HF_HUB_OFFLINE"] = previous
-        self.model.to(self.device).eval()
+        self.model, self.preprocess, self.tokenizer = load_open_clip(
+            self.spec().repo_id, self.device
+        )
         self._torch = torch
         self._loaded = True
 
     def unload(self) -> None:
+        if self.model is not None:
+            release_open_clip(self.spec().repo_id, self.device)
         self.model = None
         self.preprocess = None
         self.tokenizer = None

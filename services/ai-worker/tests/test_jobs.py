@@ -71,6 +71,15 @@ def test_analyze_video_lifecycle_events_and_artifacts(worker, synthetic_video, t
         assert ident["calibrated"] is False and ident["display_name"]
         assert Path(enc["embedding_path"]).exists()
         assert np.load(enc["embedding_path"]).shape == (64,)
+    # Condition suggestions only for hard-coral tracks; the orange coral is not "bleached".
+    for enc in analysis["encounters"]:
+        cond = enc.get("condition")
+        if "coral" in enc["category"] and "soft" not in enc["category"]:
+            assert cond["verification_state"] == "AI_UNVERIFIED" and cond["mock"] is True
+            assert cond["flags"]["possible_bleaching"]["flag"] is False
+        else:
+            assert cond is None
+    assert analysis["provenance"]["condition_assessor"]["mock"] is True
     # Turtle track should follow the moving ellipse left→right.
     turtle = next(e for e in analysis["encounters"] if e["category"] == "turtle")
     track = json.loads(Path(turtle["track"]["path"]).read_text())

@@ -27,6 +27,7 @@ images never cross the protocol; jobs write artifacts to the workspace and retur
 | `TaxonomyClassifier` | Ranked taxa with per-rank confidence                                  | `bioclip-2` (default), `bioclip`, `clip`, `mock`                        |
 | `EmbeddingExtractor` | Visual embeddings for similarity and re-identification                | `dinov2`, `mock`                                                        |
 | `ReIdentifier`       | Rank candidate Persistent Reef Entities for a new observation         | `rule-based` (appearance / location / combined weighting)               |
+| `ConditionAssessor`  | Condition suggestions for hard-coral tracks (possible bleaching)      | `bioclip-2-bleaching` (linear probe, ADR 0017), `mock` (demo runs only) |
 
 Selection (`adapters/registry.py`): a per-job override, else `REEFCHRONICLE_ADAPTER_<ROLE>`,
 else `auto` = the first real adapter whose dependencies and weights are present, else the
@@ -41,9 +42,17 @@ mock. `adapters.list` reports the choice and why. Every adapter reports `family`
 sample frames by presentation time (OpenCV, CAP_PROP_POS_MSEC; default 1 fps, ≤ 720 px)
   → Detector on each sampled frame → class-agnostic NMS
   → group detections into encounters (same category, IoU/centre continuity, gap ≤ 3 s)
-  → for each encounter: Tracker from the best detection forward, then backward, stitched
+  → for each encounter: Tracker forward from its first detection; every later detection is a
+      checkpoint (box IoU ≥ 0.5), and where the outline drifted, was lost or covers part of
+      the animal, tracking restarts from that detection (≤ 4 times). Stretches that still
+      disagree are hidden. A restart re-tracks only up to the next detection the earlier
+      outline matched. Detections more than 4x from the encounter's median box area (a
+      distant school boxed as one fish, a speck) are not checkpoints, and outline frames
+      outside that size range are hidden. A reverse pass from the first detection covers
+      the 1 s lead-in.
       (≤ 480 px, every n-th frame for ~5 tracked fps, 48-frame chunks, re-seeded by last mask)
-      → tracks/<id>.json with per-frame bbox + simplified polygon + RLE, thumbnail
+      → tracks/<id>.json with per-frame bbox + smoothed, simplified polygon + RLE, thumbnail,
+        detector_checks, detector_agreement, reseeds
   → describe: 5 representative crops → EmbeddingExtractor (.npy), shape descriptor from the
       best mask (Hu moments + contour ratios), TaxonomyClassifier → identification.json
   → analysis.json (encounters, tracks, identifications, provenance, timings, mock flag)

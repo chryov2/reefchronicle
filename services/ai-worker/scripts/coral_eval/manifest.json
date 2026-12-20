@@ -684,7 +684,7 @@
   "source": "https://commons.wikimedia.org/wiki/File:Coenosarc_large_ou_restreint.png",
   "license": "CC BY-SA 4.0",
   "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Laszlo\" title=\"User:Laszlo\">Laszlo</a>",
-  "excluded": null,
+  "excluded": "same image is also filed under Echinopora lamellosa on Commons; true label unclear",
   "title": "File:Coenosarc large ou restreint.png",
   "round": 1
  },
@@ -1386,7 +1386,7 @@
   "source": "https://commons.wikimedia.org/wiki/File:Coenosarc_large_ou_restreint.png",
   "license": "CC BY-SA 4.0",
   "artist": "<a href=\"//commons.wikimedia.org/wiki/User:Laszlo\" title=\"User:Laszlo\">Laszlo</a>",
-  "excluded": null,
+  "excluded": "same image is also filed under Montipora digitata on Commons; true label unclear",
   "title": "File:Coenosarc large ou restreint.png",
   "round": 1
  },

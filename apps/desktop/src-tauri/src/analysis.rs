@@ -92,6 +92,7 @@ pub fn import_analysis(db: &Db, run_id: &str, analysis_path: &Path) -> AppResult
                 thumbnail_path: thumbnail.clone(),
                 seed_box: enc.get("seed").cloned(),
                 mock,
+                condition_suggestion: enc.get("condition").filter(|c| !c.is_null()).cloned(),
             },
         )?;
 
@@ -232,6 +233,7 @@ pub fn import_manual_track(
             thumbnail_path: thumbnail_path.map(str::to_string),
             seed_box: None,
             mock,
+            condition_suggestion: None,
         },
     )?;
     let track = repo::insert_track(
@@ -475,7 +477,9 @@ mod tests {
                     "track": {"track_id": "t1", "path": track_path.to_string_lossy(), "thumbnail_path": null, "quality": "GOOD", "start_s": 8.5, "end_s": 12.0, "confidence": 0.7},
                     "identification": {"ranks": {"genus": {"name": "Chelonia", "confidence": 0.82}, "species": {"name": "Chelonia mydas", "confidence": 0.41}},
                                        "display_name": "Chelonia sp.", "display_rank": "genus", "alternatives": [], "calibrated": false},
-                    "embedding_path": null, "shape": null
+                    "embedding_path": null, "shape": null,
+                    "condition": {"flags": {"possible_bleaching": {"score": 0.71, "flag": true, "threshold": 0.5}},
+                                  "mock": true, "verification_state": "AI_UNVERIFIED"}
                 }]
             })
             .to_string(),
@@ -502,6 +506,9 @@ mod tests {
         assert_eq!(ident.verification_state, "AI_UNVERIFIED");
         assert_eq!(ident.model_family.as_deref(), Some("mock-cls"));
         assert!(!ident.calibrated);
+        let cond = e.condition_suggestion.as_ref().unwrap();
+        assert_eq!(cond["flags"]["possible_bleaching"]["flag"], json!(true));
+        assert_eq!(cond["verification_state"], json!("AI_UNVERIFIED"));
         let track = repo::get_track(&db, "t1").unwrap();
         assert_eq!(track.frame_count, 1);
         assert_eq!(track.bbox_first, Some(json!([0.1, 0.2, 0.3, 0.3])));

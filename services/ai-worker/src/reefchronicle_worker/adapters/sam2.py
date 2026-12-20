@@ -24,7 +24,7 @@ from reefchronicle_worker.adapters.base import (
     Tracker,
     TrackFrame,
 )
-from reefchronicle_worker.video import iter_frames_between
+from reefchronicle_worker.video import frames_for_tracking
 
 log = logging.getLogger("reefchronicle_worker.adapters.sam2")
 
@@ -180,9 +180,10 @@ class Sam2VideoTracker(TorchAdapterBase, Tracker):
         frame_step: int = 1,
         progress: ProgressFn | None = None,
         should_cancel: Callable[[], bool] | None = None,
+        reverse: bool = False,
     ) -> list[TrackFrame]:
         self.load()
-        args = (video_path, seed, start_s, end_s, max_side, chunk_frames, frame_step)
+        args = (video_path, seed, start_s, end_s, max_side, chunk_frames, frame_step, reverse)
         try:
             return self._track(*args, progress, should_cancel)
         except Exception as exc:
@@ -226,6 +227,7 @@ class Sam2VideoTracker(TorchAdapterBase, Tracker):
         max_side: int,
         chunk_frames: int,
         frame_step: int,
+        reverse: bool,
         progress: ProgressFn | None,
         should_cancel: Callable[[], bool] | None,
     ) -> list[TrackFrame]:
@@ -241,8 +243,13 @@ class Sam2VideoTracker(TorchAdapterBase, Tracker):
         last_box: Box = seed.box or [0.4, 0.4, 0.2, 0.2]
         total = max(end_s - start_s, 1e-3)
         for n, frame in enumerate(
-            iter_frames_between(
-                video_path, start_s, end_s, max_side=max_side, step=max(1, frame_step)
+            frames_for_tracking(
+                video_path,
+                start_s,
+                end_s,
+                max_side=max_side,
+                step=max(1, frame_step),
+                reverse=reverse,
             )
         ):
             if should_cancel and should_cancel():
@@ -303,7 +310,8 @@ class Sam2VideoTracker(TorchAdapterBase, Tracker):
                     break
             if progress and n % 5 == 0:
                 progress(
-                    min((frame.t_s - start_s) / total, 1.0), f"propagating masks {frame.t_s:.1f}s"
+                    min(abs(frame.t_s - (end_s if reverse else start_s)) / total, 1.0),
+                    f"propagating masks {frame.t_s:.1f}s",
                 )
         hardware.empty_cache(self.device)
-        return frames_out
+        return sorted(frames_out, key=lambda f: f.t_s)

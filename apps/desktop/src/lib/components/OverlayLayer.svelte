@@ -129,9 +129,22 @@
 		ctx.beginPath();
 		const poly = frame.polygon;
 		if (poly && poly.length >= 3) {
-			ctx.moveTo(poly[0]![0] * w, poly[0]![1] * h);
-			for (let i = 1; i < poly.length; i++) ctx.lineTo(poly[i]![0] * w, poly[i]![1] * h);
+			// Smooth closed curve: quadratic segments through the midpoints of the edges, with
+			// each vertex as the control point, so outlines are not drawn as straight segments.
+			const n = poly.length;
+			const mid = (i: number): [number, number] => {
+				const p = poly[i % n]!;
+				const q = poly[(i + 1) % n]!;
+				return [((p[0] + q[0]) / 2) * w, ((p[1] + q[1]) / 2) * h];
+			};
+			const start = mid(n - 1);
+			ctx.moveTo(start[0], start[1]);
+			for (let i = 0; i < n; i++) {
+				const end = mid(i);
+				ctx.quadraticCurveTo(poly[i]![0] * w, poly[i]![1] * h, end[0], end[1]);
+			}
 			ctx.closePath();
+			ctx.lineJoin = 'round';
 		} else {
 			const [x, y, bw, bh] = frame.bbox;
 			if (preferBoxWhenNoPolygon) {

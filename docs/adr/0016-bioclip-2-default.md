@@ -8,7 +8,7 @@
 
 ADR 0014 made BioCLIP (ViT-B/16, TreeOfLife-10M) the default zero-shot classifier. BioCLIP 2
 (`imageomics/bioclip-2`, ViT-L/14, TreeOfLife-200M, MIT) was added as an opt-in adapter and
-compared with BioCLIP on 263 labelled live-coral photos from Wikimedia Commons, covering 42
+compared with BioCLIP on 261 labelled live-coral photos from Wikimedia Commons, covering 42
 coral and soft-coral taxa in two disjoint rounds (`services/ai-worker/scripts/coral_eval`,
 results in docs/ai/models.md).
 
@@ -24,7 +24,7 @@ Evidence, for names shown at species, genus or family rank:
 | Photo size | BioCLIP correct | BioCLIP 2 correct | Wrong claims (BioCLIP / BioCLIP 2) |
 | ---------- | --------------- | ----------------- | ---------------------------------- |
 | Full       | 32%             | 67%               | 137 / 57                           |
-| 64 px      | 12%             | 40%               | 178 / 50                           |
+| 64 px      | 12%             | 40%               | 176 / 50                           |
 
 The two rounds agreed (full size: 69% and 66% for BioCLIP 2, against 32% and 31%). On the one
 real fish clip, BioCLIP 2 named the recorded species, _Balistoides viridescens_, where BioCLIP
