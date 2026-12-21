@@ -7,6 +7,7 @@
 		formatTimecode
 	} from '@reefchronicle/shared-types';
 	import * as api from '$lib/api/library';
+	import { fileUrl, type LookAlike } from '$lib/api/library';
 	import { encounters } from '$lib/state/encounters.svelte';
 	import { ui } from '$lib/state/ui.svelte';
 	import Icon from './Icon.svelte';
@@ -26,6 +27,15 @@
 	let rationale = $state('');
 	let notesDraft = $state('');
 	let expertMode = $state(false);
+	/** Look-alikes offered for the name given here; null until looked up. */
+	let lookalikes = $state<LookAlike[] | null>(null);
+	let picked = $state<Record<string, boolean>>({});
+	let lookBusy = $state(false);
+	const encounterId = $derived(encounter.id);
+	$effect(() => {
+		void encounterId;
+		lookalikes = null;
+	});
 
 	$effect(() => {
 		notesDraft = encounter.notes ?? '';
@@ -58,6 +68,55 @@
 				: 'badge-success'
 	);
 
+	// Only a name the person gave or confirmed can be passed on to look-alikes.
+	const canApply = $derived(
+		!!ident &&
+			ident.source !== 'AI' &&
+			encounter.verification_state !== 'REJECTED' &&
+			!encounter.mock
+	);
+	const pickedIds = $derived(
+		(lookalikes ?? []).map((l) => l.encounter.id).filter((id) => picked[id])
+	);
+
+	async function loadLookalikes() {
+		const id = encounter.id;
+		lookBusy = true;
+		try {
+			const found = await api.findLookalikes(id);
+			if (id !== encounter.id) return;
+			picked = Object.fromEntries(found.map((l) => [l.encounter.id, true]));
+			lookalikes = found;
+		} catch (e) {
+			ui.error(e, 'Could not look for look-alikes');
+		} finally {
+			lookBusy = false;
+		}
+	}
+
+	async function applyToLookalikes() {
+		const name = ident?.display_name ?? '';
+		lookBusy = true;
+		try {
+			const updated = await api.applyIdentification(
+				encounter.id,
+				pickedIds,
+				expertMode ? 'EXPERT' : undefined
+			);
+			for (const e of updated) encounters.upsert(e);
+			lookalikes = null;
+			ui.toast(
+				'success',
+				`${updated.length} ${updated.length === 1 ? 'encounter' : 'encounters'} named ${name}`,
+				'Recorded as your confirmations, with this encounter as the source; the AI proposals are kept.'
+			);
+		} catch (e) {
+			ui.error(e, 'Could not apply the name');
+		} finally {
+			lookBusy = false;
+		}
+	}
+
 	async function act(action: 'confirm' | 'reject' | 'correct') {
 		busy = true;
 		try {
@@ -83,6 +142,7 @@
 						: 'Identification corrected',
 				'Recorded in the review history; the AI proposal is kept.'
 			);
+			if (action !== 'reject' && !updated.mock) await loadLookalikes();
 		} catch (e) {
 			ui.error(e, 'Review failed');
 		} finally {
@@ -276,6 +336,72 @@
 		>
 			<input type="checkbox" bind:checked={expertMode} /> I am reviewing as a marine expert
 		</label>
+		{#if canApply && ident}
+			<div class="looks stack-sm">
+				{#if lookalikes === null}
+					<button class="btn btn-sm" onclick={loadLookalikes} disabled={lookBusy}
+						><Icon name="search" size={12} /> Find look-alikes in this video</button
+					>
+				{:else if lookalikes.length === 0}
+					<p class="faint tiny">No unreviewed look-alikes in this video.</p>
+				{:else}
+					<p class="small">
+						{lookalikes.length}
+						unreviewed {lookalikes.length === 1 ? 'encounter looks' : 'encounters look'} like
+						this one. Name {lookalikes.length === 1 ? 'it' : 'them'}
+						<strong>{ident.display_name}</strong> too?
+					</p>
+					<ul class="look-list">
+						{#each lookalikes as l (l.encounter.id)}
+							{@const thumb = fileUrl(l.encounter.thumbnail_path)}
+							<li class="row">
+								<label class="row grow">
+									<input type="checkbox" bind:checked={picked[l.encounter.id]} />
+									<span
+										class="look-thumb"
+										style:background-image={thumb ? `url("${thumb}")` : null}
+									></span>
+									<span class="grow look-text">
+										<span class="truncate"
+											>{l.encounter.identification?.display_name ??
+												l.encounter.category}</span
+										>
+										<span class="faint tiny mono"
+											>{formatTimecode(l.encounter.start_s)} · {pct(
+												l.similarity
+											)} alike</span
+										>
+									</span>
+								</label>
+								<button
+									class="btn btn-sm btn-ghost"
+									title="Show it in the video"
+									aria-label="Show it in the video"
+									onclick={() => onseek?.(l.encounter.start_s)}
+									><Icon name="play" size={12} /></button
+								>
+							</li>
+						{/each}
+					</ul>
+					<div class="row">
+						<button
+							class="btn btn-sm btn-primary"
+							onclick={applyToLookalikes}
+							disabled={lookBusy || pickedIds.length === 0}
+							>Name {pickedIds.length} {ident.display_name}</button
+						>
+						<button class="btn btn-sm btn-ghost" onclick={() => (lookalikes = null)}
+							>Not now</button
+						>
+					</div>
+					<p class="faint tiny">
+						Look-alikes are matched on appearance only, so check each one. Every name
+						you apply is recorded as your confirmation, with this encounter as its
+						source.
+					</p>
+				{/if}
+			</div>
+		{/if}
 	</section>
 
 	{#if ident && encounter.verification_state !== 'REJECTED'}
@@ -443,6 +569,37 @@
 	.alts ul {
 		margin: 0.25rem 0 0;
 		padding-left: 1rem;
+	}
+	.looks {
+		margin-top: var(--space-2);
+	}
+	.look-list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-1);
+		max-height: 260px;
+		overflow-y: auto;
+	}
+	.look-list label {
+		gap: var(--space-2);
+		min-width: 0;
+		cursor: pointer;
+	}
+	.look-thumb {
+		flex: none;
+		width: 64px;
+		height: 42px;
+		border-radius: var(--radius-sm);
+		background: var(--bg-sunken) center / cover no-repeat;
+	}
+	.look-text {
+		display: flex;
+		flex-direction: column;
+		min-width: 0;
+		font-size: 0.85em;
 	}
 	.correct {
 		padding: var(--space-3);

@@ -22,6 +22,7 @@ history.
 | [0015](0015-packaged-ai-worker.md)          | Packaged AI worker (uv sidecar, on-demand env)          | Accepted |
 | [0016](0016-bioclip-2-default.md)           | BioCLIP 2 default taxonomy classifier                   | Accepted |
 | [0017](0017-bleaching-probe.md)             | Trained linear probe for possible-bleaching suggestions | Accepted |
+| [0018](0018-lookalike-names.md)             | Applying a person's identification to look-alikes       | Accepted |
 
 ## Template
 

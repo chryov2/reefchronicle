@@ -302,19 +302,10 @@ pub fn review_identification(db: &Db, req: &ReviewRequest) -> AppResult<Encounte
     let enc = repo::get_encounter(db, &req.encounter_id)?;
     let current: Option<Identification> = enc.identification.clone();
     let from_state = enc.verification_state.clone();
-    let expert = matches!(
-        req.reviewer_role.as_deref(),
-        Some("EXPERT") | Some("REVIEWER")
-    );
+    let expert = is_expert(req.reviewer_role.as_deref());
     let to_state = match req.action {
         ReviewAction::Reject => "REJECTED",
-        ReviewAction::Confirm | ReviewAction::Correct => {
-            if expert {
-                "EXPERT_VERIFIED"
-            } else {
-                "USER_CONFIRMED"
-            }
-        }
+        ReviewAction::Confirm | ReviewAction::Correct => confirmed_state(expert),
     };
 
     match req.action {
@@ -380,24 +371,59 @@ pub fn review_identification(db: &Db, req: &ReviewRequest) -> AppResult<Encounte
             )?;
         }
     }
-    repo::add_review(
+    record_review(
         db,
-        "ENCOUNTER",
         &enc.id,
-        Some(&from_state),
+        &from_state,
         to_state,
         req.rationale.as_deref(),
         req.reviewer_role.as_deref(),
-    )?;
-    repo::set_encounter_state(db, &enc.id, to_state)?;
-    provenance::record(
-        db,
-        NewEvent::user("ENCOUNTER", &enc.id, "REVIEWED").details(json!({
+        json!({
             "action": format!("{:?}", req.action).to_lowercase(), "from": from_state, "to": to_state,
             "rationale": req.rationale
-        })),
+        }),
     )?;
     repo::get_encounter(db, &enc.id)
+}
+
+pub(crate) fn is_expert(reviewer_role: Option<&str>) -> bool {
+    matches!(reviewer_role, Some("EXPERT") | Some("REVIEWER"))
+}
+
+/// The state a person's agreement or correction puts an encounter in.
+pub(crate) fn confirmed_state(expert: bool) -> &'static str {
+    if expert {
+        "EXPERT_VERIFIED"
+    } else {
+        "USER_CONFIRMED"
+    }
+}
+
+/// Appends the review row, caches the encounter's new state and records it in provenance.
+pub(crate) fn record_review(
+    db: &Db,
+    encounter_id: &str,
+    from_state: &str,
+    to_state: &str,
+    rationale: Option<&str>,
+    reviewer_role: Option<&str>,
+    details: Value,
+) -> AppResult<()> {
+    repo::add_review(
+        db,
+        "ENCOUNTER",
+        encounter_id,
+        Some(from_state),
+        to_state,
+        rationale,
+        reviewer_role,
+    )?;
+    repo::set_encounter_state(db, encounter_id, to_state)?;
+    provenance::record(
+        db,
+        NewEvent::user("ENCOUNTER", encounter_id, "REVIEWED").details(details),
+    )?;
+    Ok(())
 }
 
 pub const ENCOUNTER_KINDS: &[&str] = &[

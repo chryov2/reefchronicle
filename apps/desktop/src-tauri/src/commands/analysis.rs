@@ -246,6 +246,26 @@ pub async fn review_identification(
     analysis::review_identification(&state.db, &request)
 }
 
+/// Unreviewed encounters of the same video that look like this one, most similar first.
+#[tauri::command]
+pub async fn find_lookalikes(
+    state: State<'_, AppState>,
+    encounter_id: String,
+) -> AppResult<Vec<crate::lookalikes::LookAlike>> {
+    crate::lookalikes::find_lookalikes(&state.db, &encounter_id)
+}
+
+/// The person applies the name they gave `from_id` to the look-alikes they ticked.
+#[tauri::command]
+pub async fn apply_identification(
+    state: State<'_, AppState>,
+    from_id: String,
+    to_ids: Vec<String>,
+    reviewer_role: Option<String>,
+) -> AppResult<Vec<Encounter>> {
+    crate::lookalikes::apply_identification(&state.db, &from_id, &to_ids, reviewer_role.as_deref())
+}
+
 #[tauri::command]
 pub async fn identification_history(
     state: State<'_, AppState>,

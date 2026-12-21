@@ -168,6 +168,19 @@ export const reviewIdentification = (request: {
 	rationale?: string;
 	reviewer_role?: string;
 }) => call<Encounter>('review_identification', { request });
+/** An unreviewed encounter of the same video that looks like another (appearance similarity). */
+export interface LookAlike {
+	encounter: Encounter;
+	similarity: number;
+}
+export const findLookalikes = (encounterId: string) =>
+	call<LookAlike[]>('find_lookalikes', { encounterId });
+export const applyIdentification = (fromId: string, toIds: string[], reviewerRole?: string) =>
+	call<Encounter[]>('apply_identification', {
+		fromId,
+		toIds,
+		reviewerRole: reviewerRole ?? null
+	});
 export const identificationHistory = (encounterId: string) =>
 	call<Identification[]>('identification_history', { encounterId });
 export const encounterReviews = (encounterId: string) =>

@@ -132,6 +132,17 @@ run on a device against this dive.
   so the filter on the playing video and the new UI have not been watched in the app. Notes do
   not sync.
 
+- **Look-alike names (2026-12-20, ADR 0018)**: after confirming or correcting a name, the
+  inspector lists unreviewed encounters of the same video that look alike, with a checkbox
+  each. The match is cosine ≥ 0.8 on the stored DINOv2 track embeddings. Applying a name
+  records it as the person's own confirmation, with the source encounter. Rust tests cover
+  the `.npy` reader, the filters and the recorded history. On the library's real bannerfish
+  run, naming one bannerfish offered 10 encounters, all bannerfish, and none of the 7 others;
+  one partly hidden bannerfish (0.61) was missed. The panel was rendered with the app's CSS in
+  WebKit but not clicked through in the running app. Training-free reference examples in the
+  classifier were measured and not shipped (small gain, more wrong names on unconfirmed
+  look-alikes).
+
 - **No manual UI walk-through.** The desktop app was launched (`tauri dev`) but not clicked
   through; the e2e test calls the same Rust functions the commands call. Web is verified by
   Playwright; mobile by Jest and API checks, not on a simulator or device.

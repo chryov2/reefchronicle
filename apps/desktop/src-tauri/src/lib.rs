@@ -6,6 +6,7 @@ mod e2e_workflow;
 mod error;
 mod gdrive;
 mod jobs;
+mod lookalikes;
 mod media;
 mod passport;
 mod paths;
@@ -226,6 +227,8 @@ pub fn run() {
             commands::analysis::install_model,
             commands::analysis::analyze_media,
             commands::analysis::track_object,
+            commands::analysis::find_lookalikes,
+            commands::analysis::apply_identification,
             commands::annotations::mark_frame,
             commands::annotations::list_media_notes,
             commands::annotations::add_media_note,

@@ -110,6 +110,10 @@ provenance, mock, verification_state: "AI_UNVERIFIED"}`; hard corals only; a sug
   user may copy into a reef observation's condition, never applied automatically).
   A box a person draws on one frame ("This frame") is an encounter with a single-frame
   `MANUAL` track, `verification_state: USER_CONFIRMED` and a `DRAWN` provenance event.
+  A name a person confirmed or corrected can be applied to look-alikes in the same video
+  (ADR 0018). These are unreviewed encounters whose track embeddings have cosine ≥ 0.8. Each
+  one the person ticks gets its own `USER`/`REVIEWER` identification, review row and `REVIEWED`
+  event (`action: "apply_lookalike"`, with the source encounter and similarity).
 - **media_notes** (desktop only, not synced): timestamped notes on a video. `id`,
   `media_asset_id`, `t_s`, `text`, `version`, `deleted_at`. Edits and deletions append
   provenance events (`EDITED` with the previous text, `DELETED`); rows are soft-deleted.
