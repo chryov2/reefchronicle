@@ -123,6 +123,15 @@ run on a device against this dive.
 
 ## Not verified / known limitations
 
+- **Player additions (2026-12-20)**: "Clear water" view (per-channel level stretch measured
+  on the filmstrip, gain ≤ 3, applied as an SVG filter on the `<video>`, display only, key
+  `c`); draw a box (`b`) and save it for one frame or track it with a chosen category;
+  ⌥-click asks for a category; timestamped notes (`t`) with timeline pins; labels on the video
+  for all outlines or only the selected / hovered one. Unit-tested (Rust, vitest) and the
+  filter was checked in a WKWebView on a still image; WebKit snapshots cannot capture video,
+  so the filter on the playing video and the new UI have not been watched in the app. Notes do
+  not sync.
+
 - **No manual UI walk-through.** The desktop app was launched (`tauri dev`) but not clicked
   through; the e2e test calls the same Rust functions the commands call. Web is verified by
   Playwright; mobile by Jest and API checks, not on a simulator or device.

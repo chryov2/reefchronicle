@@ -51,6 +51,13 @@
 					>{/each}
 			</select>
 		</label>
+		<label class="row small" title="Name chips on the video">
+			<span class="muted">Labels</span>
+			<select class="select" bind:value={encounters.labels}>
+				<option value="all">All</option>
+				<option value="selected">Selected / hover</option>
+			</select>
+		</label>
 		<label class="row small" title="Show every encounter or only the selected one">
 			<input type="checkbox" bind:checked={encounters.showAll} /> All
 		</label>
@@ -60,7 +67,7 @@
 		<p class="muted small empty">
 			{encounters.loading
 				? 'Loading encounters…'
-				: 'No encounters yet. Run the AI analysis, or ⌥-click an object in the video to track it manually.'}
+				: 'No encounters yet. Run the AI analysis, draw a box (b), or ⌥-click an object in the video to track it.'}
 		</p>
 	{:else}
 		<ul class="cards">

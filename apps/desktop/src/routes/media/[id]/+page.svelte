@@ -25,8 +25,15 @@
 		mediaTelemetry,
 		setTelemetryAlignment,
 		suggestTelemetryAlignment,
-		trackObject
+		trackObject,
+		mediaColorLevels,
+		markFrame,
+		listMediaNotes,
+		type MediaNote
 	} from '$lib/api/library';
+	import AnnotateDialog from '$lib/components/AnnotateDialog.svelte';
+	import NotesPanel from '$lib/components/NotesPanel.svelte';
+	import type { ColorLevels } from '$lib/colorCorrection';
 
 	const id = $derived(page.params.id ?? '');
 	let loadError = $state<string | null>(null);
@@ -35,6 +42,37 @@
 	let duration = $state(0);
 	let paused = $state(true);
 	let profiles = $state<VideoTelemetryProfile[]>([]);
+	let colorLevels = $state<ColorLevels[]>([]);
+	let notes = $state<MediaNote[]>([]);
+	let addingNote = $state(false);
+	let drawing = $state(false);
+	let pending = $state<
+		| { kind: 'box'; box: [number, number, number, number]; t: number }
+		| { kind: 'point'; point: [number, number]; t: number }
+		| null
+	>(null);
+	let annotating = $state(false);
+	// Detector categories plus anything already used in this clip.
+	const SUGGESTED = [
+		'fish',
+		'turtle',
+		'shark',
+		'ray',
+		'octopus',
+		'jellyfish',
+		'crustacean',
+		'nudibranch',
+		'hard coral',
+		'soft coral',
+		'branching coral',
+		'massive coral',
+		'sea fan',
+		'anemone',
+		'algae',
+		'diver',
+		'debris'
+	];
+	const categoryOptions = $derived([...new Set([...encounters.categories, ...SUGGESTED])]);
 	let tab = $state<'encounter' | 'media'>('encounter');
 	// Deep links like /media/<id>?t=512.3 (from passport, reef history) open at that time.
 	let initialSeek = $state<number | null>(null);
@@ -75,7 +113,15 @@
 		const current = id;
 		loadError = null;
 		profiles = [];
+		colorLevels = [];
+		notes = [];
+		pending = null;
+		drawing = false;
+		addingNote = false;
 		void loadProfiles(current);
+		listMediaNotes(current)
+			.then((n) => (notes = n))
+			.catch(() => (notes = []));
 		void encounters.load(current);
 		library
 			.loadMedia(current)
@@ -88,6 +134,16 @@
 	});
 
 	const asset = $derived(library.media[id]);
+	// Colour levels come from the filmstrip; reload once it exists.
+	$effect(() => {
+		const current = id;
+		if (asset?.kind !== 'VIDEO' || !asset.filmstrip_path) return;
+		mediaColorLevels(current)
+			.then((l) => {
+				if (current === id) colorLevels = l;
+			})
+			.catch(() => (colorLevels = []));
+	});
 	const dive = $derived(asset?.dive_id ? library.dive(asset.dive_id) : undefined);
 	const source = $derived(asset ? playbackSource(asset) : { url: null, isProxy: false });
 	const job = $derived(asset ? jobs.activeForSubject('MEDIA', asset.id) : undefined);
@@ -136,24 +192,84 @@
 		if (next) void goto(`/media/${next.id}`);
 	}
 
-	async function pick(point: [number, number]) {
+	function pick(point: [number, number]) {
 		if (!asset) return;
 		player?.pause();
+		pending = { kind: 'point', point, t: currentTime };
+	}
+
+	function drawn(box: [number, number, number, number]) {
+		player?.pause();
+		pending = { kind: 'box', box, t: currentTime };
+	}
+
+	async function trackPending(category: string) {
+		if (!asset || !pending) return;
+		annotating = true;
 		try {
-			await trackObject({ media_id: asset.id, t_s: currentTime, point, category: 'object' });
+			const p = pending;
+			await trackObject({
+				media_id: asset.id,
+				t_s: p.t,
+				...(p.kind === 'box' ? { bbox: p.box } : { point: p.point }),
+				category
+			});
 			ui.toast(
 				'info',
-				'Tracking object',
-				'Segmenting at the clicked point and following it through the clip.'
+				`Tracking ${category}`,
+				'Segmenting the object and following it through the clip.'
 			);
+			pending = null;
+			drawing = false;
 		} catch (e) {
 			ui.error(e, 'Could not start tracking');
+		} finally {
+			annotating = false;
+		}
+	}
+
+	async function markPending(category: string) {
+		if (!asset || pending?.kind !== 'box') return;
+		annotating = true;
+		try {
+			const enc = await markFrame({
+				media_id: asset.id,
+				t_s: pending.t,
+				bbox: pending.box,
+				category
+			});
+			encounters.upsert(enc);
+			await encounters.load(asset.id);
+			encounters.selectedId = enc.id;
+			pending = null;
+			drawing = false;
+		} catch (e) {
+			ui.error(e, 'Could not save the annotation');
+		} finally {
+			annotating = false;
 		}
 	}
 
 	function onKey(e: KeyboardEvent) {
 		const tag = (e.target as HTMLElement)?.tagName;
 		if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+		if (e.metaKey || e.ctrlKey || e.altKey) return;
+		if (asset?.kind === 'VIDEO' && e.key === 'b') {
+			drawing = !drawing;
+			if (!drawing) pending = null;
+			return;
+		}
+		if (asset?.kind === 'VIDEO' && e.key === 't') {
+			e.preventDefault();
+			player?.pause();
+			addingNote = true;
+			return;
+		}
+		if (e.key === 'Escape' && (drawing || pending)) {
+			drawing = false;
+			pending = null;
+			return;
+		}
 		if (e.key !== 'n' && e.key !== 'p') return;
 		const list = encounters.visible;
 		const i = list.findIndex((x) => x.id === encounters.selectedId);
@@ -182,6 +298,31 @@
 
 <TopBar {crumbs}>
 	{#snippet actions()}
+		{#if asset?.kind === 'VIDEO'}
+			<button
+				class="btn btn-sm"
+				class:btn-primary={drawing}
+				onclick={() => {
+					drawing = !drawing;
+					if (!drawing) pending = null;
+				}}
+				aria-pressed={drawing}
+				title="Draw a box on the video and label it (b)"
+			>
+				<Icon name="box" size={14} />
+				{drawing ? 'Drawing… (Esc)' : 'Draw box'}
+			</button>
+			<button
+				class="btn btn-sm"
+				onclick={() => {
+					player?.pause();
+					addingNote = true;
+				}}
+				title="Add a note at the current time (t)"
+			>
+				<Icon name="note" size={14} /> Note
+			</button>
+		{/if}
 		{#if siblings.length > 1}
 			<button
 				class="btn btn-ghost btn-icon"
@@ -219,11 +360,34 @@
 					bind:duration
 					bind:paused
 					{status}
+					{colorLevels}
 				>
 					{#snippet overlay(rect, time)}
-						<OverlayLayer {rect} {time} onpick={pick} />
+						<OverlayLayer
+							{rect}
+							{time}
+							onpick={pick}
+							{drawing}
+							ondrawn={drawn}
+							pending={pending?.kind === 'box'
+								? pending.box
+								: pending?.kind === 'point'
+									? pending.point
+									: null}
+						/>
 					{/snippet}
 				</VideoPlayer>
+				{#if pending}
+					<AnnotateDialog
+						kind={pending.kind}
+						time={pending.t}
+						categories={categoryOptions}
+						busy={annotating}
+						ontrack={trackPending}
+						onmark={pending.kind === 'box' ? markPending : undefined}
+						oncancel={() => (pending = null)}
+					/>
+				{/if}
 			{:else}
 				<div class="image-stage">
 					{#if source.url}
@@ -279,8 +443,9 @@
 						</div>
 						<AnalysisControls {asset} />
 						<p class="faint tiny">
-							Tip: ⌥-click (or ⌘-click) an animal in the video to track it manually.
-							Keys: n / p step through encounters.
+							Tip: draw a box (b) to label something yourself, or ⌥-click an animal to
+							track it. Keys: n / p step through encounters, t adds a note, c toggles
+							clear water.
 						</p>
 					</div>
 				{:else}
@@ -302,8 +467,16 @@
 						{markers}
 						onseek={(t) => player?.seek(t)}
 						onselect={(eid) => (encounters.selectedId = eid)}
+						pins={notes.map((n) => ({ id: n.id, t_s: n.t_s, label: n.text }))}
 					/>
 					<EncounterList {currentTime} onseek={(t) => player?.seek(t)} />
+					<NotesPanel
+						mediaId={asset.id}
+						bind:notes
+						bind:adding={addingNote}
+						{currentTime}
+						onseek={(t) => player?.seek(t)}
+					/>
 					{#if profiles.length > 0}
 						<DepthProfile
 							{profiles}
@@ -334,6 +507,7 @@
 		grid-column: 1;
 		grid-row: 1;
 		min-height: 0;
+		position: relative;
 	}
 	.inspector {
 		grid-column: 2;

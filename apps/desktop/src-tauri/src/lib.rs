@@ -1,4 +1,5 @@
 mod analysis;
+mod annotations;
 mod commands;
 mod db;
 mod e2e_workflow;
@@ -201,6 +202,7 @@ pub fn run() {
             commands::media::verify_media_files,
             commands::media::regenerate_media,
             commands::media::keep_duplicate_media,
+            commands::media::media_color_levels,
             commands::jobs::list_jobs,
             commands::jobs::jobs_for_subject,
             commands::jobs::cancel_job,
@@ -224,6 +226,11 @@ pub fn run() {
             commands::analysis::install_model,
             commands::analysis::analyze_media,
             commands::analysis::track_object,
+            commands::annotations::mark_frame,
+            commands::annotations::list_media_notes,
+            commands::annotations::add_media_note,
+            commands::annotations::update_media_note,
+            commands::annotations::delete_media_note,
             commands::analysis::analysis_runs,
             commands::analysis::list_encounters,
             commands::analysis::dive_encounters,

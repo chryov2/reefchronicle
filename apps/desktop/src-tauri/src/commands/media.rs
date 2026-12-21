@@ -10,6 +10,8 @@ use crate::db::models::{MediaAsset, ProvenanceEvent};
 use crate::db::provenance::{self, NewEvent};
 use crate::error::{AppError, AppResult};
 use crate::jobs::ingest;
+use crate::media::color::{self, ColorLevels};
+use crate::media::ffmpeg::Ffmpeg;
 use crate::state::AppState;
 
 #[tauri::command]
@@ -209,4 +211,30 @@ pub async fn keep_duplicate_media(state: State<'_, AppState>, id: String) -> App
         .jobs
         .enqueue(ingest::KIND, Some("MEDIA"), Some(&id), json!({}))?;
     media::get(&state.db, &id)
+}
+
+/// Per-moment colour levels for the player's "clear water" view (from the filmstrip; empty
+/// when the clip has none yet). The video itself is never modified.
+#[tauri::command]
+pub async fn media_color_levels(
+    state: State<'_, AppState>,
+    id: String,
+) -> AppResult<Vec<ColorLevels>> {
+    let asset = media::get(&state.db, &id)?;
+    let (Some(strip), Some(duration)) = (asset.filmstrip_path.as_deref(), asset.duration_s) else {
+        return Ok(Vec::new());
+    };
+    let Some(ffmpeg) = state.ffmpeg.read().await.clone() else {
+        return Ok(Vec::new());
+    };
+    const TILE_PX: u32 = 64;
+    let tiles = ingest::FILMSTRIP_FRAMES;
+    let (rgb, height) = ffmpeg.decode_rgb(Path::new(strip), tiles * TILE_PX).await?;
+    Ok(color::tile_levels(
+        &rgb,
+        (tiles * TILE_PX) as usize,
+        height,
+        tiles as usize,
+        Ffmpeg::filmstrip_interval(duration.max(0.1), tiles),
+    ))
 }

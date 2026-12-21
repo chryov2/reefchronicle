@@ -10,15 +10,34 @@
 	let {
 		rect,
 		time,
-		onpick
+		onpick,
+		drawing = false,
+		ondrawn,
+		pending = null
 	}: {
 		rect: VideoRect;
 		time: number;
 		/** Click on empty video area in normalized coordinates (for click-to-track). */
 		onpick?: (point: [number, number]) => void;
+		/** Box-drawing mode: drag on the video to draw a normalized box. */
+		drawing?: boolean;
+		ondrawn?: (box: [number, number, number, number]) => void;
+		/** A drawn box or picked point awaiting a category, kept visible meanwhile. */
+		pending?: [number, number, number, number] | [number, number] | null;
 	} = $props();
 
 	let canvas = $state<HTMLCanvasElement | null>(null);
+	let hoverId = $state<string | null>(null);
+	let dragFrom = $state<[number, number] | null>(null);
+	let dragTo = $state<[number, number] | null>(null);
+	const MIN_BOX = 0.01;
+
+	function draftBox(): [number, number, number, number] | null {
+		if (!dragFrom || !dragTo) return null;
+		const x = Math.min(dragFrom[0], dragTo[0]);
+		const y = Math.min(dragFrom[1], dragTo[1]);
+		return [x, y, Math.abs(dragTo[0] - dragFrom[0]), Math.abs(dragTo[1] - dragFrom[1])];
+	}
 
 	interface Drawable {
 		id: string;
@@ -71,6 +90,8 @@
 		ctx.clearRect(0, 0, w, h);
 		const mode = encounters.overlayMode;
 		const items = drawables;
+		const draft = draftBox() ?? (pending && pending.length === 4 ? pending : null);
+		const hovered = hoverId;
 
 		if (mode === 'spotlight' && items.length > 0) {
 			ctx.save();
@@ -104,6 +125,7 @@
 				ctx.stroke();
 			}
 			ctx.setLineDash([]);
+			if (encounters.labels === 'selected' && !d.selected && d.id !== hovered) continue;
 			// Label chip above the box.
 			const [x, y] = d.frame.bbox;
 			const px = x * w;
@@ -116,6 +138,27 @@
 			ctx.fill();
 			ctx.fillStyle = d.selected ? '#06121f' : '#ffffff';
 			ctx.fillText(text, px + 5, py);
+		}
+
+		// The box being drawn (or waiting for a category), and a picked point.
+		if (draft) {
+			const [x, y, bw, bh] = draft;
+			ctx.save();
+			ctx.lineWidth = 2;
+			ctx.strokeStyle = '#ffffff';
+			ctx.setLineDash([6, 4]);
+			ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+			ctx.fillRect(x * w, y * h, bw * w, bh * h);
+			ctx.strokeRect(x * w, y * h, bw * w, bh * h);
+			ctx.restore();
+		} else if (pending && pending.length === 2) {
+			ctx.save();
+			ctx.lineWidth = 2;
+			ctx.strokeStyle = '#ffffff';
+			ctx.beginPath();
+			ctx.arc(pending[0] * w, pending[1] * h, 7, 0, Math.PI * 2);
+			ctx.stroke();
+			ctx.restore();
 		}
 	});
 
@@ -180,11 +223,39 @@
 		return null;
 	}
 
-	function onClick(e: MouseEvent) {
+	function norm(e: MouseEvent): [number, number] {
+		const r = canvas!.getBoundingClientRect();
+		const clamp = (v: number) => Math.min(1, Math.max(0, v));
+		return [clamp((e.clientX - r.left) / r.width), clamp((e.clientY - r.top) / r.height)];
+	}
+
+	function onPointerDown(e: PointerEvent) {
+		if (!drawing || !canvas || e.button !== 0) return;
+		canvas.setPointerCapture(e.pointerId);
+		dragFrom = norm(e);
+		dragTo = dragFrom;
+	}
+
+	function onPointerMove(e: PointerEvent) {
 		if (!canvas) return;
-		const r = canvas.getBoundingClientRect();
-		const nx = (e.clientX - r.left) / r.width;
-		const ny = (e.clientY - r.top) / r.height;
+		if (dragFrom) {
+			dragTo = norm(e);
+			return;
+		}
+		const [nx, ny] = norm(e);
+		hoverId = hit(nx, ny);
+	}
+
+	function onPointerUp() {
+		const box = draftBox();
+		dragFrom = null;
+		dragTo = null;
+		if (box && box[2] >= MIN_BOX && box[3] >= MIN_BOX) ondrawn?.(box);
+	}
+
+	function onClick(e: MouseEvent) {
+		if (!canvas || drawing) return;
+		const [nx, ny] = norm(e);
 		const id = hit(nx, ny);
 		if (id) encounters.selectedId = id;
 		else if (e.altKey || e.metaKey) onpick?.([nx, ny]);
@@ -196,7 +267,12 @@
 	class="overlay-canvas"
 	style:width="{rect.width}px"
 	style:height="{rect.height}px"
+	class:drawing
 	onclick={onClick}
+	onpointerdown={onPointerDown}
+	onpointermove={onPointerMove}
+	onpointerup={onPointerUp}
+	onpointerleave={() => (hoverId = null)}
 	aria-hidden="true"
 ></canvas>
 
@@ -205,6 +281,9 @@
 		position: absolute;
 		inset: 0;
 		pointer-events: auto;
+		cursor: pointer;
+	}
+	.overlay-canvas.drawing {
 		cursor: crosshair;
 	}
 </style>

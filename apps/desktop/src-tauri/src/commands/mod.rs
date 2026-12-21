@@ -2,6 +2,7 @@
 //! JSON; large data (video, frames, masks) stays on disk and is referenced by path.
 
 pub mod analysis;
+pub mod annotations;
 pub mod dives;
 pub mod gdrive;
 pub mod jobs;

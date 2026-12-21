@@ -43,6 +43,10 @@ const MIGRATIONS: &[(&str, &str)] = &[
         "0008_condition_suggestion",
         include_str!("migrations/0008_condition_suggestion.sql"),
     ),
+    (
+        "0009_media_notes",
+        include_str!("migrations/0009_media_notes.sql"),
+    ),
 ];
 
 #[derive(Clone)]

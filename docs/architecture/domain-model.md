@@ -108,6 +108,11 @@ restoration_activity}` each `{flag: bool, note}`), `coverage_note` (what was and
   worker's `condition_assessor`, e.g. `{flags: {possible_bleaching: {score, flag, threshold}},
 provenance, mock, verification_state: "AI_UNVERIFIED"}`; hard corals only; a suggestion the
   user may copy into a reef observation's condition, never applied automatically).
+  A box a person draws on one frame ("This frame") is an encounter with a single-frame
+  `MANUAL` track, `verification_state: USER_CONFIRMED` and a `DRAWN` provenance event.
+- **media_notes** (desktop only, not synced): timestamped notes on a video. `id`,
+  `media_asset_id`, `t_s`, `text`, `version`, `deleted_at`. Edits and deletions append
+  provenance events (`EDITED` with the previous text, `DELETED`); rows are soft-deleted.
 - **taxa**: cached taxonomy. `id`, `aphia_id`, `scientific_name`, `rank`, `kingdom`, `phylum`,
   `class`, `order`, `family`, `genus`, `species`, `authority`, `status`, `common_names` (JSON
   list of `{name, language, source}`), `source_provider`, `source_record_id`, `retrieved_at`.

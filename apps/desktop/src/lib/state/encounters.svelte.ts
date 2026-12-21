@@ -22,6 +22,8 @@ class EncounterStore {
 	selectedId = $state<string | null>(null);
 	overlayMode = $state<OverlayMode>('outline');
 	showAll = $state(true);
+	/** Name chips on the video: every outline, or only the selected / hovered one. */
+	labels = $state<'all' | 'selected'>('all');
 	hiddenCategories = new SvelteSet<string>();
 	#unlisten: (() => void) | null = null;
 	#loadingGeometry = new Set<string>();

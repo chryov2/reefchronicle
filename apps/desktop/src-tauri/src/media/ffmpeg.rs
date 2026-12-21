@@ -113,6 +113,38 @@ impl Ffmpeg {
         run(cmd, "thumbnail").await
     }
 
+    /// JPEG of the normalized box `[x, y, w, h]` (padded 15%) of the frame at `at_s`.
+    pub async fn crop_thumbnail(
+        &self,
+        input: &Path,
+        out: &Path,
+        at_s: f64,
+        bbox: [f64; 4],
+        width: u32,
+    ) -> AppResult<()> {
+        let pad = 0.15;
+        let x = (bbox[0] - bbox[2] * pad).clamp(0.0, 1.0);
+        let y = (bbox[1] - bbox[3] * pad).clamp(0.0, 1.0);
+        let w = (bbox[2] * (1.0 + 2.0 * pad)).min(1.0 - x).max(0.01);
+        let h = (bbox[3] * (1.0 + 2.0 * pad)).min(1.0 - y).max(0.01);
+        let mut cmd = self.base();
+        cmd.args(["-ss", &format!("{:.3}", at_s.max(0.0))])
+            .arg("-i")
+            .arg(input)
+            .args([
+                "-frames:v",
+                "1",
+                "-vf",
+                &format!("crop=iw*{w:.4}:ih*{h:.4}:iw*{x:.4}:ih*{y:.4},scale='min({width},iw)':-2"),
+                "-q:v",
+                "3",
+                "-f",
+                "image2",
+            ])
+            .arg(out);
+        run(cmd, "thumbnail").await
+    }
+
     /// Still-image thumbnail (JPEG/PNG/HEIC sources).
     pub async fn image_thumbnail(&self, input: &Path, out: &Path, width: u32) -> AppResult<()> {
         let mut cmd = self.base();
@@ -132,6 +164,45 @@ impl Ffmpeg {
         run(cmd, "thumbnail").await
     }
 
+    /// Decodes a small derived image (the filmstrip) to RGB24 at `width` px wide. Returns the
+    /// pixels and the height. Only used for colour statistics, never sent over IPC.
+    pub async fn decode_rgb(&self, input: &Path, width: u32) -> AppResult<(Vec<u8>, usize)> {
+        let output = self
+            .base()
+            .arg("-i")
+            .arg(input)
+            .args([
+                "-frames:v",
+                "1",
+                "-vf",
+                &format!("scale={width}:-2"),
+                "-f",
+                "rawvideo",
+                "-pix_fmt",
+                "rgb24",
+                "-",
+            ])
+            .stdin(Stdio::null())
+            .output()
+            .await
+            .map_err(|e| AppError::Ffmpeg(format!("failed to run ffmpeg: {e}")))?;
+        let row = width as usize * 3;
+        if !output.status.success() || output.stdout.is_empty() || output.stdout.len() % row != 0 {
+            return Err(AppError::Ffmpeg(format!(
+                "could not decode {}: {}",
+                input.display(),
+                String::from_utf8_lossy(&output.stderr).trim()
+            )));
+        }
+        let height = output.stdout.len() / row;
+        Ok((output.stdout, height))
+    }
+
+    /// Filmstrip tile interval for a video, as used by [`Ffmpeg::filmstrip`].
+    pub fn filmstrip_interval(duration_s: f64, frames: u32) -> f64 {
+        (duration_s / frames.max(1) as f64).max(0.04)
+    }
+
     /// A single wide JPEG with `frames` evenly spaced thumbnails for timeline scrubbing.
     pub async fn filmstrip(
         &self,
@@ -142,7 +213,7 @@ impl Ffmpeg {
         width: u32,
     ) -> AppResult<()> {
         let frames = frames.max(1);
-        let interval = (duration_s / frames as f64).max(0.04);
+        let interval = Self::filmstrip_interval(duration_s, frames);
         let mut cmd = self.base();
         cmd.arg("-i")
             .arg(input)

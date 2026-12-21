@@ -1,4 +1,5 @@
 import { convertFileSrc } from '@tauri-apps/api/core';
+import type { ColorLevels } from '$lib/colorCorrection';
 import type {
 	AnalysisRun,
 	Dive,
@@ -115,6 +116,30 @@ export const analyzeMedia = (request: {
 	sample_fps?: number;
 	max_tracks?: number;
 }) => call<string>('analyze_media', { request });
+/** Per-moment colour levels for the player's "clear water" view (numbers only). */
+export const mediaColorLevels = (id: string) => call<ColorLevels[]>('media_color_levels', { id });
+export interface MediaNote {
+	id: string;
+	media_asset_id: string;
+	t_s: number;
+	text: string;
+	created_at: string;
+	updated_at: string;
+}
+/** A box the user drew on one frame, saved as a user-confirmed encounter (no AI). */
+export const markFrame = (request: {
+	media_id: string;
+	t_s: number;
+	bbox: [number, number, number, number];
+	category: string;
+}) => call<Encounter>('mark_frame', { request });
+export const listMediaNotes = (mediaId: string) =>
+	call<MediaNote[]>('list_media_notes', { mediaId });
+export const addMediaNote = (mediaId: string, tS: number, text: string) =>
+	call<MediaNote>('add_media_note', { mediaId, tS, text });
+export const updateMediaNote = (id: string, text: string) =>
+	call<MediaNote>('update_media_note', { id, text });
+export const deleteMediaNote = (id: string) => call<void>('delete_media_note', { id });
 export const trackObject = (request: {
 	media_id: string;
 	t_s: number;

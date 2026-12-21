@@ -19,6 +19,7 @@
 		markers = [],
 		onseek,
 		onselect,
+		pins = [],
 		height = 56
 	}: {
 		duration: number;
@@ -27,6 +28,8 @@
 		markers?: TimelineMarker[];
 		onseek?: (t: number) => void;
 		onselect?: (id: string) => void;
+		/** Point-in-time pins (notes) drawn on the filmstrip. */
+		pins?: { id: string; t_s: number; label: string }[];
 		height?: number;
 	} = $props();
 
@@ -115,6 +118,16 @@
 				style:--marker-color={m.color ?? 'var(--teal)'}
 			></span>
 		{/each}
+		{#each pins as p (p.id)}
+			<button
+				class="pin"
+				style:left="{pct(p.t_s)}%"
+				title="{formatTimecode(p.t_s)} · {p.label}"
+				aria-label="Note at {formatTimecode(p.t_s)}"
+				onpointerdown={(e) => e.stopPropagation()}
+				onclick={() => onseek?.(p.t_s)}
+			></button>
+		{/each}
 		{#if hoverTime != null && !dragging}
 			<span class="hover" style:left="{hoverX}px"></span>
 			<span class="tooltip mono" style:left="{hoverX}px">{formatTimecode(hoverTime)}</span>
@@ -132,6 +145,28 @@
 </div>
 
 <style>
+	.pin {
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		width: 3px;
+		margin-left: -1px;
+		padding: 0;
+		border: none;
+		background: var(--sand-300, #f2d28c);
+		cursor: pointer;
+		z-index: 2;
+	}
+	.pin::before {
+		content: '';
+		position: absolute;
+		top: -1px;
+		left: -4px;
+		width: 11px;
+		height: 8px;
+		background: inherit;
+		border-radius: 2px;
+	}
 	.timeline {
 		display: flex;
 		flex-direction: column;

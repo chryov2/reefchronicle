@@ -44,7 +44,10 @@
 			| 'temp'
 			| 'camera'
 			| 'gps'
-			| 'copy';
+			| 'copy'
+			| 'droplet'
+			| 'box'
+			| 'note';
 		size?: number;
 		label?: string;
 	} = $props();
@@ -63,7 +66,17 @@
 	role={label ? 'img' : undefined}
 	aria-label={label}
 >
-	{#if name === 'dive'}
+	{#if name === 'droplet'}
+		<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z" /><path
+			d="M9 14a3 3 0 0 0 3 3"
+		/>
+	{:else if name === 'box'}
+		<rect x="4" y="6" width="16" height="12" rx="1" stroke-dasharray="3 2" /><path
+			d="M4 6h0M20 18h0"
+		/>
+	{:else if name === 'note'}
+		<path d="M5 4h14v11l-5 5H5z" /><path d="M14 20v-5h5M8 9h8M8 13h5" />
+	{:else if name === 'dive'}
 		<path d="M3 12c2.5-3 5-3 7.5 0s5 3 7.5 0 3-2 3-2" /><path
 			d="M3 17c2.5-3 5-3 7.5 0s5 3 7.5 0 3-2 3-2"
 		/><circle cx="18" cy="6" r="2" />

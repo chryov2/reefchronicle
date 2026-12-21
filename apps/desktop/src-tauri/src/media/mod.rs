@@ -2,6 +2,7 @@
 //! Everything here reads original files directly from disk; nothing crosses Tauri IPC but
 //! small JSON summaries and derived-file paths.
 
+pub mod color;
 pub mod ffmpeg;
 pub mod hash;
 pub mod probe;

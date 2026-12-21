@@ -2,6 +2,7 @@
 	import type { Snippet } from 'svelte';
 	import { formatTimecode } from '@reefchronicle/shared-types';
 	import Icon from './Icon.svelte';
+	import { levelsAt, smoothLevels, transferFor, type ColorLevels } from '$lib/colorCorrection';
 
 	/** Rendered video rectangle inside the player (letterboxing applied), in CSS pixels. */
 	export interface VideoRect {
@@ -24,7 +25,8 @@
 		overlay,
 		onready,
 		onerror,
-		status
+		status,
+		colorLevels = []
 	}: {
 		src: string | null;
 		poster?: string | null;
@@ -39,7 +41,38 @@
 		onerror?: (message: string) => void;
 		/** Optional status text shown over the video (e.g. "Generating proxy…"). */
 		status?: string | null;
+		/** Measured colour levels; enables the "clear water" view when present. */
+		colorLevels?: ColorLevels[];
 	} = $props();
+
+	// Clear water view: display-only colour stretch, remembered per viewer.
+	const PREF = 'reefchronicle.clearWater';
+	function readPref(): { on: boolean; strength: number } {
+		try {
+			const v = JSON.parse(localStorage.getItem(PREF) ?? 'null');
+			if (v && typeof v.on === 'boolean' && typeof v.strength === 'number') return v;
+		} catch {
+			/* storage unavailable */
+		}
+		return { on: false, strength: 1 };
+	}
+	const pref = readPref();
+	let clearWater = $state(pref.on);
+	let clearStrength = $state(pref.strength);
+	$effect(() => {
+		const v = JSON.stringify({ on: clearWater, strength: clearStrength });
+		try {
+			localStorage.setItem(PREF, v);
+		} catch {
+			/* storage unavailable */
+		}
+	});
+	const filterId = `clear-water-${Math.random().toString(36).slice(2, 9)}`;
+	const smoothed = $derived(smoothLevels(colorLevels));
+	const canClear = $derived(smoothed.length > 0);
+	const transfer = $derived(
+		transferFor(clearWater && canClear ? levelsAt(smoothed, currentTime) : null, clearStrength)
+	);
 
 	let video = $state<HTMLVideoElement | null>(null);
 	let container = $state<HTMLDivElement | null>(null);
@@ -215,6 +248,9 @@
 			case 'm':
 				muted = !muted;
 				break;
+			case 'c':
+				if (canClear) clearWater = !clearWater;
+				break;
 			case ',':
 				step(-1);
 				break;
@@ -246,6 +282,27 @@
 	onmousemove={bumpControls}
 >
 	<div class="stage">
+		<svg class="filters" aria-hidden="true" width="0" height="0">
+			<filter id={filterId} color-interpolation-filters="sRGB">
+				<feComponentTransfer>
+					<feFuncR
+						type="linear"
+						slope={transfer.slope[0]}
+						intercept={transfer.intercept[0]}
+					/>
+					<feFuncG
+						type="linear"
+						slope={transfer.slope[1]}
+						intercept={transfer.intercept[1]}
+					/>
+					<feFuncB
+						type="linear"
+						slope={transfer.slope[2]}
+						intercept={transfer.intercept[2]}
+					/>
+				</feComponentTransfer>
+			</filter>
+		</svg>
 		{#if src}
 			<!-- svelte-ignore a11y_media_has_caption -->
 			<video
@@ -256,6 +313,7 @@
 				bind:muted
 				preload="auto"
 				playsinline
+				style:filter={clearWater && canClear ? `url(#${filterId})` : null}
 				onloadedmetadata={onLoaded}
 				onerror={onError}
 				ondurationchange={() =>
@@ -337,6 +395,30 @@
 				<span class="faint">/ {formatTimecode(duration)}</span>
 			</span>
 			<span class="grow"></span>
+			{#if canClear}
+				{#if clearWater}
+					<input
+						class="strength"
+						type="range"
+						min="0"
+						max="1"
+						step="0.05"
+						bind:value={clearStrength}
+						aria-label="Clear water strength"
+						title="Strength {Math.round(clearStrength * 100)}%"
+					/>
+				{/if}
+				<button
+					class="btn btn-ghost btn-icon"
+					class:on={clearWater}
+					onclick={() => (clearWater = !clearWater)}
+					title="Clear water: restore colours lost underwater, view only (c)"
+					aria-label="Clear water"
+					aria-pressed={clearWater}
+				>
+					<Icon name="droplet" />
+				</button>
+			{/if}
 			<label class="speed">
 				<span class="sr-only">Playback speed</span>
 				<select class="select" bind:value={playbackRate}>
@@ -464,6 +546,19 @@
 	.time {
 		font-size: var(--text-xs);
 		margin-left: var(--space-2);
+	}
+	.filters {
+		position: absolute;
+		width: 0;
+		height: 0;
+	}
+	.buttons .btn.on {
+		color: var(--seafoam-300);
+		background: rgba(255, 255, 255, 0.1);
+	}
+	.strength {
+		width: 80px;
+		accent-color: var(--seafoam-300);
 	}
 	.speed .select {
 		width: auto;
