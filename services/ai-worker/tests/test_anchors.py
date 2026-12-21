@@ -9,6 +9,7 @@ from reefchronicle_worker.jobs.analyze import (
     EncounterDraft,
     anchor_agreement,
     hide_disagreeing,
+    hide_duplicates,
     hide_implausible_sizes,
     plausible_anchors,
     track_with_anchors,
@@ -136,3 +137,33 @@ def test_implausible_detections_are_not_checkpoints() -> None:
     assert lo < 0.04 < hi
     frames = [frame(0, FISH), frame(0.2, school), frame(0.4, speck)]
     assert [f.visible for f in hide_implausible_sizes(frames, (lo, hi))] == [True, False, False]
+
+
+def test_a_detection_of_a_neighbouring_animal_does_not_restart_the_track() -> None:
+    # Grouping chained a neighbour into this encounter from t=2; the outline stays on the
+    # first fish, which the detector also found at t=2 and t=3.
+    neighbour = [0.5, 0.2, 0.2, 0.2]
+    track_from, calls = drifting_tracker(drift_at=99)
+    anchors = [*anchors_at(0, 1), *(Seed(t_s=t, box=neighbour, category="fish") for t in (2, 3))]
+    others = anchors_at(2, 3)
+    frames, checks, reseeds = track_with_anchors(
+        track_from, anchors, 4.0, 0.15, 0.5, 4, others=others
+    )
+    assert calls == [(0, 4.0)] and reseeds == 0
+    assert [c.get("other_animal", False) for c in checks] == [False, False, True, True]
+    assert all(f.visible for f in frames)
+
+
+def test_drift_onto_background_still_restarts_with_other_detections_around() -> None:
+    track_from, calls = drifting_tracker(drift_at=1.5)
+    elsewhere = [Seed(t_s=2, box=[0.5, 0.5, 0.1, 0.1], category="fish")]
+    _, _, reseeds = track_with_anchors(
+        track_from, anchors_at(0, 1, 2, 3), 4.0, 0.15, 0.5, 4, others=elsewhere
+    )
+    assert calls == [(0, 4.0), (2, 4.0)] and reseeds == 1
+
+
+def test_a_second_outline_of_the_same_animal_is_hidden() -> None:
+    taken = [(0.0, FISH), (0.2, FISH)]
+    frames = [frame(0, FISH), frame(0.2, [0.21, 0.2, 0.2, 0.2]), frame(0.4, FISH), frame(0, ROCK)]
+    assert [f.visible for f in hide_duplicates(frames, taken, 0.1)] == [False, False, True, True]

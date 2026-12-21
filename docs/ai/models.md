@@ -149,7 +149,8 @@ Every adapter ran on MPS without CPU fallback. Decisions taken from these number
 - **Class-agnostic NMS** (IoU ≥ 0.7) runs on every detected frame so one object labelled under
   several categories becomes one encounter.
 - **Tracking is the expensive stage.** The pipeline tracks at `track_max_side=480` and
-  `track_fps=5` (every n-th decoded frame) in `chunk_frames=48` chunks; the UI interpolates
+  `track_fps=5` (`reef_track_fps=2` for corals and other reef features, which only move with
+  the camera; every n-th decoded frame) in `chunk_frames=48` chunks; the UI interpolates
   overlays between keyframes. Expect roughly 0.5–1 min of GPU time per minute of encounter
   footage on an M-series Mac; the desktop shows progress and the job can be cancelled and
   resumed.

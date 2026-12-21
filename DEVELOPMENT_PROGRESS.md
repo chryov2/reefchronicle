@@ -153,8 +153,14 @@ run on a device against this dive.
   hide what still disagrees, ignore detections of implausible size). Masks are smoothed before
   tracing and the desktop blends outlines between keyframes and draws them as curves. On the
   13 s bannerfish clip (20 tracks), outlines matching no detection fell from 26% to 5%;
-  tracking time rose from 683 s to 976 s. Known gap: grouping can still chain different
-  animals in a dense school into one encounter, and the tracker then follows that chain.
+  tracking time rose from 683 s to 976 s. Then: when the outline disagrees with an
+  encounter's detection but matches another detection of the category, the tracker is trusted
+  (grouping had chained a neighbour); second outlines of an already outlined animal are hidden;
+  reef features track at 2 fps. Same clip: tracking 976 s → 633 s, restarts 43 → 22, double
+  outlines 94 → 0, wrong outlines 10 → 11, detected fish with an outline 72% → 69% (coral 85%
+  both). Fish at 3 fps took 400 s but outlined only 64% of fish, so fish stay at 5 fps.
+  Known gap: a neighbour chained into an encounter is not tracked separately when every track
+  slot is used.
 - BioCLIP rarely reaches species level on small crops (identifications stay at order/family).
   BioCLIP 2 (`bioclip-2`, the default since ADR 0016, 1.6 GB) named the recorded triggerfish on the two largest
   crops of the real clip where BioCLIP said _Mola mola_. On 261 labelled coral photos

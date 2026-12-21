@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import json
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -70,6 +70,7 @@ class Settings:
     max_track_duration_s: float = 90.0
     chunk_frames: int = 48
     track_fps: float = 5.0
+    reef_track_fps: float = 2.0
     track_max_side: int = 480
     nms_iou: float = 0.7
     representative_frames: int = 5
@@ -103,6 +104,7 @@ class Settings:
             ),
             chunk_frames=int(optional(params, "chunk_frames", int, 48)),
             track_fps=float(optional(params, "track_fps", (int, float), 5.0)),
+            reef_track_fps=float(optional(params, "reef_track_fps", (int, float), 2.0)),
             track_max_side=int(optional(params, "track_max_side", int, 480)),
             nms_iou=float(optional(params, "nms_iou", (int, float), 0.7)),
             representative_frames=int(optional(params, "representative_frames", int, 5)),
@@ -301,9 +303,13 @@ def run(ctx: JobContext, params: dict[str, Any]) -> dict[str, Any]:
     if todo:
         ctx.stage("track", f"tracking {len(todo)} encounters")
         t0 = time.monotonic()
+        taken = earlier_track_boxes(tracks_state)
         for i, enc in enumerate(todo):
             ctx.check_cancelled()
-            track_dict = _track_encounter(ctx, settings, tracker, enc, provenance, mock, end_s)
+            track_dict = _track_encounter(
+                ctx, settings, tracker, enc, provenance, mock, end_s, detections, taken
+            )
+            add_track_boxes(taken, track_dict["category"], track_dict["frames"])
             tracks_state[enc["encounter_id"]] = {
                 "track_id": track_dict["track_id"],
                 "path": str(ctx.path("tracks", f"{track_dict['track_id']}.json")),
@@ -467,6 +473,8 @@ def _track_encounter(
     provenance: dict[str, Any],
     mock: bool,
     video_end_s: float,
+    detections: list[Detection],
+    taken: dict[str, list[tuple[float, list[float]]]],
 ) -> dict[str, Any]:
     seed = Seed(
         t_s=float(enc["seed"]["t_s"]),
@@ -484,12 +492,23 @@ def _track_encounter(
         for a in enc.get("anchors") or []
     ] or [seed]  # encounters checkpointed before anchors existed: track forward from the seed
     anchors, size_range = plausible_anchors(anchors)
+    lo, hi = size_range
+    own = {(round(a.t_s, 4), tuple(a.box or ())) for a in anchors}
+    others = [
+        Seed(t_s=d.t_s, box=d.box, category=d.category, score=d.score)
+        for d in detections
+        if d.category == enc["category"]
+        and (round(d.t_s, 4), tuple(d.box)) not in own
+        and lo <= d.box[2] * d.box[3] <= hi
+    ]
     first = anchors[0]
     end = min(video_end_s, enc["end_s"] + s.track_pad_s, first.t_s + s.max_track_duration_s)
     if end <= first.t_s:
         end = min(video_end_s, first.t_s + 1.0)
     track_id = uuid7()
-    step = frame_step_for(float(ctx._video_info.get("nominal_fps") or 0.0), s.track_fps)
+    # Reef features only move with the camera: fewer tracked frames, blended in the app.
+    fps = s.reef_track_fps if encounter_kind(enc["category"]) == "REEF_FEATURE" else s.track_fps
+    step = frame_step_for(float(ctx._video_info.get("nominal_fps") or 0.0), fps)
     tolerance = step / max(float(ctx._video_info.get("nominal_fps") or 0.0), 1.0) / 2 + 0.05
 
     def track_from(a: Seed, until: float = end, reverse: bool = False) -> list[TrackFrame]:
@@ -507,7 +526,14 @@ def _track_encounter(
         )
 
     frames, checks, reseeds = track_with_anchors(
-        track_from, anchors, end, tolerance, s.anchor_iou, s.max_reseeds, ctx.should_cancel
+        track_from,
+        anchors,
+        end,
+        tolerance,
+        s.anchor_iou,
+        s.max_reseeds,
+        ctx.should_cancel,
+        others=others,
     )
     # Lead-in: backward in time from the first detection, so the outline is there as the
     # animal enters (seeded on the detection's own frame).
@@ -516,6 +542,7 @@ def _track_encounter(
         lead = track_from(first, until=lead_start, reverse=True)
         frames = [f for f in lead if f.t_s < first.t_s - 1e-6] + frames
     frames = hide_implausible_sizes(frames, size_range)
+    frames = hide_duplicates(frames, taken.get(enc["category"], []), tolerance)
     ctx.check_cancelled()
     visible = [f for f in frames if f.visible]
     confidence = (
@@ -534,7 +561,9 @@ def _track_encounter(
         frame_size=frame_size,
         notes=list(getattr(tracker, "notes", []) or []),
     )
-    agreement = sum(1 for c in checks if c["iou"] >= s.anchor_iou) / len(checks) if checks else 1.0
+    agreement = (
+        sum(1 for c in checks if check_passed(c, s.anchor_iou)) / len(checks) if checks else 1.0
+    )
     if track.tracking_quality == "GOOD" and agreement < 0.6:
         track.tracking_quality = "UNCERTAIN"
     thumb = save_track_thumbnail(ctx, s.video_path, track_id, frames, s.max_side)
@@ -597,6 +626,7 @@ def track_with_anchors(
     anchor_iou: float,
     max_reseeds: int,
     should_cancel: Callable[[], bool] = lambda: False,
+    others: Sequence[Seed] = (),
 ) -> tuple[list[TrackFrame], list[dict[str, Any]], int]:
     """Track forward from the first detection, using every later detection as a checkpoint.
 
@@ -607,20 +637,31 @@ def track_with_anchors(
     the bad stretch, not the rest of the track. Stretches that still disagree are hidden.
     ``track_from(seed, until)`` tracks forward from the seed's time. Returns the frames, the
     per-detection checks and the number of restarts.
+
+    ``others`` are this category's detections outside the encounter. Grouping by box position
+    can chain neighbouring animals in a school into one encounter; when the outline disagrees
+    with this encounter's detection but matches another detection at that moment, the tracker
+    is on a real animal and the detection is the stray, so there is no restart.
     """
+
+    def agrees(fs: list[TrackFrame], a: Seed) -> bool:
+        return anchor_agreement(fs, a, tolerance) >= anchor_iou or on_other_animal(fs, a)
+
+    def on_other_animal(fs: list[TrackFrame], a: Seed) -> bool:
+        return any(
+            abs(o.t_s - a.t_s) < 1e-3 and anchor_agreement(fs, o, tolerance) >= anchor_iou
+            for o in others
+        )
+
     frames = track_from(anchors[0], end)
     reseeds = 0
     for k, a in enumerate(anchors[1:], start=1):
         if a.t_s > end or should_cancel():
             break
-        if anchor_agreement(frames, a, tolerance) >= anchor_iou or reseeds >= max_reseeds:
+        if agrees(frames, a) or reseeds >= max_reseeds:
             continue
         rejoin = next(
-            (
-                b.t_s
-                for b in anchors[k + 1 :]
-                if b.t_s <= end and anchor_agreement(frames, b, tolerance) >= anchor_iou
-            ),
+            (b.t_s for b in anchors[k + 1 :] if b.t_s <= end and agrees(frames, b)),
             None,
         )
         until = end if rejoin is None else rejoin
@@ -635,12 +676,22 @@ def track_with_anchors(
                 + [f for f in frames if f.t_s >= rejoin - 1e-6]
             )
         reseeds += 1
-    checks = [
-        {"t_s": round(a.t_s, 4), "iou": round(anchor_agreement(frames, a, tolerance), 3)}
-        for a in anchors
-        if a.t_s <= end
-    ]
+    checks = []
+    for a in anchors:
+        if a.t_s > end:
+            continue
+        check: dict[str, Any] = {
+            "t_s": round(a.t_s, 4),
+            "iou": round(anchor_agreement(frames, a, tolerance), 3),
+        }
+        if check["iou"] < anchor_iou and on_other_animal(frames, a):
+            check["other_animal"] = True
+        checks.append(check)
     return hide_disagreeing(frames, checks, anchor_iou), checks, reseeds
+
+
+def check_passed(check: dict[str, Any], threshold: float) -> bool:
+    return check["iou"] >= threshold or bool(check.get("other_animal"))
 
 
 def anchor_agreement(frames: list[TrackFrame], anchor: Seed, tolerance: float) -> float:
@@ -664,9 +715,9 @@ def hide_disagreeing(
         return frames
     bad_from: list[tuple[float, float]] = []
     for i, c in enumerate(checks):
-        if c["iou"] >= threshold:
+        if check_passed(c, threshold):
             continue
-        nxt = next((d["t_s"] for d in checks[i + 1 :] if d["iou"] >= threshold), float("inf"))
+        nxt = next((d["t_s"] for d in checks[i + 1 :] if check_passed(d, threshold)), float("inf"))
         bad_from.append((c["t_s"], nxt))
     if not bad_from:
         return frames
@@ -676,6 +727,54 @@ def hide_disagreeing(
             f = TrackFrame(f.t_s, f.frame_index, f.box, [], None, f.score, visible=False)
         out.append(f)
     return out
+
+
+DUPLICATE_IOU = 0.7
+
+
+def hide_duplicates(
+    frames: list[TrackFrame], taken: list[tuple[float, list[float]]], tolerance: float
+) -> list[TrackFrame]:
+    """Hide frames where an earlier track of the same category already outlines this animal.
+
+    Two encounters can end up following one animal (the tracker keeps to the animal it
+    started on); one outline per animal is enough.
+    """
+    if not taken:
+        return frames
+    out = []
+    for f in frames:
+        if f.visible and any(
+            abs(t - f.t_s) <= tolerance and geometry.box_iou(box, f.box) >= DUPLICATE_IOU
+            for t, box in taken
+        ):
+            f = TrackFrame(f.t_s, f.frame_index, f.box, [], None, f.score, visible=False)
+        out.append(f)
+    return out
+
+
+def add_track_boxes(
+    taken: dict[str, list[tuple[float, list[float]]]],
+    category: str,
+    frames: list[dict[str, Any]],
+) -> None:
+    taken.setdefault(category, []).extend(
+        (float(f["t_s"]), list(f["bbox"])) for f in frames if f.get("visible", True)
+    )
+
+
+def earlier_track_boxes(
+    tracks_state: dict[str, dict[str, Any]],
+) -> dict[str, list[tuple[float, list[float]]]]:
+    """Visible boxes of tracks finished before a resume, by category."""
+    taken: dict[str, list[tuple[float, list[float]]]] = {}
+    for t in tracks_state.values():
+        try:
+            data = json.loads(Path(t["path"]).read_text("utf-8"))
+        except (OSError, ValueError):
+            continue
+        add_track_boxes(taken, data.get("category", t["category"]), data.get("frames", []))
+    return taken
 
 
 def _condition_assessor(ctx: JobContext, params: dict[str, Any], mock: bool):
