@@ -170,6 +170,11 @@ run on a device against this dive.
   both). Fish at 3 fps took 400 s but outlined only 64% of fish, so fish stay at 5 fps.
   Known gap: a neighbour chained into an encounter is not tracked separately when every track
   slot is used.
+- **Larger trackers** (2026-12-20). SAM 2.1 small and base-plus are in the model catalogue and
+  the largest installed one tracks (tiny remains the fallback and the segmenter). Same clip:
+  wrong outlines 11 → 8 (small) and 7 (base-plus), fish covered 69% → 71%, big size jumps
+  8.0% → 7.3% and 6.2%, tracking 633 s → 753 s and 932 s; tiny's stray open-water outline is
+  gone. Tracking at 720 px or detecting at 2 fps did not help (docs/ai/models.md).
 - BioCLIP rarely reaches species level on small crops (identifications stay at order/family).
   BioCLIP 2 (`bioclip-2`, the default since ADR 0016, 1.6 GB) named the recorded triggerfish on the two largest
   crops of the real clip where BioCLIP said _Mola mola_. On 261 labelled coral photos

@@ -103,3 +103,26 @@ def test_bioclip_2_is_the_default_classifier(monkeypatch, tmp_path):
     assert info.id == "bioclip-2" and info.family == "BioCLIP 2" and not info.mock
     ok, reason = registry.instance("taxonomy_classifier", "bioclip-2").ready()
     assert not ok and reason  # not installed in the empty models dir
+
+
+def test_the_largest_installed_tracker_is_used(monkeypatch, tmp_path):
+    monkeypatch.setenv(models.MODELS_DIR_ENV, str(tmp_path / "m"))
+    monkeypatch.delenv("REEFCHRONICLE_ADAPTER_TRACKER", raising=False)
+    monkeypatch.setattr(hardware, "ml_available", lambda: True)
+
+    def install(model_id):
+        spec = models.get(model_id)
+        assert spec is not None and spec.license == "Apache-2.0"
+        snap = spec.cache_folder / "snapshots" / "abc"
+        snap.mkdir(parents=True)
+        for key in spec.key_files:
+            (snap / key).write_text("{}")
+
+    install("sam2.1-hiera-tiny")
+    assert AdapterRegistry().resolve("tracker").adapter.id == "sam2-video"
+    install("sam2.1-hiera-small")
+    assert AdapterRegistry().resolve("tracker").adapter.id == "sam2-video-small"
+    install("sam2.1-hiera-base-plus")
+    resolved = AdapterRegistry().resolve("tracker")
+    assert resolved.adapter.id == "sam2-video-base-plus"
+    assert resolved.adapter.info().checkpoint == "facebook/sam2.1-hiera-base-plus"

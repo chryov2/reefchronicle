@@ -14,15 +14,17 @@ under it, so nothing else on the machine is touched. Delete the directory to uni
 
 ## Catalogue
 
-| id                    | Role                          | Model / checkpoint                                                                              | License    | Size (approx.) | Notes                                                                 |
-| --------------------- | ----------------------------- | ----------------------------------------------------------------------------------------------- | ---------- | -------------- | --------------------------------------------------------------------- |
-| `owlv2-base`          | detector (default)            | [google/owlv2-base-patch16-ensemble](https://huggingface.co/google/owlv2-base-patch16-ensemble) | Apache-2.0 | 620 MB         | Open-vocabulary; text queries built from the configured categories    |
-| `grounding-dino-tiny` | detector                      | [IDEA-Research/grounding-dino-tiny](https://huggingface.co/IDEA-Research/grounding-dino-tiny)   | Apache-2.0 | 700 MB         | Alternative; phrases joined with periods                              |
-| `sam2.1-hiera-tiny`   | segmenter + tracker           | [facebook/sam2.1-hiera-tiny](https://huggingface.co/facebook/sam2.1-hiera-tiny)                 | Apache-2.0 | 160 MB         | Promptable masks; streaming video propagation in bounded chunks       |
-| `dinov2-small`        | embedding_extractor           | [facebook/dinov2-small](https://huggingface.co/facebook/dinov2-small)                           | Apache-2.0 | 90 MB          | 384-D L2-normalized embeddings (CLS + mean patch)                     |
-| `bioclip`             | taxonomy_classifier           | [imageomics/bioclip](https://huggingface.co/imageomics/bioclip) (open_clip, ViT-B/16)           | MIT        | 600 MB         | Zero-shot over `data/marine_taxa.json` using full taxonomic strings   |
-| `bioclip-2`           | taxonomy_classifier (default) | [imageomics/bioclip-2](https://huggingface.co/imageomics/bioclip-2) (open_clip, ViT-L/14)       | MIT        | 1.6 GB         | TreeOfLife-200M; same prompts; safetensors only (no duplicate `.bin`) |
-| `clip-vit-b-32`       | taxonomy_classifier           | [openai/clip-vit-base-patch32](https://huggingface.co/openai/clip-vit-base-patch32)             | MIT        | 610 MB         | Fallback classifier (PyTorch `.bin` weights)                          |
+| id                       | Role                          | Model / checkpoint                                                                              | License    | Size (approx.) | Notes                                                                 |
+| ------------------------ | ----------------------------- | ----------------------------------------------------------------------------------------------- | ---------- | -------------- | --------------------------------------------------------------------- |
+| `owlv2-base`             | detector (default)            | [google/owlv2-base-patch16-ensemble](https://huggingface.co/google/owlv2-base-patch16-ensemble) | Apache-2.0 | 620 MB         | Open-vocabulary; text queries built from the configured categories    |
+| `grounding-dino-tiny`    | detector                      | [IDEA-Research/grounding-dino-tiny](https://huggingface.co/IDEA-Research/grounding-dino-tiny)   | Apache-2.0 | 700 MB         | Alternative; phrases joined with periods                              |
+| `sam2.1-hiera-tiny`      | segmenter + tracker           | [facebook/sam2.1-hiera-tiny](https://huggingface.co/facebook/sam2.1-hiera-tiny)                 | Apache-2.0 | 160 MB         | Promptable masks; streaming video propagation in bounded chunks       |
+| `sam2.1-hiera-small`     | tracker (recommended)         | [facebook/sam2.1-hiera-small](https://huggingface.co/facebook/sam2.1-hiera-small)               | Apache-2.0 | 190 MB         | Steadier outlines; used instead of tiny when installed (see below)    |
+| `sam2.1-hiera-base-plus` | tracker                       | [facebook/sam2.1-hiera-base-plus](https://huggingface.co/facebook/sam2.1-hiera-base-plus)       | Apache-2.0 | 330 MB         | Steadiest; used instead of the others when installed; slowest         |
+| `dinov2-small`           | embedding_extractor           | [facebook/dinov2-small](https://huggingface.co/facebook/dinov2-small)                           | Apache-2.0 | 90 MB          | 384-D L2-normalized embeddings (CLS + mean patch)                     |
+| `bioclip`                | taxonomy_classifier           | [imageomics/bioclip](https://huggingface.co/imageomics/bioclip) (open_clip, ViT-B/16)           | MIT        | 600 MB         | Zero-shot over `data/marine_taxa.json` using full taxonomic strings   |
+| `bioclip-2`              | taxonomy_classifier (default) | [imageomics/bioclip-2](https://huggingface.co/imageomics/bioclip-2) (open_clip, ViT-L/14)       | MIT        | 1.6 GB         | TreeOfLife-200M; same prompts; safetensors only (no duplicate `.bin`) |
+| `clip-vit-b-32`          | taxonomy_classifier           | [openai/clip-vit-base-patch32](https://huggingface.co/openai/clip-vit-base-patch32)             | MIT        | 610 MB         | Fallback classifier (PyTorch `.bin` weights)                          |
 
 No model is required for the mock adapters or for the test-suite. The rule-based
 `ReIdentifier` and the OpenCV optical-flow box tracker need no weights.
@@ -38,6 +40,8 @@ cd services/ai-worker
 uv sync --extra ml                                   # torch, transformers, open_clip, ...
 uv run reefchronicle-worker --list-models
 uv run reefchronicle-worker --install owlv2-base sam2.1-hiera-tiny dinov2-small bioclip-2
+# steadier tracked outlines (recommended; tiny is still needed for single-frame masks)
+uv run reefchronicle-worker --install sam2.1-hiera-small
 # optional alternatives
 uv run reefchronicle-worker --install grounding-dino-tiny clip-vit-b-32
 ```
@@ -45,9 +49,11 @@ uv run reefchronicle-worker --install grounding-dino-tiny clip-vit-b-32
 From the desktop app the same happens through the protocol (`models.list`, `models.install`
 → a `model_install` job with progress events).
 
-Adapter selection is automatic (first real adapter with installed weights, otherwise mock).
+Adapter selection is automatic (first real adapter with installed weights, otherwise mock;
+for the tracker, the largest installed SAM 2.1).
 Override per role with `REEFCHRONICLE_ADAPTER_DETECTOR=grounding-dino`,
-`…_SEGMENTER`, `…_TRACKER` (`sam2-video`, `opencv-flow`, `mock`), `…_TAXONOMY_CLASSIFIER`
+`…_SEGMENTER`, `…_TRACKER` (`sam2-video-base-plus`, `sam2-video-small`, `sam2-video`,
+`opencv-flow`, `mock`), `…_TAXONOMY_CLASSIFIER`
 (`bioclip-2`, `bioclip`, `clip`, `mock`), `…_EMBEDDING_EXTRACTOR` (`dinov2`, `mock`),
 `…_CONDITION_ASSESSOR` (`bioclip-2-bleaching`, `mock`), or per job (`params.detector`,
 `segmenter`, `tracker`, `classifier`, `embedder`, `condition_assessor`).
@@ -155,6 +161,31 @@ Every adapter ran on MPS without CPU fallback. Decisions taken from these number
   footage on an M-series Mac; the desktop shows progress and the job can be cancelled and
   resumed.
 
+**Tracker size and resolution** (2026-12-20, Apple M5 / MPS). The 13 s bannerfish clip
+(`Tropical_Fish_Banner_Fish_on_Coral_Reef.mp4`, 20 tracks) analysed with the defaults, then
+with one setting changed. "Wrong" counts shown outlines that match no detection of their
+category (IoU < 0.3) at the 1 fps detection times. "Covered" counts detections (score ≥ 0.3)
+with an outline at IoU ≥ 0.5. "Big jumps" are steps between consecutive shown keyframes
+(≤ 0.6 s apart) where the outline's area changes by more than 1.5×.
+
+| Run                        | Tracking | Wrong     | Fish covered | Coral covered | Big jumps |
+| -------------------------- | -------- | --------- | ------------ | ------------- | --------- |
+| SAM 2.1 tiny (before)      | 633 s    | 11 of 152 | 69%          | 85%           | 8.0%      |
+| SAM 2.1 small              | 753 s    | 8 of 147  | 71%          | 85%           | 7.3%      |
+| SAM 2.1 base-plus          | 932 s    | 7 of 149  | 71%          | 85%           | 6.2%      |
+| tiny, `track_max_side=720` | 688 s    | 9 of 154  | 67%          | 85%           | 8.2%      |
+| tiny, `sample_fps=2`       | 751 s    | 13 of 169 | 75%          | 70%           | 9.5%      |
+
+Side by side on the same frames, tiny kept an outline around open water for several seconds
+and dropped one fish; small and base-plus did neither and looked alike. Median frame-to-frame
+size and position change was the same for all three (about 7% and 9% of the box per 0.2 s);
+the larger models mainly remove the worst jumps (90th-percentile size change 0.31 → 0.30 →
+0.28). Tracking at 720 px was slower without helping. Detecting twice a second outlined more
+fish but gave more wrong and jumpier outlines (more checkpoints, more restarts) and fewer coral
+tracks (fish filled the 20 track slots). So 480 px and 1 fps stay; the largest installed SAM 2.1
+tracks, and `sam2.1-hiera-small` is the recommended install. One clip, one run each: treat the
+differences as indicative.
+
 ## Coral condition: possible bleaching
 
 `bioclip-2-bleaching` (role `condition_assessor`, ADR 0017) is not a separate download: it is
@@ -199,7 +230,7 @@ uv run --no-sync python scripts/bleaching/train.py /tmp/bleach --write  # rewrit
 | `model_unavailable` error on `job.start`               | A job requested an adapter explicitly (`params.detector`) whose weights are missing                          |
 | `download … exceeded its declared size budget`         | The upstream repository grew; check the Hub page, then update `size_bytes` in the catalogue                  |
 | `hardware_error` / `job.failed` with `retryable: true` | Accelerator OOM. Retry (the adapter is now on CPU) or set `REEFCHRONICLE_DEVICE=cpu`                         |
-| Very slow tracking                                     | Lower `track_fps` (e.g. 2), `track_max_side` (360) or `max_track_duration_s`; close other GPU apps           |
+| Very slow tracking                                     | A larger SAM 2.1 tracker is installed (base-plus ≈ 1.5× tiny); lower `track_fps`, or close other GPU apps    |
 | `HF_HUB_OFFLINE` errors when loading BioCLIP           | open_clip looks for `open_clip_config.json` in the snapshot; reinstall `bioclip`                             |
 | Worker prints nothing on stdout                        | stdout is protocol-only; logs are on stderr (`REEFCHRONICLE_WORKER_LOG_LEVEL=DEBUG`)                         |
 

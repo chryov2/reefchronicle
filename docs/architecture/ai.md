@@ -52,7 +52,8 @@ sample frames by presentation time (OpenCV, CAP_PROP_POS_MSEC; default 1 fps, �
       distant school boxed as one fish, a speck) are not checkpoints, and outline frames
       outside that size range are hidden. A reverse pass from the first detection covers
       the 1 s lead-in. Frames an earlier track already outlines are hidden.
-      (≤ 480 px, every n-th frame for ~5 tracked fps, ~2 for reef features, 48-frame chunks, re-seeded by last mask)
+      (largest installed SAM 2.1, ≤ 480 px, every n-th frame for ~5 tracked fps, ~2 for reef features,
+      48-frame chunks, re-seeded by last mask)
       → tracks/<id>.json with per-frame bbox + smoothed, simplified polygon + RLE, thumbnail,
         detector_checks, detector_agreement, reseeds
   → describe: 5 representative crops → EmbeddingExtractor (.npy), shape descriptor from the

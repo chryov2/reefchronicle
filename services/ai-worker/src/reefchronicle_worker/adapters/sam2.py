@@ -315,3 +315,17 @@ class Sam2VideoTracker(TorchAdapterBase, Tracker):
                 )
         hardware.empty_cache(self.device)
         return sorted(frames_out, key=lambda f: f.t_s)
+
+
+class Sam2SmallVideoTracker(Sam2VideoTracker):
+    """SAM 2.1 Hiera-S: a larger backbone than the default tiny one."""
+
+    id = "sam2-video-small"
+    model_id = "sam2.1-hiera-small"
+
+
+class Sam2BasePlusVideoTracker(Sam2VideoTracker):
+    """SAM 2.1 Hiera-B+: larger again."""
+
+    id = "sam2-video-base-plus"
+    model_id = "sam2.1-hiera-base-plus"

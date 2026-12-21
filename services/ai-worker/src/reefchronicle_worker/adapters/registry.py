@@ -62,6 +62,11 @@ FACTORIES: dict[str, dict[str, Factory]] = {
         "mock": mock.MockSegmenter,
     },
     "tracker": {
+        # The largest installed SAM 2.1 wins: on the bannerfish clip Hiera-S and Hiera-B+
+        # cut wrong outlines from 11 to 8 and 7 and dropped a stray open-water outline, for
+        # about 1.2x and 1.5x the tracking time of tiny (docs/ai/models.md).
+        "sam2-video-base-plus": _lazy("sam2", "Sam2BasePlusVideoTracker"),
+        "sam2-video-small": _lazy("sam2", "Sam2SmallVideoTracker"),
         "sam2-video": _lazy("sam2", "Sam2VideoTracker"),
         "opencv-flow": _lazy("opencv_tracker", "FlowBoxTracker"),
         "mock": mock.MockTracker,

@@ -1,6 +1,6 @@
 [project]
 name = "reefchronicle-worker"
-version = "0.3.1"
+version = "0.3.2"
 description = "ReefChronicle local AI worker (runs on the desktop; NDJSON protocol over stdin/stdout)"
 readme = "README.md"
 requires-python = ">=3.13"

@@ -135,6 +135,36 @@ CATALOGUE: tuple[ModelSpec, ...] = (
         extras={"also_role": "tracker"},
     ),
     ModelSpec(
+        id="sam2.1-hiera-small",
+        role="tracker",
+        family="SAM 2.1",
+        repo_id="facebook/sam2.1-hiera-small",
+        revision=None,
+        license="Apache-2.0",
+        source_url="https://huggingface.co/facebook/sam2.1-hiera-small",
+        size_bytes=190 * MB,
+        description=(
+            "Steadier video outlines (Hiera-S). Recommended: used instead of tiny when "
+            "installed; about 1.2x the tracking time."
+        ),
+        key_files=("config.json", "model.safetensors"),
+    ),
+    ModelSpec(
+        id="sam2.1-hiera-base-plus",
+        role="tracker",
+        family="SAM 2.1",
+        repo_id="facebook/sam2.1-hiera-base-plus",
+        revision=None,
+        license="Apache-2.0",
+        source_url="https://huggingface.co/facebook/sam2.1-hiera-base-plus",
+        size_bytes=330 * MB,
+        description=(
+            "Steadiest video outlines (Hiera-B+). Used instead of the smaller ones when "
+            "installed; about 1.5x the tracking time."
+        ),
+        key_files=("config.json", "model.safetensors"),
+    ),
+    ModelSpec(
         id="dinov2-small",
         role="embedding_extractor",
         family="DINOv2",
