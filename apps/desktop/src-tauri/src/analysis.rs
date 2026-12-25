@@ -2,6 +2,7 @@
 //! The worker writes `analysis.json` + per-track files; this module records encounters, tracks
 //! and AI identifications (all `AI_UNVERIFIED`) and keeps a full, append-only history.
 
+use std::collections::HashSet;
 use std::path::Path;
 
 use serde::{Deserialize, Serialize};
@@ -13,6 +14,7 @@ use crate::db::analysis::{
 use crate::db::provenance::{self, NewEvent};
 use crate::db::{Db, media};
 use crate::error::{AppError, AppResult};
+use crate::rerun::{self, Trace};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ImportedAnalysis {
@@ -37,8 +39,77 @@ fn model_of(provenance: &Value, role: &str) -> (Option<String>, Option<String>) 
     )
 }
 
+/// The run's encounters to leave out, by index (see `rerun`). Each kept encounter that was found
+/// again gets a provenance event naming the run and the encounter it stands for.
+fn skipped_encounters(
+    db: &Db,
+    run: &repo::AnalysisRun,
+    analysis: &Value,
+    found: &[Value],
+    mock: bool,
+) -> AppResult<HashSet<usize>> {
+    let traces: Vec<Trace> = found
+        .iter()
+        .map(|e| {
+            let path = e.get("track").and_then(|t| str_of(t, "path"));
+            Trace::load(
+                &str_of(e, "category").unwrap_or_else(|| "object".into()),
+                mock,
+                e.get("seed"),
+                path.as_deref().map(Path::new),
+            )
+        })
+        .collect();
+    let mut skipped: HashSet<usize> = (0..traces.len())
+        .filter(|i| rerun::is_redundant(*i, &traces))
+        .collect();
+    let (family, version) = model_of(
+        analysis.get("provenance").unwrap_or(&Value::Null),
+        "detector",
+    );
+    for kept in repo::encounters_kept_by_rerun(db, &run.media_asset_id, &run.id)? {
+        let track = kept
+            .primary_track_id
+            .as_deref()
+            .and_then(|id| repo::get_track(db, id).ok());
+        let trace = Trace::load(
+            &kept.category,
+            kept.mock,
+            kept.seed_box.as_ref(),
+            track.as_ref().map(|t| Path::new(&t.geometry_path)),
+        );
+        let Some((i, matched_by)) = rerun::find_same(&trace, &traces) else {
+            continue;
+        };
+        skipped.insert(i);
+        provenance::record(
+            db,
+            NewEvent {
+                subject_type: "ENCOUNTER".into(),
+                subject_id: kept.id.clone(),
+                event_type: "FOUND_AGAIN".into(),
+                actor_type: "MODEL".into(),
+                model_family: family.clone(),
+                model_version: version.clone(),
+                source_media_asset_id: Some(run.media_asset_id.clone()),
+                source_time_s: f64_of(&found[i], "start_s"),
+                confidence: f64_of(&found[i], "mean_score"),
+                details: Some(json!({
+                    "run_id": run.id,
+                    "matched_by": matched_by.as_str(),
+                    "not_added": str_of(&found[i], "encounter_id"),
+                    "ai_name": found[i].get("identification").and_then(|x| str_of(x, "display_name")),
+                    "mock": mock,
+                })),
+                ..Default::default()
+            },
+        )?;
+    }
+    Ok(skipped)
+}
+
 /// Reads `analysis.json` written by the worker and records its encounters, tracks and
-/// identifications for the given run.
+/// identifications for the given run, except those `rerun` finds are already there.
 pub fn import_analysis(db: &Db, run_id: &str, analysis_path: &Path) -> AppResult<ImportedAnalysis> {
     let run = repo::get_run(db, run_id)?;
     let asset = media::get(db, &run.media_asset_id)?;
@@ -61,13 +132,18 @@ pub fn import_analysis(db: &Db, run_id: &str, analysis_path: &Path) -> AppResult
     let (det_family, det_version) = model_of(&provenance_all, "detector");
     let (cls_family, cls_version) = model_of(&provenance_all, "classifier");
 
-    let mut encounters = Vec::new();
-    for enc in analysis
+    let found = analysis
         .get("encounters")
         .and_then(Value::as_array)
         .cloned()
-        .unwrap_or_default()
-    {
+        .unwrap_or_default();
+    let skipped = skipped_encounters(db, &run, &analysis, &found, mock)?;
+
+    let mut encounters = Vec::new();
+    for (i, enc) in found.into_iter().enumerate() {
+        if skipped.contains(&i) {
+            continue;
+        }
         let encounter_id = str_of(&enc, "encounter_id");
         let category = str_of(&enc, "category").unwrap_or_else(|| "object".into());
         let kind = str_of(&enc, "kind").unwrap_or_else(|| "OTHER".into());
@@ -606,5 +682,102 @@ mod tests {
             events.iter().filter(|e| e.event_type == "REVIEWED").count(),
             2
         );
+    }
+
+    /// Writes a run's `analysis.json` from `(id, category, x, visible frames)` and imports it.
+    /// Seeds follow `x`, so equal `x` means the same detection.
+    fn import_run(
+        db: &Db,
+        dir: &Path,
+        run_name: &str,
+        found: &[(&str, &str, f64, usize)],
+    ) -> ImportedAnalysis {
+        let encounters: Vec<Value> = found
+            .iter()
+            .map(|(id, category, x, visible)| {
+                let path = dir.join(format!("{id}.json"));
+                let frames: Vec<Value> = (0..10)
+                    .map(|k| {
+                        json!({ "t_s": k as f64 * 0.2, "bbox": [x, 0.2, 0.1, 0.1], "visible": k < *visible })
+                    })
+                    .collect();
+                std::fs::write(&path, json!({ "frames": frames }).to_string()).unwrap();
+                json!({
+                    "encounter_id": id, "category": category, "kind": "ANIMAL_SIGHTING",
+                    "start_s": 0.0, "end_s": 2.0, "mean_score": 0.6,
+                    "seed": {"t_s": 1.0, "box": [x, 0.2, 0.1, 0.1]},
+                    "track": {"track_id": format!("t-{id}"), "path": path.to_string_lossy()},
+                    "identification": {"display_name": "Teleostei (class)"}
+                })
+            })
+            .collect();
+        let path = dir.join(format!("{run_name}.json"));
+        std::fs::write(
+            &path,
+            json!({ "detection_count": 9, "encounters": encounters }).to_string(),
+        )
+        .unwrap();
+        let run = repo::insert_run(db, "m1", run_name, "analyze_video", "/ws", &json!({})).unwrap();
+        import_analysis(db, &run.id, &path).unwrap()
+    }
+
+    #[test]
+    fn rerun_does_not_repeat_reviewed_encounters() {
+        let db = Db::open_in_memory().unwrap();
+        seed(&db);
+        let tmp = tempfile::tempdir().unwrap();
+        let ids = |db: &Db| {
+            let mut ids: Vec<String> = repo::encounters_for_media(db, "m1")
+                .unwrap()
+                .into_iter()
+                .map(|e| e.id)
+                .collect();
+            ids.sort();
+            ids
+        };
+
+        let first = import_run(
+            &db,
+            tmp.path(),
+            "run1",
+            &[
+                ("a1", "fish", 0.1, 10),
+                ("b1", "fish", 0.4, 10),
+                ("c1", "hard coral", 0.7, 10),
+                ("d1", "fish", 0.1, 0), // hidden: a1 already outlines this fish
+                ("e1", "fish", 0.9, 0), // the tracker lost it, nothing else shows it
+            ],
+        );
+        assert_eq!(first.encounters.len(), 4);
+        assert_eq!(ids(&db), ["a1", "b1", "c1", "e1"]);
+
+        repo::set_encounter_state(&db, "a1", "USER_CONFIRMED").unwrap();
+        repo::set_encounter_state(&db, "c1", "REJECTED").unwrap();
+        import_run(
+            &db,
+            tmp.path(),
+            "run2",
+            &[
+                ("a2", "fish", 0.1, 10),
+                ("b2", "fish", 0.4, 10),
+                ("c2", "hard coral", 0.7, 10),
+                ("f2", "fish", 0.55, 10),
+            ],
+        );
+        // Reviewed a1 and c1 stay and are not repeated; untouched b1 and e1 are replaced.
+        assert_eq!(ids(&db), ["a1", "b2", "c1", "f2"]);
+        assert_eq!(
+            repo::get_encounter(&db, "c1").unwrap().verification_state,
+            "REJECTED"
+        );
+        let again: Vec<_> = provenance::for_subject(&db, "ENCOUNTER", "a1")
+            .unwrap()
+            .into_iter()
+            .filter(|e| e.event_type == "FOUND_AGAIN")
+            .collect();
+        assert_eq!(again.len(), 1);
+        let details = again[0].details.as_ref().unwrap();
+        assert_eq!(details["not_added"], json!("a2"));
+        assert_eq!(details["matched_by"], json!("seed_detection"));
     }
 }

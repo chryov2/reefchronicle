@@ -132,6 +132,16 @@ run on a device against this dive.
   so the filter on the playing video and the new UI have not been watched in the app. Notes do
   not sync.
 
+- **Re-runs no longer repeat encounters (2026-12-25)**: found by using the app. Re-running the
+  bannerfish clip listed a confirmed coral twice and left an encounter with no outline. Now a new
+  encounter that matches a kept one is left out, and so is one whose outline is hidden because
+  others already outline the same animals (`src/rerun.rs`). On the library's four runs of the
+  clip, the seed detection paired all 20 encounters between every two runs. Outline overlap, the
+  fallback, gave 118 right pairs, 0 wrong and 122 undecided (a duplicate may then remain).
+  Replaying the real re-run on a copy of the library added 17 of 20 encounters: without the coral
+  copy and two empty duplicates. Known limits: a kept encounter keeps its old outline, and a
+  rejected encounter stays rejected instead of being offered again.
+
 - **Look-alike names (2026-12-20, ADR 0018)**: after confirming or correcting a name, the
   inspector lists unreviewed encounters of the same video that look alike, with a checkbox
   each. The match is cosine ≥ 0.8 on the stored DINOv2 track embeddings. Applying a name

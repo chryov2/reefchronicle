@@ -114,6 +114,13 @@ provenance, mock, verification_state: "AI_UNVERIFIED"}`; hard corals only; a sug
   (ADR 0018). These are unreviewed encounters whose track embeddings have cosine ≥ 0.8. Each
   one the person ticks gets its own `USER`/`REVIEWER` identification, review row and `REVIEWED`
   event (`action: "apply_lookalike"`, with the source encounter and similarity).
+  Re-running the analysis replaces untouched AI encounters and keeps those a person reviewed,
+  noted or added to the passport, and manual tracks. A new encounter that is the same animal as a
+  kept one is not added: same seed detection, or outlines that agree (box IoU ≥ 0.5) for at least
+  half of both tracks. The kept encounter gets a `FOUND_AGAIN` provenance event with the run, the
+  encounter left out and its AI name. An encounter with at most one visible frame, because other
+  encounters of the run already outline those animals, is not added either. The run's
+  `analysis.json` still holds everything (`src/rerun.rs`).
 - **media_notes** (desktop only, not synced): timestamped notes on a video. `id`,
   `media_asset_id`, `t_s`, `text`, `version`, `deleted_at`. Edits and deletions append
   provenance events (`EDITED` with the previous text, `DELETED`); rows are soft-deleted.

@@ -436,6 +436,10 @@ pub fn delete_encounter(db: &Db, id: &str) -> AppResult<()> {
     Ok(())
 }
 
+/// Encounters of earlier runs that a re-analysis replaces: AI results no person has touched.
+const REPLACED_BY_RERUN: &str = "analysis_run_id IS NOT NULL AND analysis_run_id != ?2
+    AND verification_state = 'AI_UNVERIFIED' AND passport_added_at IS NULL AND notes IS NULL";
+
 /// Removes still-unverified AI encounters of earlier runs on the same media (a re-analysis
 /// replaces them); anything a user touched is kept.
 pub fn retire_unverified_encounters(
@@ -444,12 +448,29 @@ pub fn retire_unverified_encounters(
     keep_run_id: &str,
 ) -> AppResult<usize> {
     Ok(db.lock().execute(
-        "UPDATE encounters SET deleted_at = ?1, updated_at = ?1
-         WHERE media_asset_id = ?2 AND deleted_at IS NULL AND analysis_run_id IS NOT NULL
-           AND analysis_run_id != ?3 AND verification_state = 'AI_UNVERIFIED'
-           AND passport_added_at IS NULL AND notes IS NULL",
-        params![now(), media_asset_id, keep_run_id],
+        &format!(
+            "UPDATE encounters SET deleted_at = ?3, updated_at = ?3
+             WHERE media_asset_id = ?1 AND deleted_at IS NULL AND {REPLACED_BY_RERUN}"
+        ),
+        params![media_asset_id, keep_run_id, now()],
     )?)
+}
+
+/// Encounters that stay when `run_id` replaces the earlier runs' results: reviewed, noted or in
+/// the passport, and manual tracks.
+pub fn encounters_kept_by_rerun(
+    db: &Db,
+    media_asset_id: &str,
+    run_id: &str,
+) -> AppResult<Vec<Encounter>> {
+    let conn = db.lock();
+    let mut stmt = conn.prepare(&format!(
+        "SELECT {ENC_COLS} FROM encounters e WHERE media_asset_id = ?1 AND deleted_at IS NULL
+           AND analysis_run_id IS NOT ?2 AND NOT ({REPLACED_BY_RERUN})
+         ORDER BY start_s"
+    ))?;
+    let rows = stmt.query_map(params![media_asset_id, run_id], map_encounter)?;
+    Ok(rows.collect::<Result<_, _>>()?)
 }
 
 // ── Tracks ───────────────────────────────────────────────────────────────────

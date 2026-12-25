@@ -11,6 +11,7 @@ mod media;
 mod passport;
 mod paths;
 mod reef;
+mod rerun;
 mod research;
 mod state;
 mod sync;
