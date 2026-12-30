@@ -4,6 +4,9 @@
 		"externalBin": ["binaries/uv"],
 		"resources": {
 			"resources/worker/": "worker/"
+		},
+		"macOS": {
+			"signingIdentity": "-"
 		}
 	}
 }
