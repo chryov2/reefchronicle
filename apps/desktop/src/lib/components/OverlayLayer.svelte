@@ -88,6 +88,8 @@
 		if (!ctx) return;
 		ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 		ctx.clearRect(0, 0, w, h);
+		// Labels follow the interface scale (see app.css).
+		const k = parseFloat(getComputedStyle(document.documentElement).fontSize) / 16;
 		const mode = encounters.overlayMode;
 		const items = drawables;
 		const draft = draftBox() ?? (pending && pending.length === 4 ? pending : null);
@@ -129,15 +131,15 @@
 			// Label chip above the box.
 			const [x, y] = d.frame.bbox;
 			const px = x * w;
-			const py = Math.max(14, y * h - 6);
-			ctx.font = `${d.selected ? 600 : 500} 12px ${getComputedStyle(c).fontFamily}`;
+			const py = Math.max(14 * k, y * h - 6 * k);
+			ctx.font = `${d.selected ? 600 : 500} ${12 * k}px ${getComputedStyle(c).fontFamily}`;
 			const text = d.label;
-			const tw = ctx.measureText(text).width + 10;
+			const tw = ctx.measureText(text).width + 10 * k;
 			ctx.fillStyle = d.selected ? d.color : 'rgba(6, 18, 31, 0.75)';
-			roundRect(ctx, px, py - 14, tw, 18, 4);
+			roundRect(ctx, px, py - 14 * k, tw, 18 * k, 4 * k);
 			ctx.fill();
 			ctx.fillStyle = d.selected ? '#06121f' : '#ffffff';
-			ctx.fillText(text, px + 5, py);
+			ctx.fillText(text, px + 5 * k, py);
 		}
 
 		// The box being drawn (or waiting for a category), and a picked point.

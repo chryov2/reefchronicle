@@ -204,7 +204,7 @@
 	.compose {
 		display: flex;
 		flex-direction: column;
-		gap: 4px;
+		gap: 0.25rem;
 	}
 	ul {
 		list-style: none;
@@ -220,7 +220,7 @@
 		gap: var(--space-2);
 		align-items: start;
 		padding: 0.25rem 0.4rem;
-		border-radius: var(--radius-sm, 4px);
+		border-radius: var(--radius-sm, 0.25rem);
 	}
 	li.near {
 		background: var(--bg-hover, rgba(127, 127, 127, 0.12));

@@ -71,12 +71,15 @@
 		gap: var(--space-2);
 		font-weight: 700;
 		letter-spacing: -0.01em;
-		width: calc(var(--sidebar-width) - var(--space-4));
+		white-space: nowrap;
+		padding-right: var(--space-3);
+		border-right: 1px solid var(--border);
 	}
 	.logo {
-		width: 18px;
-		height: 18px;
-		border-radius: 6px;
+		flex: none;
+		width: 1.125rem;
+		height: 1.125rem;
+		border-radius: 0.375rem;
 		background: linear-gradient(
 			135deg,
 			var(--ocean-500),

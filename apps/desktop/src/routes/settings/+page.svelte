@@ -149,18 +149,18 @@
 <style>
 	.page {
 		flex: 1;
-		padding: var(--space-5) var(--space-6);
+		/* Limits the text width while the scrollbar stays at the window edge. */
+		padding: var(--space-5) max(var(--space-6), 100% - 60rem) var(--space-5) var(--space-6);
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-4);
-		max-width: 60rem;
 	}
 	.small {
 		font-size: var(--text-sm);
 		margin-top: var(--space-2);
 	}
 	.danger {
-		color: var(--danger);
+		color: var(--coral-ink);
 	}
 	code {
 		font-family: var(--font-mono);

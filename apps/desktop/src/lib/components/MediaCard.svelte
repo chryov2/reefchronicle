@@ -90,7 +90,7 @@
 		right: 0;
 		bottom: 0;
 		border-radius: 0;
-		height: 4px;
+		height: 0.25rem;
 	}
 	.body {
 		padding: var(--space-2) var(--space-3);

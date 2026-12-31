@@ -301,7 +301,7 @@
 		font-size: var(--text-sm);
 	}
 	.danger {
-		color: var(--danger);
+		color: var(--coral-ink);
 	}
 	.plain {
 		list-style: none;

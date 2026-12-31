@@ -335,7 +335,7 @@
 	}
 	.grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(10.625rem, 1fr));
 		gap: var(--space-3);
 	}
 	.entry {
@@ -358,12 +358,12 @@
 	}
 	.count {
 		position: absolute;
-		right: 6px;
-		bottom: 6px;
-		font-size: 10px;
+		right: 0.375rem;
+		bottom: 0.375rem;
+		font-size: var(--text-2xs);
 		background: rgba(6, 18, 31, 0.7);
 		color: #fff;
-		padding: 0 4px;
+		padding: 0 0.25rem;
 		border-radius: 3px;
 	}
 	.body {

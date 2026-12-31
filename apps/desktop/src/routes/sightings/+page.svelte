@@ -320,7 +320,7 @@
 		flex: 1;
 		min-height: 0;
 		display: grid;
-		grid-template-columns: minmax(0, 1fr) clamp(320px, 32vw, 420px);
+		grid-template-columns: minmax(0, 1fr) clamp(20rem, 32vw, 26.25rem);
 		gap: var(--space-5);
 		padding: var(--space-5);
 	}
@@ -373,7 +373,7 @@
 	}
 	.choices .btn {
 		justify-content: center;
-		min-height: 44px;
+		min-height: 2.75rem;
 	}
 	kbd {
 		font-family: var(--font-mono);

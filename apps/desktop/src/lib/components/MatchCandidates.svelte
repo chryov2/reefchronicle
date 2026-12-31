@@ -145,10 +145,10 @@
 		color: var(--text-faint);
 	}
 	img {
-		width: 44px;
-		height: 30px;
+		width: 2.75rem;
+		height: 1.875rem;
 		object-fit: cover;
-		border-radius: 4px;
+		border-radius: 0.25rem;
 	}
 	.code {
 		font-weight: 700;
@@ -171,11 +171,11 @@
 		margin: 0;
 		display: flex;
 		align-items: center;
-		gap: 6px;
+		gap: 0.375rem;
 	}
 	.bar {
 		flex: 1;
-		height: 5px;
+		height: 0.3125rem;
 		background: var(--bg-sunken);
 		border-radius: 3px;
 		overflow: hidden;

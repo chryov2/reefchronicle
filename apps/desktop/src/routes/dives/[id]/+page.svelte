@@ -233,7 +233,7 @@
 	}
 	.grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(13.75rem, 1fr));
 		gap: var(--space-3);
 	}
 	.small {

@@ -47,11 +47,12 @@
 		<li>
 			<a
 				href={item.href}
+				title={item.label}
 				class:active={active(item.href)}
 				aria-current={active(item.href) ? 'page' : undefined}
 			>
 				<Icon name={item.icon} />
-				<span class="grow truncate">{item.label}</span>
+				<span class="label grow truncate">{item.label}</span>
 				{#if item.href === '/jobs' && jobs.active.length > 0}
 					<span class="badge badge-accent">{jobs.active.length}</span>
 				{:else if item.href === '/sightings' && sightings.pending.length > 0}
@@ -67,9 +68,14 @@
 	<ul class="primary">
 		{#each nav as item (item.href)}{@render link(item)}{/each}
 		<li>
-			<button class="more" aria-expanded={showMore} onclick={() => (moreOpen = !showMore)}>
+			<button
+				class="more"
+				title="More"
+				aria-expanded={showMore}
+				onclick={() => (moreOpen = !showMore)}
+			>
 				<Icon name={showMore ? 'chevron-down' : 'chevron-right'} />
-				<span class="grow">More</span>
+				<span class="label grow">More</span>
 			</button>
 		</li>
 		{#if showMore}{#each more as item (item.href)}{@render link(item)}{/each}{/if}
@@ -124,6 +130,9 @@
 		display: flex;
 		flex-direction: column;
 		gap: 2px;
+		flex: 0 1 auto;
+		min-height: 0;
+		overflow-y: auto;
 	}
 	a,
 	.more {
@@ -164,6 +173,7 @@
 	}
 	.section:not(.foot) {
 		flex: 1;
+		overflow: hidden;
 	}
 	.dives {
 		overflow: auto;
@@ -190,6 +200,33 @@
 		line-height: 1.4;
 	}
 	.foot {
+		flex: none;
 		margin-top: auto;
+	}
+	/* Same width as the token change in tokens.css: icons only. */
+	@media (max-width: 1100px) {
+		.section {
+			display: none;
+		}
+		a,
+		.more {
+			position: relative;
+			justify-content: center;
+			padding: 0.6rem 0;
+		}
+		.label {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+		}
+		.primary .badge {
+			position: absolute;
+			top: 0;
+			right: 0;
+			padding: 0 0.3rem;
+			font-size: var(--text-2xs);
+		}
 	}
 </style>

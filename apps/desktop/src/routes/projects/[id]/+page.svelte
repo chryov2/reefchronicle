@@ -346,7 +346,7 @@
 	}
 	.stats {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
 		gap: var(--space-3);
 	}
 	.stats div {
@@ -362,7 +362,7 @@
 	}
 	.grid {
 		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+		grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr));
 		gap: var(--space-3);
 	}
 	.table {

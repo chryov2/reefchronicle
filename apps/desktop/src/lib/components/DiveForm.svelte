@@ -322,7 +322,7 @@
 		text-transform: none;
 		letter-spacing: 0;
 		color: var(--teal);
-		font-size: 10px;
+		font-size: var(--text-2xs);
 	}
 	.tiny {
 		font-size: var(--text-xs);

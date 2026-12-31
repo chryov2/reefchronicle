@@ -202,7 +202,7 @@
 		padding: 0;
 	}
 	.results {
-		max-height: 260px;
+		max-height: 16.25rem;
 		overflow: auto;
 	}
 	.option {
@@ -255,7 +255,7 @@
 		min-width: 1.6em;
 		text-align: center;
 		padding: 0.1rem 0.3rem;
-		border-radius: 4px;
+		border-radius: 0.25rem;
 		background: var(--bg-sunken);
 		color: var(--text-muted);
 	}

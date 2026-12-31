@@ -107,7 +107,7 @@
 		top: var(--space-3);
 		right: var(--space-3);
 		z-index: 5;
-		width: min(300px, calc(100% - 2 * var(--space-3)));
+		width: min(18.75rem, calc(100% - 2 * var(--space-3)));
 		padding: var(--space-3);
 		display: flex;
 		flex-direction: column;
@@ -122,7 +122,7 @@
 	.field {
 		display: flex;
 		flex-direction: column;
-		gap: 4px;
+		gap: 0.25rem;
 	}
 	.actions {
 		gap: var(--space-2);
