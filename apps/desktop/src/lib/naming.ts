@@ -53,15 +53,17 @@ export function alternativeChoices(ident: Identification | null, limit = 4): Nam
 	const seen = new Set([ident?.display_name.toLowerCase()]);
 	const out: NameChoice[] = [];
 	for (const a of ident?.alternatives ?? []) {
+		// Stored JSON: skip an entry without a name rather than break the screen.
+		if (!a.scientific_name) continue;
 		const rank = asRank(a.rank);
-		const display_name = displayName(a.name, rank);
+		const display_name = displayName(a.scientific_name, rank);
 		if (seen.has(display_name.toLowerCase())) continue;
 		seen.add(display_name.toLowerCase());
 		out.push({
 			display_name,
 			rank,
 			common_name: a.common_name ?? null,
-			aphia_id: null,
+			aphia_id: a.aphia_id ?? null,
 			ranks: null
 		});
 		if (out.length === limit) break;

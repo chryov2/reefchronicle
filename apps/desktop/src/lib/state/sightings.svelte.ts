@@ -9,6 +9,7 @@ class SightingStore {
 	error = $state<string | null>(null);
 	#unlisten: (() => void) | null = null;
 	#run = 0;
+	#latest: Promise<void> = Promise.resolve();
 
 	start() {
 		if (this.#unlisten) return;
@@ -21,12 +22,16 @@ class SightingStore {
 		this.#unlisten = null;
 	}
 
-	async refresh() {
-		const run = ++this.#run;
+	/** Resolves once the newest refresh is done, even when this call was overtaken. */
+	refresh(): Promise<void> {
+		return (this.#latest = this.#load(++this.#run));
+	}
+
+	async #load(run: number): Promise<void> {
 		try {
 			const media = await api.listMedia();
 			const lists = await Promise.all(media.map((m) => api.listEncounters(m.id)));
-			if (run !== this.#run) return; // a newer refresh is on its way
+			if (run !== this.#run) return this.#latest;
 			this.pending = lists.flatMap((l) =>
 				l
 					.filter((e) => e.verification_state === 'AI_UNVERIFIED')
@@ -35,7 +40,8 @@ class SightingStore {
 			this.loaded = true;
 			this.error = null;
 		} catch (e) {
-			if (run === this.#run) this.error = e instanceof Error ? e.message : String(e);
+			if (run !== this.#run) return this.#latest;
+			this.error = e instanceof Error ? e.message : String(e);
 		}
 	}
 
