@@ -76,6 +76,15 @@ impl LibraryPaths {
     }
 }
 
+/// Test helper: links `link` to the directory `target` on every platform.
+#[cfg(test)]
+pub(crate) fn link_dir(target: &std::path::Path, link: std::path::PathBuf) -> std::io::Result<()> {
+    #[cfg(unix)]
+    return std::os::unix::fs::symlink(target, link);
+    #[cfg(windows)]
+    return std::os::windows::fs::symlink_dir(target, link);
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

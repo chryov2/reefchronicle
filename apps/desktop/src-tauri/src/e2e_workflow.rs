@@ -113,7 +113,7 @@ async fn definition_of_completion() {
     let home_models = PathBuf::from(std::env::var("HOME").unwrap())
         .join("Library/Application Support/org.reefchronicle.desktop/models");
     std::fs::remove_dir_all(paths.models_dir()).ok();
-    std::os::unix::fs::symlink(&home_models, paths.models_dir()).unwrap();
+    crate::paths::link_dir(&home_models, paths.models_dir()).unwrap();
     let db = Db::open(&paths.db_path()).unwrap();
     let ff = Ffmpeg::locate().await.unwrap();
     let worker = WorkerManager::new(paths.clone(), Arc::new(|_| {}));

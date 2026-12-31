@@ -451,7 +451,7 @@ mod real_model_tests {
             return;
         }
         std::fs::remove_dir_all(paths.models_dir()).ok();
-        std::os::unix::fs::symlink(&models, paths.models_dir()).unwrap();
+        crate::paths::link_dir(&models, paths.models_dir()).unwrap();
         let db = Db::open(&paths.db_path()).unwrap();
         let (summary, _) = ff.probe(&fixture).await.unwrap();
         media::insert(
