@@ -93,8 +93,13 @@
 				{#if passport}
 					<p class="muted">
 						{passport.species_count} species and {passport.genus_or_higher_count} higher taxa
-						confirmed · {passport.unverified_count} AI-only · {passport.encounter_count} encounters
-						over {passport.dive_count} dives
+						confirmed, from {passport.encounter_count} sightings over {passport.dive_count}
+						{passport.dive_count === 1 ? 'dive' : 'dives'}
+						{#if passport.unverified_encounter_count > 0}
+							· <a class="to-check" href="/sightings"
+								>{passport.unverified_encounter_count} to check</a
+							>
+						{/if}
 					</p>
 				{/if}
 			</div>
@@ -123,7 +128,7 @@
 			{#if reviewed.length}
 				<h2 class="section-title">Confirmed</h2>
 				<div class="grid">
-					{#each reviewed as e (e.name)}
+					{#each reviewed as e (e.representative_encounter_id)}
 						{@render card(e)}
 					{/each}
 				</div>
@@ -138,7 +143,7 @@
 					one to confirm, correct or reject it.
 				</p>
 				<div class="grid">
-					{#each unverified as e (e.name)}
+					{#each unverified as e (e.representative_encounter_id)}
 						{@render card(e)}
 					{/each}
 				</div>
@@ -236,6 +241,11 @@
 						1
 							? ''
 							: 's'}
+						{#if !selected.unverified_only && selected.unverified_encounter_count > 0}
+							<br /><span class="muted"
+								>+{selected.unverified_encounter_count} to check, not counted</span
+							>
+						{/if}
 					</dd>
 					<dt>Locations</dt>
 					<dd>
@@ -266,7 +276,7 @@
 	{@const thumb = fileUrl(e.thumbnail_path)}
 	<button
 		class="card entry"
-		class:selected={selected?.name === e.name}
+		class:selected={selected?.representative_encounter_id === e.representative_encounter_id}
 		onclick={() => (selected = e)}
 	>
 		<div class="thumb" style:background-image={thumb ? `url("${thumb}")` : null}>
@@ -276,7 +286,12 @@
 		<div class="body">
 			<div class="name truncate">{e.name}</div>
 			<div class="meta truncate">{e.common_name ?? e.category}</div>
-			<div class="meta faint">{fmtDate(e.last_seen_at)}</div>
+			<div class="meta faint">
+				{fmtDate(e.last_seen_at)}
+				{#if !e.unverified_only && e.unverified_encounter_count > 0}
+					<span>· +{e.unverified_encounter_count} to check</span>
+				{/if}
+			</div>
 		</div>
 	</button>
 {/snippet}
@@ -308,6 +323,9 @@
 		gap: var(--space-2);
 		width: 18rem;
 		color: var(--text-muted);
+	}
+	.to-check {
+		white-space: nowrap;
 	}
 	.section-title {
 		font-size: var(--text-lg);
