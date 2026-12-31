@@ -13,6 +13,9 @@
 	import Icon from './Icon.svelte';
 	import BiologyPanel from './BiologyPanel.svelte';
 	import ObservationPanel from './ObservationPanel.svelte';
+	import NamePicker from './NamePicker.svelte';
+	import { type NameChoice } from '$lib/naming';
+	import { sightings } from '$lib/state/sightings.svelte';
 
 	let { encounter, onseek }: { encounter: Encounter; onseek?: (t: number) => void } = $props();
 
@@ -21,9 +24,7 @@
 	let showHistory = $state(false);
 	let correcting = $state(false);
 	let busy = $state(false);
-	let correctName = $state('');
-	let correctRank = $state<string>('species');
-	let correctCommon = $state('');
+	let chosen = $state<NameChoice | null>(null);
 	let rationale = $state('');
 	let notesDraft = $state('');
 	let expertMode = $state(false);
@@ -35,11 +36,18 @@
 	$effect(() => {
 		void encounterId;
 		lookalikes = null;
+		// A half-typed review belongs to the sighting it was started on.
+		stopCorrecting();
+		expertMode = false;
 	});
+	function stopCorrecting() {
+		correcting = false;
+		chosen = null;
+		rationale = '';
+	}
 
 	$effect(() => {
 		notesDraft = encounter.notes ?? '';
-		correcting = false;
 		showHistory = false;
 	});
 	$effect(() => {
@@ -103,7 +111,10 @@
 				pickedIds,
 				expertMode ? 'EXPERT' : undefined
 			);
-			for (const e of updated) encounters.upsert(e);
+			for (const e of updated) {
+				encounters.upsert(e);
+				sightings.reviewed(e);
+			}
 			lookalikes = null;
 			ui.toast(
 				'success',
@@ -123,16 +134,21 @@
 			const updated = await api.reviewIdentification({
 				encounter_id: encounter.id,
 				action,
-				display_name: action === 'correct' ? correctName.trim() : undefined,
-				display_rank: action === 'correct' ? correctRank : undefined,
-				common_name:
-					action === 'correct' && correctCommon.trim() ? correctCommon.trim() : undefined,
+				...(action === 'correct' && chosen
+					? {
+							display_name: chosen.display_name,
+							display_rank: chosen.rank ?? undefined,
+							common_name: chosen.common_name ?? undefined,
+							aphia_id: chosen.aphia_id ?? undefined,
+							ranks: chosen.ranks ?? undefined
+						}
+					: {}),
 				rationale: rationale.trim() || undefined,
 				reviewer_role: expertMode ? 'EXPERT' : undefined
 			});
 			encounters.upsert(updated);
-			correcting = false;
-			rationale = '';
+			sightings.reviewed(updated);
+			stopCorrecting();
 			ui.toast(
 				'success',
 				action === 'confirm'
@@ -182,6 +198,7 @@
 		try {
 			await api.deleteEncounter(encounter.id);
 			encounters.remove(encounter.id);
+			void sightings.refresh();
 		} catch (e) {
 			ui.error(e, 'Could not remove');
 		}
@@ -224,48 +241,6 @@
 
 	<section>
 		<h4>Identification</h4>
-		{#if ident}
-			<table class="ranks">
-				<tbody>
-					{#each ranks as { rank, claim } (rank)}
-						<tr class:display={rank === ident.display_rank}>
-							<th>{rank}</th>
-							<td class="name">{claim?.name}</td>
-							<td class="conf">
-								<span class="bar"
-									><span style:width={pct(claim?.confidence ?? 0)}></span></span
-								>
-								<span class="mono">{pct(claim?.confidence ?? 0)}</span>
-							</td>
-						</tr>
-					{/each}
-				</tbody>
-			</table>
-			<p class="faint tiny">
-				{ident.source === 'AI'
-					? `Proposed by ${ident.model_family ?? 'a model'}${ident.model_version ? ` (${ident.model_version})` : ''}. Scores are uncalibrated model similarities, not probabilities. Shown at the most specific confident rank.`
-					: `Entered by ${ident.source === 'REVIEWER' ? 'a reviewer' : 'you'}${ident.rationale ? `: “${ident.rationale}”` : ''}.`}
-			</p>
-			{#if ident.alternatives?.length}
-				<details class="alts">
-					<summary class="small">Alternatives ({ident.alternatives.length})</summary>
-					<ul class="small">
-						{#each ident.alternatives.slice(0, 6) as alt, i (i)}
-							<li>
-								<span>{alt.name}</span>{#if alt.confidence != null}<span
-										class="mono faint"
-									>
-										{pct(alt.confidence)}</span
-									>{/if}
-							</li>
-						{/each}
-					</ul>
-				</details>
-			{/if}
-		{:else}
-			<p class="muted small">No identification proposed. You can enter one below.</p>
-		{/if}
-
 		{#if !correcting}
 			<div class="row wrap">
 				<button
@@ -277,8 +252,6 @@
 					class="btn btn-sm"
 					onclick={() => {
 						correcting = true;
-						correctName = ident?.display_name ?? '';
-						correctRank = ident?.display_rank ?? 'species';
 					}}
 					disabled={busy}>Correct…</button
 				>
@@ -288,32 +261,12 @@
 			</div>
 		{:else}
 			<div class="correct stack-sm">
-				<div class="field">
-					<label for="c-name">Scientific name or group</label>
-					<input
-						id="c-name"
-						class="input"
-						bind:value={correctName}
-						placeholder="e.g. Chelonia mydas or Acropora"
-					/>
-				</div>
-				<div class="row">
-					<div class="field grow">
-						<label for="c-rank">Rank</label>
-						<select id="c-rank" class="select" bind:value={correctRank}>
-							{#each TAXONOMIC_RANKS as r (r)}<option value={r}>{r}</option>{/each}
-						</select>
-					</div>
-					<div class="field grow">
-						<label for="c-common">Common name</label>
-						<input
-							id="c-common"
-							class="input"
-							bind:value={correctCommon}
-							placeholder="optional"
-						/>
-					</div>
-				</div>
+				<NamePicker
+					{ident}
+					disabled={busy}
+					selected={chosen?.display_name ?? ''}
+					onchoose={(c) => (chosen = c)}
+				/>
 				<div class="field">
 					<label for="c-why">Why (optional, stored with the review)</label>
 					<input id="c-why" class="input" bind:value={rationale} />
@@ -322,14 +275,43 @@
 					<button
 						class="btn btn-sm btn-primary"
 						onclick={() => act('correct')}
-						disabled={busy || !correctName.trim()}>Save correction</button
+						disabled={busy || !chosen}
+						>{chosen ? `Save as ${chosen.display_name}` : 'Choose a name'}</button
 					>
-					<button class="btn btn-sm btn-ghost" onclick={() => (correcting = false)}
-						>Cancel</button
-					>
+					<button class="btn btn-sm btn-ghost" onclick={stopCorrecting}>Cancel</button>
 				</div>
 			</div>
 		{/if}
+		{#if ident}
+			<details class="alts">
+				<summary class="small">Ranks and scores</summary>
+				<table class="ranks">
+					<tbody>
+						{#each ranks as { rank, claim } (rank)}
+							<tr class:display={rank === ident.display_rank}>
+								<th>{rank}</th>
+								<td class="name">{claim?.name}</td>
+								<td class="conf">
+									<span class="bar"
+										><span style:width={pct(claim?.confidence ?? 0)}
+										></span></span
+									>
+									<span class="mono">{pct(claim?.confidence ?? 0)}</span>
+								</td>
+							</tr>
+						{/each}
+					</tbody>
+				</table>
+				<p class="faint tiny">
+					{ident.source === 'AI'
+						? `Proposed by ${ident.model_family ?? 'a model'}${ident.model_version ? ` (${ident.model_version})` : ''}. Scores are uncalibrated model similarities, not probabilities. Shown at the most specific confident rank.`
+						: `Entered by ${ident.source === 'REVIEWER' ? 'a reviewer' : 'you'}${ident.rationale ? `: “${ident.rationale}”` : ''}.`}
+				</p>
+			</details>
+		{:else}
+			<p class="muted small">No identification proposed. You can choose one above.</p>
+		{/if}
+
 		<label
 			class="row tiny muted"
 			title="Reviews made in expert mode are recorded as EXPERT_VERIFIED and attributed to a reviewer role"
@@ -428,22 +410,24 @@
 	</section>
 
 	<section>
-		<h4>Tracking</h4>
-		<dl class="kv">
-			<dt>Origin</dt>
-			<dd>
-				{track?.origin === 'MANUAL' ? 'Manual (click-to-track)' : 'Automatic detection'}
-			</dd>
-			<dt>Quality</dt>
-			<dd>{track?.tracking_quality?.toLowerCase() ?? 'unknown'}</dd>
-			<dt>Keyframes</dt>
-			<dd>{track?.frame_count ?? 0}</dd>
-			<dt>Detector score</dt>
-			<dd>
-				{encounter.confidence != null ? pct(encounter.confidence) : '—'}
-				<span class="faint">(uncalibrated)</span>
-			</dd>
-		</dl>
+		<details class="alts">
+			<summary class="small">Tracking details</summary>
+			<dl class="kv">
+				<dt>Origin</dt>
+				<dd>
+					{track?.origin === 'MANUAL' ? 'Manual (click-to-track)' : 'Automatic detection'}
+				</dd>
+				<dt>Quality</dt>
+				<dd>{track?.tracking_quality?.toLowerCase() ?? 'unknown'}</dd>
+				<dt>Keyframes</dt>
+				<dd>{track?.frame_count ?? 0}</dd>
+				<dt>Detector score</dt>
+				<dd>
+					{encounter.confidence != null ? pct(encounter.confidence) : '—'}
+					<span class="faint">(uncalibrated)</span>
+				</dd>
+			</dl>
+		</details>
 	</section>
 
 	<section>
@@ -565,10 +549,6 @@
 		display: block;
 		height: 100%;
 		background: var(--teal);
-	}
-	.alts ul {
-		margin: 0.25rem 0 0;
-		padding-left: 1rem;
 	}
 	.looks {
 		margin-top: var(--space-2);

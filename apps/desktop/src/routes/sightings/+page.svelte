@@ -1,0 +1,405 @@
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import { VERIFICATION_LABELS, formatTimecode } from '@reefchronicle/shared-types';
+	import type { Encounter } from '@reefchronicle/shared-types';
+	import TopBar from '$lib/components/TopBar.svelte';
+	import EmptyState from '$lib/components/EmptyState.svelte';
+	import VideoPlayer from '$lib/components/VideoPlayer.svelte';
+	import OverlayLayer from '$lib/components/OverlayLayer.svelte';
+	import NamePicker from '$lib/components/NamePicker.svelte';
+	import Icon from '$lib/components/Icon.svelte';
+	import * as api from '$lib/api/library';
+	import type { NameChoice } from '$lib/naming';
+	import { encounters } from '$lib/state/encounters.svelte';
+	import { library } from '$lib/state/library.svelte';
+	import { sightings } from '$lib/state/sightings.svelte';
+	import { ui } from '$lib/state/ui.svelte';
+
+	// The round is a snapshot: answering must not reorder or drop what "Previous" goes back to.
+	let round = $state<Encounter[]>([]);
+	let index = $state(0);
+	let unsure = $state<Record<string, boolean>>({});
+	let ready = $state(false);
+	let busy = $state(false);
+	let saying = $state('');
+	let player = $state<VideoPlayer | null>(null);
+	let currentTime = $state(0);
+	let duration = $state(0);
+	let paused = $state(true);
+
+	const current = $derived<Encounter | null>(round[index] ?? null);
+	const ident = $derived(current?.identification ?? null);
+	const asset = $derived(current ? library.media[current.media_asset_id] : undefined);
+	const dive = $derived(asset?.dive_id ? library.dive(asset.dive_id) : undefined);
+	const source = $derived(asset ? api.playbackSource(asset) : { url: null, isProxy: false });
+	const isOpen = (e: Encounter) => e.verification_state === 'AI_UNVERIFIED' && !unsure[e.id];
+	const answered = $derived(round.filter((e) => !isOpen(e)).length);
+	const confirmedCount = $derived(
+		round.filter((e) => !['AI_UNVERIFIED', 'REJECTED'].includes(e.verification_state)).length
+	);
+	const removedCount = $derived(round.filter((e) => e.verification_state === 'REJECTED').length);
+	const unsureCount = $derived(
+		round.filter((e) => e.verification_state === 'AI_UNVERIFIED' && unsure[e.id]).length
+	);
+	const title = $derived.by(() => {
+		const name = ident?.common_name ?? ident?.display_name;
+		return name ? name.charAt(0).toUpperCase() + name.slice(1) : null;
+	});
+
+	async function startRound() {
+		ready = false;
+		await sightings.refresh();
+		round = [...sightings.pending];
+		index = 0;
+		unsure = {};
+		ready = true;
+	}
+
+	onMount(() => {
+		// The overlay is shared with the clip page: show one animal here, then put it back.
+		const showAll = encounters.showAll;
+		encounters.showAll = false;
+		void startRound();
+		return () => {
+			encounters.showAll = showAll;
+			encounters.selectedId = null;
+		};
+	});
+
+	$effect(() => {
+		const e = current;
+		if (!e) return;
+		const { id, media_asset_id } = e;
+		let stale = false;
+		if (!library.media[media_asset_id])
+			library.loadMedia(media_asset_id).catch((err) => ui.error(err, 'Could not open clip'));
+		(encounters.mediaId === media_asset_id
+			? Promise.resolve()
+			: encounters.load(media_asset_id)
+		)
+			.then(() => {
+				if (!stale) encounters.selectedId = id;
+			})
+			.catch(() => {});
+		return () => {
+			stale = true;
+		};
+	});
+
+	// Open at the sighting and loop only that part.
+	const startS = $derived(current?.start_s ?? 0);
+	const endS = $derived(current ? Math.max(current.end_s, current.start_s + 1) : 0);
+	let shown = $state<string | null>(null);
+	$effect(() => {
+		if (!player || duration <= 0 || !current) return;
+		if (shown !== current.id) {
+			shown = current.id;
+			player.seek(startS);
+			player.play();
+		} else if (!paused && currentTime > endS + 0.3) {
+			player.seek(startS);
+		}
+	});
+
+	function advance() {
+		const later = round.findIndex((e, i) => i > index && isOpen(e));
+		const any = later === -1 ? round.findIndex(isOpen) : later;
+		index = any === -1 ? round.length : any;
+	}
+
+	async function review(action: 'confirm' | 'reject' | 'correct', choice?: NameChoice) {
+		const e = current;
+		if (!e || busy) return;
+		busy = true;
+		try {
+			const updated = await api.reviewIdentification({
+				encounter_id: e.id,
+				action,
+				display_name: choice?.display_name,
+				display_rank: choice?.rank ?? undefined,
+				common_name: choice?.common_name ?? undefined,
+				aphia_id: choice?.aphia_id ?? undefined,
+				ranks: choice?.ranks ?? undefined
+			});
+			const i = round.findIndex((x) => x.id === e.id);
+			if (i !== -1) round[i] = updated;
+			delete unsure[e.id];
+			encounters.upsert(updated);
+			sightings.reviewed(updated);
+			saying =
+				action === 'reject'
+					? 'Removed from your sightings.'
+					: `Saved as ${updated.identification?.display_name ?? 'confirmed'}.`;
+			advance();
+		} catch (err) {
+			ui.error(err, 'Could not save your answer');
+		} finally {
+			busy = false;
+		}
+	}
+
+	function notSure() {
+		if (!current || busy || !isOpen(current)) return;
+		unsure[current.id] = true;
+		saying = 'Left as unverified.';
+		advance();
+	}
+
+	function focusNames() {
+		document.querySelector<HTMLInputElement>('.answers input[type="search"]')?.focus();
+	}
+
+	function onKey(e: KeyboardEvent) {
+		if (e.metaKey || e.ctrlKey || e.altKey || e.repeat || !current) return;
+		const tag = (e.target as HTMLElement)?.tagName;
+		if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+		const key = e.key.toLowerCase();
+		if (key === 'y' && ident) void review('confirm');
+		else if (key === 'n') {
+			e.preventDefault();
+			focusNames();
+		} else if (key === 'u') notSure();
+		else if (key === 'p' && index > 0) index -= 1;
+	}
+</script>
+
+<svelte:window onkeydown={onKey} />
+
+<TopBar crumbs={[{ label: 'Sightings' }]} />
+<p class="sr" aria-live="polite">{saying}</p>
+
+{#if !ready}
+	<div class="center"><span class="spinner"></span></div>
+{:else if sightings.error && round.length === 0}
+	<div class="center">
+		<EmptyState
+			icon="warning"
+			title="Could not load your sightings"
+			description={sightings.error}
+		/>
+		<button class="btn" onclick={startRound}>Try again</button>
+	</div>
+{:else if round.length === 0}
+	<div class="center">
+		<EmptyState
+			icon="check"
+			title="Nothing to check"
+			description="When the AI finds animals or corals in your clips, you check them here."
+		/>
+		<a class="btn" href="/dives">Go to dives</a>
+	</div>
+{:else if !current}
+	<div class="center">
+		<EmptyState
+			icon="check"
+			title="All done"
+			description={`${confirmedCount} confirmed · ${removedCount} removed · ${unsureCount} not sure`}
+		/>
+		<div class="row">
+			<a class="btn btn-primary" href="/passport">Open your passport</a>
+			{#if unsureCount > 0}
+				<button class="btn" onclick={startRound}>Try the unsure ones again</button>
+			{/if}
+		</div>
+	</div>
+{:else}
+	<div class="page">
+		<section class="clip" aria-label="Clip">
+			<div class="row">
+				<h1 class="grow">{index + 1} of {round.length} to check</h1>
+				<span class="muted small">
+					{dive
+						? `Dive #${dive.dive_number ?? '—'}${dive.site_name ? ` · ${dive.site_name}` : ''} · `
+						: ''}{formatTimecode(current.start_s)} to {formatTimecode(current.end_s)}
+				</span>
+			</div>
+			<div
+				class="progress"
+				role="progressbar"
+				aria-label="Sightings checked"
+				aria-valuemin="0"
+				aria-valuemax={round.length}
+				aria-valuenow={answered}
+			>
+				<span style:width="{(answered / round.length) * 100}%"></span>
+			</div>
+			<div class="video">
+				{#if source.url}
+					<VideoPlayer
+						bind:this={player}
+						src={source.url}
+						poster={api.fileUrl(asset?.thumbnail_path)}
+						bind:currentTime
+						bind:duration
+						bind:paused
+					>
+						{#snippet overlay(rect, time)}<OverlayLayer {rect} {time} />{/snippet}
+					</VideoPlayer>
+				{:else}
+					{@const still = api.fileUrl(current.thumbnail_path)}
+					{#if still}<img src={still} alt="Still from the clip" />{/if}
+					<p class="small">The video file is not available.</p>
+				{/if}
+			</div>
+			<div class="row">
+				<button class="btn btn-sm" onclick={() => (index -= 1)} disabled={index === 0}
+					><Icon name="chevron-left" size={12} /> Previous sighting</button
+				>
+				<a
+					class="btn btn-sm btn-ghost"
+					href="/media/{current.media_asset_id}?t={current.start_s}"
+					><Icon name="film" size={12} /> Open full clip</a
+				>
+			</div>
+		</section>
+
+		<section class="answers panel scroll" aria-label="Your answer">
+			<div class="row wrap">
+				<span
+					class="badge {current.verification_state === 'AI_UNVERIFIED'
+						? 'badge-warning'
+						: current.verification_state === 'REJECTED'
+							? 'badge-coral'
+							: 'badge-success'}"
+					>{VERIFICATION_LABELS[current.verification_state]}</span
+				>
+				{#if current.mock}<span class="badge badge-warning">demonstration data</span>{/if}
+			</div>
+			<div>
+				<h2>{title ? `${title}?` : 'What is this?'}</h2>
+				<p class="muted small">
+					{#if ident?.common_name}{ident.display_name} ·{/if}
+					{ident
+						? 'The AI’s best match. Only you decide.'
+						: `The AI found a ${current.category} but could not name it.`}
+				</p>
+			</div>
+
+			<div class="choices">
+				<button
+					class="btn btn-primary"
+					onclick={() => review('confirm')}
+					disabled={busy || !ident}
+					aria-keyshortcuts="y">Yes <kbd>Y</kbd></button
+				>
+				<button class="btn" onclick={focusNames} disabled={busy} aria-keyshortcuts="n"
+					>No <kbd>N</kbd></button
+				>
+				<button
+					class="btn"
+					onclick={notSure}
+					disabled={busy || !isOpen(current)}
+					aria-keyshortcuts="u">Not sure <kbd>U</kbd></button
+				>
+			</div>
+
+			<h3>{ident ? 'If not, pick the right name' : 'Pick a name'}</h3>
+			{#key current.id}
+				<NamePicker
+					{ident}
+					numbered
+					disabled={busy}
+					onchoose={(c) => void review('correct', c)}
+				/>
+			{/key}
+			<button
+				class="btn btn-sm btn-ghost btn-danger"
+				onclick={() => review('reject')}
+				disabled={busy}><Icon name="x" size={12} /> Nothing there, remove it</button
+			>
+			<p class="muted small">
+				“Not sure” keeps it unverified. Every answer is added to its history, and the AI’s
+				own suggestion is kept.
+			</p>
+		</section>
+	</div>
+{/if}
+
+<style>
+	.page {
+		flex: 1;
+		min-height: 0;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) clamp(320px, 32vw, 420px);
+		gap: var(--space-5);
+		padding: var(--space-5);
+	}
+	.clip {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+		min-height: 0;
+		min-width: 0;
+	}
+	h1 {
+		font-size: var(--text-xl);
+		white-space: nowrap;
+	}
+	.video {
+		flex: 1;
+		min-height: 0;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		gap: var(--space-2);
+		border-radius: var(--radius-lg);
+		overflow: hidden;
+		background: var(--video-bg);
+		color: #e6eef6;
+	}
+	.video p {
+		text-align: center;
+	}
+	.video img {
+		align-self: center;
+		max-width: 100%;
+		max-height: 80%;
+	}
+	.answers {
+		display: flex;
+		flex-direction: column;
+		align-items: stretch;
+		gap: var(--space-4);
+		padding: var(--space-5);
+		min-height: 0;
+	}
+	.answers > .btn {
+		align-self: flex-start;
+	}
+	.choices {
+		display: grid;
+		grid-template-columns: 1fr 1fr 1.3fr;
+		gap: var(--space-2);
+	}
+	.choices .btn {
+		justify-content: center;
+		min-height: 44px;
+	}
+	kbd {
+		font-family: var(--font-mono);
+		font-size: var(--text-xs);
+		opacity: 0.8;
+	}
+	.small {
+		font-size: var(--text-sm);
+	}
+	.wrap {
+		flex-wrap: wrap;
+	}
+	.center {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: var(--space-4);
+	}
+	.sr {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		margin: 0;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+</style>

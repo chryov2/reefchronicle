@@ -6,6 +6,7 @@
 	import Toasts from '$lib/components/Toasts.svelte';
 	import { library } from '$lib/state/library.svelte';
 	import { jobs } from '$lib/state/jobs.svelte';
+	import { sightings } from '$lib/state/sightings.svelte';
 	import { ui } from '$lib/state/ui.svelte';
 	import { onEvent } from '$lib/api/client';
 	import type { FfmpegStatus } from '@reefchronicle/shared-types';
@@ -16,6 +17,7 @@
 		ui.init();
 		library.start();
 		jobs.start();
+		sightings.start();
 		const off = onEvent<FfmpegStatus>('ffmpeg:status', (s) => {
 			if (!s.available) {
 				ui.toast(
@@ -30,6 +32,7 @@
 			off();
 			library.stop();
 			jobs.stop();
+			sightings.stop();
 		};
 	});
 </script>
