@@ -1,22 +1,31 @@
 <script lang="ts">
+	import type { ComponentProps } from 'svelte';
 	import { page } from '$app/state';
 	import { library } from '$lib/state/library.svelte';
 	import { jobs } from '$lib/state/jobs.svelte';
+	import { sightings } from '$lib/state/sightings.svelte';
 	import Icon from './Icon.svelte';
 
-	const nav = [
-		{ href: '/dives', label: 'Dives', icon: 'dive' as const },
-		{ href: '/media', label: 'All media', icon: 'film' as const },
-		{ href: '/passport', label: 'Passport', icon: 'passport' as const },
-		{ href: '/projects', label: 'Projects', icon: 'project' as const },
-		{ href: '/sites', label: 'Reef sites', icon: 'site' as const },
-		{ href: '/reef', label: 'Reef entities', icon: 'gps' as const },
-		{ href: '/review', label: 'Review', icon: 'check' as const },
-		{ href: '/research', label: 'Research', icon: 'search' as const },
-		{ href: '/sync', label: 'Sync & sharing', icon: 'link' as const },
-		{ href: '/jobs', label: 'Processing', icon: 'jobs' as const },
-		{ href: '/settings', label: 'Settings', icon: 'settings' as const }
+	type IconName = ComponentProps<typeof Icon>['name'];
+	type NavItem = { href: string; label: string; icon: IconName };
+	const nav: NavItem[] = [
+		{ href: '/dives', label: 'Dives', icon: 'dive' },
+		{ href: '/sightings', label: 'Sightings', icon: 'check' },
+		{ href: '/passport', label: 'Passport', icon: 'passport' },
+		{ href: '/reef', label: 'My corals', icon: 'gps' },
+		{ href: '/sync', label: 'Sync & sharing', icon: 'link' },
+		{ href: '/settings', label: 'Settings', icon: 'settings' }
 	];
+	const more: NavItem[] = [
+		{ href: '/media', label: 'All media', icon: 'film' },
+		{ href: '/projects', label: 'Projects', icon: 'project' },
+		{ href: '/sites', label: 'Reef sites', icon: 'site' },
+		{ href: '/review', label: 'Coral matches', icon: 'gps' },
+		{ href: '/research', label: 'Research', icon: 'search' },
+		{ href: '/jobs', label: 'Processing', icon: 'jobs' }
+	];
+	let moreOpen = $state(false);
+	const showMore = $derived(moreOpen || more.some((m) => active(m.href)));
 
 	function active(href: string) {
 		return page.url.pathname === href || page.url.pathname.startsWith(href + '/');
@@ -31,18 +40,36 @@
 </script>
 
 <nav class="sidebar" aria-label="Main">
+	{#snippet link(item: NavItem)}
+		<li>
+			<a
+				href={item.href}
+				class:active={active(item.href)}
+				aria-current={active(item.href) ? 'page' : undefined}
+			>
+				<Icon name={item.icon} />
+				<span class="grow truncate">{item.label}</span>
+				{#if item.href === '/jobs' && jobs.active.length > 0}
+					<span class="badge badge-accent">{jobs.active.length}</span>
+				{:else if item.href === '/sightings' && sightings.pending.length > 0}
+					<span
+						class="badge badge-accent"
+						aria-label="{sightings.pending.length} sightings to check"
+						>{sightings.pending.length}</span
+					>
+				{/if}
+			</a>
+		</li>
+	{/snippet}
 	<ul class="primary">
-		{#each nav as item (item.href)}
-			<li>
-				<a href={item.href} class:active={active(item.href)}>
-					<Icon name={item.icon} />
-					<span class="grow truncate">{item.label}</span>
-					{#if item.href === '/jobs' && jobs.active.length > 0}
-						<span class="badge badge-accent">{jobs.active.length}</span>
-					{/if}
-				</a>
-			</li>
-		{/each}
+		{#each nav as item (item.href)}{@render link(item)}{/each}
+		<li>
+			<button class="more" aria-expanded={showMore} onclick={() => (moreOpen = !showMore)}>
+				<Icon name={showMore ? 'chevron-down' : 'chevron-right'} />
+				<span class="grow">More</span>
+			</button>
+		</li>
+		{#if showMore}{#each more as item (item.href)}{@render link(item)}{/each}{/if}
 	</ul>
 
 	<div class="section">
@@ -95,7 +122,8 @@
 		flex-direction: column;
 		gap: 2px;
 	}
-	a {
+	a,
+	.more {
 		display: flex;
 		align-items: center;
 		gap: var(--space-2);
@@ -106,7 +134,16 @@
 		font-weight: 500;
 		text-decoration: none;
 	}
-	a:hover {
+	.more {
+		width: 100%;
+		border: 0;
+		background: none;
+		font-family: inherit;
+		text-align: left;
+		cursor: pointer;
+	}
+	a:hover,
+	.more:hover {
 		background: var(--bg-hover);
 		text-decoration: none;
 	}

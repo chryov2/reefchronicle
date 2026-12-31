@@ -73,7 +73,7 @@
 	--border-strong: var(--sand-400);
 	--text: #0b1a2a;
 	--text-muted: var(--sand-600);
-	--text-faint: var(--sand-500);
+	--text-faint: #5f7185;
 	--accent: var(--ocean-600);
 	--accent-hover: var(--ocean-700);
 	--accent-soft: #e3effa;
@@ -84,6 +84,12 @@
 	--coral-soft: #fdeae6;
 	--success: var(--green-500);
 	--warning: var(--amber-500);
+	/* Text on the soft badge backgrounds: at least 4.5:1 (see contrast.spec.ts). */
+	--success-ink: #1c6b47;
+	--warning-ink: #7a4f00;
+	--coral-ink: #a8361f;
+	--success-soft: #e2f1ea;
+	--warning-soft: #fbf0da;
 	--danger: var(--coral-600);
 	--info: var(--ocean-500);
 	--focus-ring: 0 0 0 3px rgba(31, 127, 209, 0.35);
@@ -105,7 +111,7 @@
 	--border-strong: #2d4a66;
 	--text: #e6eef6;
 	--text-muted: #9fb1c3;
-	--text-faint: #6c8096;
+	--text-faint: #8196ab;
 	--accent: var(--ocean-400);
 	--accent-hover: var(--ocean-300);
 	--accent-soft: rgba(63, 154, 230, 0.16);
@@ -116,6 +122,11 @@
 	--coral-soft: rgba(245, 139, 120, 0.16);
 	--success: #4cc38a;
 	--warning: #f0b43c;
+	--success-ink: #4cc38a;
+	--warning-ink: #f0b43c;
+	--coral-ink: #f58b78;
+	--success-soft: #12302f;
+	--warning-soft: #2e2c1e;
 	--danger: var(--coral-400);
 	--info: var(--ocean-300);
 	--focus-ring: 0 0 0 3px rgba(63, 154, 230, 0.45);
@@ -137,7 +148,7 @@
 		--border-strong: #2d4a66;
 		--text: #e6eef6;
 		--text-muted: #9fb1c3;
-		--text-faint: #6c8096;
+		--text-faint: #8196ab;
 		--accent: var(--ocean-400);
 		--accent-hover: var(--ocean-300);
 		--accent-soft: rgba(63, 154, 230, 0.16);
@@ -148,6 +159,11 @@
 		--coral-soft: rgba(245, 139, 120, 0.16);
 		--success: #4cc38a;
 		--warning: #f0b43c;
+		--success-ink: #4cc38a;
+		--warning-ink: #f0b43c;
+		--coral-ink: #f58b78;
+		--success-soft: #12302f;
+		--warning-soft: #2e2c1e;
 		--danger: var(--coral-400);
 		--info: var(--ocean-300);
 		--focus-ring: 0 0 0 3px rgba(63, 154, 230, 0.45);

@@ -135,7 +135,7 @@ p {
 	border-color: var(--accent-hover);
 }
 .btn-danger {
-	color: var(--danger);
+	color: var(--coral-ink);
 }
 .btn-danger:hover:not(:disabled) {
 	background: var(--coral-soft);
@@ -252,15 +252,15 @@ p {
 }
 .badge-coral {
 	background: var(--coral-soft);
-	color: var(--coral);
+	color: var(--coral-ink);
 }
 .badge-success {
-	background: rgba(47, 158, 107, 0.14);
-	color: var(--success);
+	background: var(--success-soft);
+	color: var(--success-ink);
 }
 .badge-warning {
-	background: rgba(228, 162, 27, 0.16);
-	color: var(--warning);
+	background: var(--warning-soft);
+	color: var(--warning-ink);
 }
 .badge-outline {
 	background: transparent;

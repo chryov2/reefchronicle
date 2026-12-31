@@ -61,13 +61,14 @@
 	);
 </script>
 
-<TopBar crumbs={[{ label: 'Review' }]} />
+<TopBar crumbs={[{ label: 'Coral matches' }]} />
 
 <div class="page scroll">
-	<h1>Review queue</h1>
+	<h1>Coral matches</h1>
 	<p class="muted">
 		Unverified reef matches and contribution offers. Unverified matches stay browsable; nothing
-		is merged until someone decides.
+		is merged until someone decides. To check what the AI found in your clips, open
+		<a href="/sightings">Sightings</a>.
 	</p>
 
 	<section class="panel">
