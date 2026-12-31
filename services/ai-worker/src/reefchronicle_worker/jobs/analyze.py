@@ -8,6 +8,7 @@ tracks/<id>.json, tracks/<id>.thumb.jpg, embeddings/<id>.npy, analysis.json.
 from __future__ import annotations
 
 import json
+import math
 import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
@@ -180,9 +181,18 @@ def frame_step_for(nominal_fps: float, track_fps: float) -> int:
 
 
 def group_detections(
-    detections: list[Detection], max_gap_s: float, iou_threshold: float, min_detections: int
+    detections: list[Detection],
+    max_gap_s: float,
+    iou_threshold: float,
+    min_detections: int,
+    keep_strongest: bool = False,
 ) -> list[EncounterDraft]:
-    """Greedy temporal association: same category, overlapping/nearby boxes, small time gaps."""
+    """Greedy temporal association: same category, overlapping/nearby boxes, small time gaps.
+
+    ``keep_strongest`` keeps the three best groups when none has ``min_detections``. It is for
+    demonstrations only: in a real run those groups are usually noise, and an empty result is
+    the honest answer.
+    """
     open_encounters: list[EncounterDraft] = []
     closed: list[EncounterDraft] = []
     for det in sorted(detections, key=lambda d: (d.t_s, -d.score)):
@@ -220,7 +230,7 @@ def group_detections(
         open_encounters = still_open
     closed.extend(open_encounters)
     kept = [e for e in closed if len(e.detections) >= min_detections]
-    if not kept and closed:  # keep the strongest single detections so demos show something
+    if keep_strongest and not kept:
         kept = sorted(closed, key=lambda e: e.mean_score, reverse=True)[:3]
     return sorted(kept, key=lambda e: e.start_s)
 
@@ -286,6 +296,7 @@ def run(ctx: JobContext, params: dict[str, Any]) -> dict[str, Any]:
             settings.max_gap_s,
             settings.association_iou,
             settings.min_encounter_detections,
+            keep_strongest=mock,
         )
         encounters.sort(key=lambda e: len(e.detections) * e.mean_score, reverse=True)
         encounters = encounters[: settings.max_tracks]
@@ -400,10 +411,15 @@ def _detect(
     ctx: JobContext, s: Settings, detector, out_path: Path, state: dict[str, Any], end_s: float
 ) -> list[Detection]:
     resume_t = float(state.get("detect_last_t_s", -1.0))
-    detections: list[Detection] = _read_detections(out_path) if resume_t >= 0 else []
-    if resume_t < 0 and out_path.exists():
+    detections: list[Detection] = []
+    if resume_t >= 0:
+        # Detections are written every frame but the checkpoint only every 20 frames, so after a
+        # crash the file is ahead of it. Those frames run again: keep only what it covers.
+        detections = [d for d in _read_detections(out_path) if d.t_s < resume_t + 1e-3]
+        _write_detections(out_path, detections)
+    elif out_path.exists():
         out_path.unlink()
-    start = max(s.start_s, resume_t + 1e-3) if resume_t >= 0 else s.start_s
+    start = _next_sample_time(s, resume_t) if resume_t >= 0 else s.start_s
     ctx.stage("detect", "detecting objects in sampled frames")
     total = max(end_s - s.start_s, 1e-3)
     frames_done = int(state.get("detect_frames", 0))
@@ -419,7 +435,7 @@ def _detect(
                 s.nms_iou,
             )
             for det in found:
-                fh.write(json.dumps(det.to_dict(), separators=(",", ":")) + "\n")
+                fh.write(_detection_line(det))
                 detections.append(det)
             fh.flush()
             frames_done += 1
@@ -444,6 +460,24 @@ def analysis_frame_size(ctx: JobContext, max_side: int) -> tuple[int, int]:
     return (round(h * scale), round(w * scale))
 
 
+def _next_sample_time(s: Settings, done_t: float) -> float:
+    """The sample time after ``done_t``, on the grid an uninterrupted run would use."""
+    if s.sample_fps <= 0:
+        return max(s.start_s, done_t + 1e-3)
+    steps = math.floor((done_t - s.start_s) * s.sample_fps + 1e-3) + 1
+    return s.start_s + max(steps, 0) / s.sample_fps
+
+
+def _detection_line(det: Detection) -> str:
+    return json.dumps(det.to_dict(), separators=(",", ":")) + "\n"
+
+
+def _write_detections(path: Path, detections: list[Detection]) -> None:
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text("".join(_detection_line(d) for d in detections), encoding="utf-8")
+    tmp.replace(path)
+
+
 def _read_detections(path: Path) -> list[Detection]:
     out: list[Detection] = []
     if not path.exists():
@@ -451,7 +485,10 @@ def _read_detections(path: Path) -> list[Detection]:
     for line in path.read_text("utf-8").splitlines():
         if not line.strip():
             continue
-        d = json.loads(line)
+        try:
+            d = json.loads(line)
+        except ValueError:  # a crash can cut the last line short
+            continue
         out.append(
             Detection(
                 d["t_s"],
@@ -824,7 +861,7 @@ def _describe_track(
         for f in track_data["frames"]
     ]
     reps = representative_frames(frames, s.representative_frames)
-    crops, used = crops_for(s.video_path, reps, s.max_side)
+    crops, used = crops_for(s.video_path, reps)
     result: dict[str, Any] = {"frames_used": used}
     embedding = embedder.embed(crops)
     emb_path = ctx.path("embeddings", f"{track_meta['track_id']}.npy")

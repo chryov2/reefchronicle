@@ -7,9 +7,12 @@ import time
 from pathlib import Path
 
 import numpy as np
+import pytest
 
-from reefchronicle_worker.adapters.base import Detection
-from reefchronicle_worker.jobs.analyze import group_detections
+from reefchronicle_worker.adapters.base import Detection, TrackFrame
+from reefchronicle_worker.jobs.analyze import Settings, _detect, group_detections
+from reefchronicle_worker.jobs.common import MAX_CROP_SIDE, crops_for
+from tests.synthetic import make_synthetic_video
 
 
 def start(
@@ -376,3 +379,80 @@ def test_group_detections_merges_continuity_and_splits_categories():
     assert sorted(g.category for g in groups) == ["coral", "fish", "fish", "turtle"]
     assert all(g.end_s >= g.start_s for g in groups)
     time.sleep(0)  # keep import used on fast paths
+
+
+def test_group_detections_reports_nothing_found_unless_demo():
+    """Isolated weak detections are noise in a real run; only a demonstration may keep them."""
+    dets = [
+        Detection(float(t * 10), t * 240, "fish", [0.1 * t, 0.4, 0.1, 0.1], 0.32, (360, 640))
+        for t in range(5)
+    ]
+    assert group_detections(dets, max_gap_s=3.0, iou_threshold=0.2, min_detections=2) == []
+    demo = group_detections(
+        dets, max_gap_s=3.0, iou_threshold=0.2, min_detections=2, keep_strongest=True
+    )
+    assert len(demo) == 3
+
+
+class _StubContext:
+    """The parts of JobContext that detection uses; keeps the last checkpoint like a real job."""
+
+    def __init__(self) -> None:
+        self.saved: dict = {}
+
+    def stage(self, *args) -> None: ...
+
+    def progress(self, *args, **kwargs) -> None: ...
+
+    def check_cancelled(self) -> None: ...
+
+    def checkpoint(self, stage: str, state: dict) -> None:
+        self.saved = json.loads(json.dumps(state))
+
+
+class _KilledError(Exception):
+    pass
+
+
+class _OnePerFrame:
+    """One detection per frame; optionally dies like a killed process, without a checkpoint."""
+
+    def __init__(self, die_after: int | None = None) -> None:
+        self.calls = 0
+        self.die_after = die_after
+
+    def detect(self, image, categories, t_s, frame_index, threshold):
+        if self.die_after is not None and self.calls >= self.die_after:
+            raise _KilledError
+        self.calls += 1
+        return [Detection(t_s, frame_index, "fish", [0.4, 0.4, 0.1, 0.1], 0.9, image.shape[:2])]
+
+
+def test_detection_resumed_after_a_hard_kill_counts_each_frame_once(synthetic_video, tmp_path):
+    settings = Settings.from_params({"video_path": synthetic_video, "sample_fps": 10})
+    whole = _detect(_StubContext(), settings, _OnePerFrame(), tmp_path / "a.jsonl", {}, 6.0)
+
+    ctx, path = _StubContext(), tmp_path / "b.jsonl"
+    with pytest.raises(_KilledError):
+        _detect(ctx, settings, _OnePerFrame(die_after=35), path, {}, 6.0)
+    # A kill can also cut the last line short.
+    with path.open("a", encoding="utf-8") as fh:
+        fh.write('{"t_s": 3.5, "frame_in')
+    resumed = _detect(ctx, settings, _OnePerFrame(), path, ctx.saved, 6.0)
+
+    times = [round(d.t_s, 3) for d in resumed]
+    assert times == [round(d.t_s, 3) for d in whole]
+    # The file on disk is what a later stage reads, so it must agree.
+    assert [round(json.loads(x)["t_s"], 3) for x in path.read_text().splitlines()] == times
+
+
+def test_naming_crops_come_from_the_original_resolution(tmp_path):
+    video = make_synthetic_video(tmp_path / "4k.mp4", duration_s=0.5, fps=8.0, size=(3840, 2160))
+    small = TrackFrame(0.0, 0, [0.4, 0.4, 0.09, 0.09], [], None, 0.9, True)
+    huge = TrackFrame(0.0, 0, [0.0, 0.0, 1.0, 1.0], [], None, 0.9, True)
+    (small_crop, huge_crop), used = crops_for(video, [small, huge])
+    assert used == [0.0, 0.0]
+    # 9% of 3840 px plus 15% padding each side; the 720 px analysis frame gave about 85 px.
+    assert small_crop.shape[1] > 400
+    # A close-up fills the frame: bounded, so a few crops cannot use up memory.
+    assert max(huge_crop.shape[:2]) == MAX_CROP_SIDE

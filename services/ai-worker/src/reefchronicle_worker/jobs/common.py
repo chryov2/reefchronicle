@@ -12,7 +12,10 @@ from reefchronicle_worker import geometry
 from reefchronicle_worker.adapters.base import Adapter, Track, TrackFrame
 from reefchronicle_worker.adapters.registry import AdapterRegistry, Resolved
 from reefchronicle_worker.jobs.manager import JobContext, write_json_atomic
-from reefchronicle_worker.video import frame_at, save_jpeg
+from reefchronicle_worker.video import downscale, frame_at, save_jpeg
+
+# Longest side of a crop passed to a model. Models resize to a few hundred pixels anyway.
+MAX_CROP_SIDE = 1024
 
 DEFAULT_CATEGORIES = [
     "turtle",
@@ -162,20 +165,23 @@ def representative_frames(frames: list[TrackFrame], count: int = 5) -> list[Trac
     return picks
 
 
-def crops_for(
-    video_path: str, frames: list[TrackFrame], max_side: int
-) -> tuple[list[np.ndarray], list[float]]:
+def crops_for(video_path: str, frames: list[TrackFrame]) -> tuple[list[np.ndarray], list[float]]:
+    """Crops for naming, embedding and condition, cut from the original-resolution frame.
+
+    Boxes are normalized, so they fit any frame size. Cutting from the small analysis frame
+    would leave a distant animal only a few dozen pixels wide.
+    """
     crops: list[np.ndarray] = []
     used: list[float] = []
     for f in frames:
         try:
-            frame = frame_at(video_path, f.t_s, max_side=max_side)
+            frame = frame_at(video_path, f.t_s)
         except Exception:
             continue
         crop = geometry.crop(frame.image, f.box, pad=0.15)
         if crop.size == 0 or min(crop.shape[:2]) < 8:
             continue
-        crops.append(crop)
+        crops.append(downscale(crop, MAX_CROP_SIDE))
         used.append(f.t_s)
     return crops, used
 
@@ -200,8 +206,6 @@ def save_track_thumbnail(
     crop = geometry.crop(frame.image, reps[0].box, pad=0.25)
     if crop.size == 0:
         return None
-    from reefchronicle_worker.video import downscale
-
     return save_jpeg(downscale(crop, 320), ctx.path("tracks", f"{track_id}.thumb.jpg"))
 
 
