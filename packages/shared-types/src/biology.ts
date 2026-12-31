@@ -94,7 +94,10 @@ export interface PassportEntry {
 	kind: string;
 	first_seen_at: string | null;
 	last_seen_at: string | null;
+	/** Reviewed sightings only, unless `unverified_only`. Same for dates, dives and locations. */
 	encounter_count: number;
+	/** AI sightings of this entry that nobody has reviewed yet. */
+	unverified_encounter_count: number;
 	dive_count: number;
 	locations: string[];
 	thumbnail_path: string | null;
@@ -111,8 +114,11 @@ export interface Passport {
 	species_count: number;
 	genus_or_higher_count: number;
 	unverified_count: number;
+	/** Dives with at least one reviewed sighting. */
 	dive_count: number;
+	/** Reviewed sightings. */
 	encounter_count: number;
+	unverified_encounter_count: number;
 }
 
 export interface BucketItem {
