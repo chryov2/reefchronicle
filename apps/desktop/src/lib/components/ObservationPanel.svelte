@@ -533,9 +533,9 @@
 		font-size: var(--text-sm);
 	}
 	.linked img {
-		width: 48px;
-		height: 32px;
+		width: 3rem;
+		height: 2rem;
 		object-fit: cover;
-		border-radius: 4px;
+		border-radius: 0.25rem;
 	}
 </style>

@@ -524,7 +524,7 @@
 	.scrub {
 		width: 100%;
 		margin: 0;
-		height: 18px;
+		height: 1.125rem;
 		accent-color: var(--seafoam-300);
 		cursor: pointer;
 	}
@@ -557,7 +557,7 @@
 		background: rgba(255, 255, 255, 0.1);
 	}
 	.strength {
-		width: 80px;
+		width: 5rem;
 		accent-color: var(--seafoam-300);
 	}
 	.speed .select {

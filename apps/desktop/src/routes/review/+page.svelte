@@ -163,7 +163,7 @@
 	}
 	.item {
 		display: grid;
-		grid-template-columns: 260px 1fr;
+		grid-template-columns: 16.25rem 1fr;
 		gap: var(--space-4);
 		padding: var(--space-3) var(--space-4);
 		border-top: 1px solid var(--border);

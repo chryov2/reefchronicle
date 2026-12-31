@@ -439,7 +439,7 @@
 			placeholder="Behaviour, size, condition…"></textarea>
 	</section>
 
-	<section>
+	<section class="actions">
 		<button class="btn btn-ghost btn-sm" onclick={() => (showHistory = !showHistory)}>
 			<Icon name={showHistory ? 'chevron-down' : 'chevron-right'} size={12} /> Review history
 		</button>
@@ -485,6 +485,15 @@
 </div>
 
 <style>
+	.actions {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: var(--space-1);
+	}
+	.actions > .history {
+		align-self: stretch;
+	}
 	section {
 		display: flex;
 		flex-direction: column;
@@ -531,7 +540,7 @@
 	.ranks .conf {
 		display: flex;
 		align-items: center;
-		gap: 6px;
+		gap: 0.375rem;
 		width: 7rem;
 		font-size: var(--text-xs);
 	}
@@ -540,7 +549,7 @@
 	}
 	.bar {
 		flex: 1;
-		height: 5px;
+		height: 0.3125rem;
 		background: var(--bg-sunken);
 		border-radius: 3px;
 		overflow: hidden;
@@ -560,7 +569,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-1);
-		max-height: 260px;
+		max-height: 16.25rem;
 		overflow-y: auto;
 	}
 	.look-list label {
@@ -570,8 +579,8 @@
 	}
 	.look-thumb {
 		flex: none;
-		width: 64px;
-		height: 42px;
+		width: 4rem;
+		height: 2.625rem;
 		border-radius: var(--radius-sm);
 		background: var(--bg-sunken) center / cover no-repeat;
 	}
@@ -593,7 +602,7 @@
 		padding: 0;
 		display: flex;
 		flex-direction: column;
-		gap: 4px;
+		gap: 0.25rem;
 	}
 	.history li {
 		display: flex;

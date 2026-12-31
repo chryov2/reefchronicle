@@ -360,11 +360,11 @@
 <style>
 	.page {
 		flex: 1;
-		padding: var(--space-5) var(--space-6);
+		/* Limits the text width while the scrollbar stays at the window edge. */
+		padding: var(--space-5) max(var(--space-6), 100% - 68rem) var(--space-5) var(--space-6);
 		display: flex;
 		flex-direction: column;
 		gap: var(--space-4);
-		max-width: 68rem;
 	}
 	.question {
 		font-size: var(--text-lg);
@@ -412,13 +412,13 @@
 	}
 	.bar {
 		display: inline-block;
-		width: 60px;
-		height: 6px;
+		width: 3.75rem;
+		height: 0.375rem;
 		background: var(--bg-sunken);
 		border-radius: 3px;
 		overflow: hidden;
 		vertical-align: middle;
-		margin-right: 6px;
+		margin-right: 0.375rem;
 	}
 	.bar > span {
 		display: block;

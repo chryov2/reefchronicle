@@ -6,6 +6,17 @@
 	box-sizing: border-box;
 }
 
+/*
+ * One scale for the whole interface. Windows' "Text size" setting enlarges `rem` but not `px`,
+ * so layout sizes are in rem and everything grows together. The size a person asked for (1rem)
+ * is used as far as the window has room for it: 16px at 1280 x 720, growing with the window.
+ */
+html {
+	font-size: clamp(16px, min(100vw / 80, 100vh / 45), 1rem);
+	/* Whole pixels, so edges stay sharp at every window size. */
+	font-size: round(down, clamp(16px, min(100vw / 80, 100vh / 45), 1rem), 1px);
+}
+
 html,
 body {
 	height: 100%;
@@ -81,8 +92,8 @@ p {
 }
 
 ::-webkit-scrollbar {
-	width: 10px;
-	height: 10px;
+	width: 0.625rem;
+	height: 0.625rem;
 }
 ::-webkit-scrollbar-thumb {
 	background: var(--border-strong);
@@ -324,7 +335,7 @@ p {
 
 /* ── Progress ────────────────────────────────────────────────── */
 .progress {
-	height: 6px;
+	height: 0.375rem;
 	border-radius: var(--radius-pill);
 	background: var(--bg-sunken);
 	overflow: hidden;

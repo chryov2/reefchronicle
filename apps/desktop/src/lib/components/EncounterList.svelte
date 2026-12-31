@@ -129,14 +129,14 @@
 	}
 	.filters {
 		display: flex;
-		gap: 4px;
+		gap: 0.25rem;
 		flex-wrap: wrap;
 		flex: 1;
 	}
 	.chip {
 		display: inline-flex;
 		align-items: center;
-		gap: 4px;
+		gap: 0.25rem;
 		border: 1px solid var(--border);
 		background: var(--bg-panel);
 		border-radius: var(--radius-pill);
@@ -149,8 +149,8 @@
 		text-decoration: line-through;
 	}
 	.dot {
-		width: 8px;
-		height: 8px;
+		width: 0.5rem;
+		height: 0.5rem;
 		border-radius: 50%;
 		background: var(--chip);
 	}
@@ -176,7 +176,7 @@
 	.enc {
 		display: flex;
 		flex-direction: column;
-		width: 150px;
+		width: 9.375rem;
 		padding: 0;
 		text-align: left;
 		border-top: 3px solid var(--c);
@@ -201,12 +201,12 @@
 	}
 	.tc {
 		position: absolute;
-		left: 4px;
-		bottom: 4px;
-		font-size: 10px;
+		left: 0.25rem;
+		bottom: 0.25rem;
+		font-size: var(--text-2xs);
 		background: rgba(6, 18, 31, 0.7);
 		color: #fff;
-		padding: 0 4px;
+		padding: 0 0.25rem;
 		border-radius: 3px;
 	}
 	.body {
@@ -223,12 +223,21 @@
 		font-size: var(--text-xs);
 		color: var(--text-muted);
 	}
+	/* The category colour is a dot, so the text stays readable on white. */
+	.cat::before {
+		content: '';
+		display: inline-block;
+		width: 0.5rem;
+		height: 0.5rem;
+		margin-right: 0.25rem;
+		border-radius: 50%;
+		background: var(--c);
+	}
 	.cat {
-		color: var(--c);
 		font-weight: 600;
 	}
 	.tiny {
-		font-size: 10px;
+		font-size: var(--text-2xs);
 		padding: 0 0.4rem;
 		align-self: flex-start;
 	}

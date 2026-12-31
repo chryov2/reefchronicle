@@ -70,7 +70,7 @@
 
 <div class="timeline" style:--lanes={lanes}>
 	{#if markers.length > 0}
-		<div class="markers" style:height="{lanes * 18}px">
+		<div class="markers" style:height="{lanes * 1.125}rem">
 			{#each markers as m (m.id)}
 				<button
 					class="marker"
@@ -78,7 +78,7 @@
 					class:dimmed={m.dimmed}
 					style:left="{pct(m.start_s)}%"
 					style:width="max(6px, {pct(m.end_s) - pct(m.start_s)}%)"
-					style:top="{(m.lane ?? 0) * 18}px"
+					style:top="{(m.lane ?? 0) * 1.125}rem"
 					style:--marker-color={m.color ?? 'var(--teal)'}
 					title="{m.label} · {formatTimecode(m.start_s)}–{formatTimecode(m.end_s)}"
 					onclick={() => {
@@ -96,7 +96,7 @@
 	<div
 		class="track"
 		bind:this={track}
-		style:height="{height}px"
+		style:height="{height / 16}rem"
 		style:background-image={filmstrip ? `url("${filmstrip}")` : null}
 		onpointerdown={onPointerDown}
 		onpointermove={onPointerMove}
@@ -162,15 +162,15 @@
 		position: absolute;
 		top: -1px;
 		left: -4px;
-		width: 11px;
-		height: 8px;
+		width: 0.6875rem;
+		height: 0.5rem;
 		background: inherit;
 		border-radius: 2px;
 	}
 	.timeline {
 		display: flex;
 		flex-direction: column;
-		gap: 4px;
+		gap: 0.25rem;
 		user-select: none;
 	}
 	.markers {
@@ -178,18 +178,17 @@
 	}
 	.marker {
 		position: absolute;
-		height: 16px;
+		height: 1rem;
 		border: none;
 		border-radius: 3px;
 		background: var(--marker-color);
-		color: #fff;
-		font-size: 10px;
+		color: var(--navy-950);
+		font-size: var(--text-2xs);
 		font-weight: 600;
-		padding: 0 4px;
+		padding: 0 0.25rem;
 		cursor: pointer;
 		text-align: left;
 		overflow: hidden;
-		opacity: 0.85;
 		display: flex;
 		align-items: center;
 	}
@@ -220,14 +219,14 @@
 		background: repeating-linear-gradient(
 			90deg,
 			var(--navy-800) 0 2px,
-			var(--navy-900) 2px 28px
+			var(--navy-900) 2px 1.75rem
 		);
 		opacity: 0.6;
 	}
 	.range {
 		position: absolute;
 		bottom: 0;
-		height: 4px;
+		height: 0.25rem;
 		background: var(--marker-color);
 		opacity: 0.9;
 	}
@@ -245,12 +244,12 @@
 	}
 	.tooltip {
 		position: absolute;
-		top: 4px;
+		top: 0.25rem;
 		transform: translateX(-50%);
 		background: rgba(6, 18, 31, 0.85);
 		color: #fff;
-		font-size: 10px;
-		padding: 1px 5px;
+		font-size: var(--text-2xs);
+		padding: 1px 0.3125rem;
 		border-radius: 3px;
 		pointer-events: none;
 	}
@@ -267,15 +266,15 @@
 		position: absolute;
 		top: -1px;
 		left: -5px;
-		width: 12px;
-		height: 8px;
+		width: 0.75rem;
+		height: 0.5rem;
 		background: var(--coral-400);
 		clip-path: polygon(0 0, 100% 0, 50% 100%);
 	}
 	.scale {
 		display: flex;
 		justify-content: space-between;
-		font-size: 10px;
+		font-size: var(--text-2xs);
 		color: var(--text-faint);
 		padding: 0 2px;
 	}

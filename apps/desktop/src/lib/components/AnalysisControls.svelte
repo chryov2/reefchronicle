@@ -153,6 +153,6 @@
 		flex-wrap: wrap;
 	}
 	.danger {
-		color: var(--danger);
+		color: var(--coral-ink);
 	}
 </style>

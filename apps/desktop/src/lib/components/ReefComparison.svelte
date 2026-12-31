@@ -87,7 +87,7 @@
 		display: grid;
 		place-items: center;
 		align-content: center;
-		gap: 4px;
+		gap: 0.25rem;
 		background: var(--bg-sunken);
 		border-radius: var(--radius-md);
 		color: var(--text-faint);

@@ -92,7 +92,7 @@
 
 <style>
 	.obs {
-		flex: 0 0 200px;
+		flex: 0 0 12.5rem;
 		border: 1px solid var(--border);
 		border-radius: var(--radius-md);
 		overflow: hidden;
@@ -117,8 +117,8 @@
 	}
 	.date {
 		position: absolute;
-		left: 6px;
-		bottom: 6px;
+		left: 0.375rem;
+		bottom: 0.375rem;
 		font-size: var(--text-xs);
 		font-weight: 600;
 		background: rgba(6, 18, 31, 0.75);
@@ -130,7 +130,7 @@
 		padding: var(--space-2);
 		display: flex;
 		flex-direction: column;
-		gap: 4px;
+		gap: 0.25rem;
 	}
 	.tiny {
 		font-size: var(--text-xs);
@@ -141,7 +141,7 @@
 		gap: 3px;
 	}
 	.actions {
-		gap: 4px;
+		gap: 0.25rem;
 		flex-wrap: wrap;
 	}
 </style>

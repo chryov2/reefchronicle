@@ -74,9 +74,9 @@
 		font-size: var(--text-xs);
 	}
 	.tiny {
-		font-size: 10px;
+		font-size: var(--text-2xs);
 	}
 	.error {
-		color: var(--danger);
+		color: var(--coral-ink);
 	}
 </style>
