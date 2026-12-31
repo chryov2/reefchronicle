@@ -28,7 +28,10 @@
 	const showMore = $derived(moreOpen || more.some((m) => active(m.href)));
 
 	function active(href: string) {
-		return page.url.pathname === href || page.url.pathname.startsWith(href + '/');
+		const path = page.url.pathname;
+		// A clip belongs to its dive, so opening one highlights Dives, not All media.
+		if (path.startsWith('/media/')) return href === '/dives';
+		return path === href || path.startsWith(href + '/');
 	}
 
 	const recent = $derived(library.dives.slice(0, 12));
