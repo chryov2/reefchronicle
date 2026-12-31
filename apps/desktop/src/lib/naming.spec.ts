@@ -46,16 +46,18 @@ describe('alternativeChoices', () => {
 		const ident = {
 			display_name: 'Chelonia mydas',
 			alternatives: [
-				{ name: 'Chelonia mydas', rank: 'species' },
-				{ name: 'Caretta caretta', rank: 'species', common_name: 'Loggerhead' },
-				{ name: 'caretta caretta', rank: 'species' },
-				{ name: 'Acropora', rank: 'genus' }
+				{ scientific_name: 'Chelonia mydas', rank: 'species' },
+				{ scientific_name: 'Caretta caretta', rank: 'species', aphia_id: 137205 },
+				{ scientific_name: 'caretta caretta', rank: 'species' },
+				{ rank: 'species' },
+				{ scientific_name: 'Acropora', rank: 'genus' }
 			]
 		} as Identification;
 		expect(alternativeChoices(ident).map((c) => c.display_name)).toEqual([
 			'Caretta caretta',
 			'Acropora sp.'
 		]);
+		expect(alternativeChoices(ident)[0]?.aphia_id).toBe(137205);
 		expect(alternativeChoices(null)).toEqual([]);
 	});
 });

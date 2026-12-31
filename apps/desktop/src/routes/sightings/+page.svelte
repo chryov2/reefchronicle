@@ -86,6 +86,14 @@
 		};
 	});
 
+	// An analysis that finishes while this page says "Nothing to check" starts a round.
+	$effect(() => {
+		if (ready && round.length === 0 && sightings.pending.length > 0) {
+			round = [...sightings.pending];
+			index = 0;
+		}
+	});
+
 	// Open at the sighting and loop only that part.
 	const startS = $derived(current?.start_s ?? 0);
 	const endS = $derived(current ? Math.max(current.end_s, current.start_s + 1) : 0);

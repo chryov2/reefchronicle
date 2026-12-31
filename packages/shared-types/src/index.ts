@@ -396,7 +396,14 @@ export interface Identification {
 	display_rank: TaxonomicRank | null;
 	common_name: string | null;
 	aphia_id: number | null;
-	alternatives: { name: string; rank?: string; confidence?: number; common_name?: string }[];
+	/** As sent by the worker (`services/ai-worker` `taxonomy.py`). */
+	alternatives: {
+		scientific_name: string;
+		rank?: string | null;
+		confidence?: number;
+		common_name?: string | null;
+		aphia_id?: number | null;
+	}[];
 	source: IdentificationSource;
 	model_family: string | null;
 	model_version: string | null;

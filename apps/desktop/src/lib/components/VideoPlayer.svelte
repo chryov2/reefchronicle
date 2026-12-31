@@ -76,7 +76,8 @@
 
 	let video = $state<HTMLVideoElement | null>(null);
 	let container = $state<HTMLDivElement | null>(null);
-	let containerSize = $state({ width: 0, height: 0 });
+	let stage = $state<HTMLDivElement | null>(null);
+	let stageSize = $state({ width: 0, height: 0 });
 	let videoSize = $state({ width: 0, height: 0 });
 	let muted = $state(false);
 	let error = $state<string | null>(null);
@@ -90,7 +91,7 @@
 	const frameDuration = $derived(1 / Math.max(1, fps));
 
 	const rect = $derived.by<VideoRect>(() => {
-		const { width: W, height: H } = containerSize;
+		const { width: W, height: H } = stageSize;
 		const { width: vw, height: vh } = videoSize;
 		if (!W || !H || !vw || !vh)
 			return { x: 0, y: 0, width: W, height: H, videoWidth: vw, videoHeight: vh };
@@ -108,12 +109,13 @@
 	});
 
 	$effect(() => {
-		if (!container) return;
+		// The stage, not the whole player: the control bar below is not part of the picture.
+		if (!stage) return;
 		const ro = new ResizeObserver(([entry]) => {
 			if (!entry) return;
-			containerSize = { width: entry.contentRect.width, height: entry.contentRect.height };
+			stageSize = { width: entry.contentRect.width, height: entry.contentRect.height };
 		});
-		ro.observe(container);
+		ro.observe(stage);
 		return () => ro.disconnect();
 	});
 
@@ -281,7 +283,7 @@
 	{onkeydown}
 	onmousemove={bumpControls}
 >
-	<div class="stage">
+	<div class="stage" bind:this={stage}>
 		<svg class="filters" aria-hidden="true" width="0" height="0">
 			<filter id={filterId} color-interpolation-filters="sRGB">
 				<feComponentTransfer>
