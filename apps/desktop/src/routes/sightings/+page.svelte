@@ -7,9 +7,11 @@
 	import VideoPlayer from '$lib/components/VideoPlayer.svelte';
 	import OverlayLayer from '$lib/components/OverlayLayer.svelte';
 	import NamePicker from '$lib/components/NamePicker.svelte';
+	import LookalikeOffer from '$lib/components/LookalikeOffer.svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import * as api from '$lib/api/library';
 	import type { NameChoice } from '$lib/naming';
+	import { isExactName } from '$lib/passport';
 	import { encounters } from '$lib/state/encounters.svelte';
 	import { library } from '$lib/state/library.svelte';
 	import { sightings } from '$lib/state/sightings.svelte';
@@ -22,13 +24,26 @@
 	let ready = $state(false);
 	let busy = $state(false);
 	let saying = $state('');
+	/** Sightings that look like the one just named, offered before moving on. */
+	let offer = $state<api.LookAlike[] | null>(null);
+	/** A look-alike being played instead of the current sighting. */
+	let peek = $state<Encounter | null>(null);
 	let player = $state<VideoPlayer | null>(null);
 	let currentTime = $state(0);
 	let duration = $state(0);
 	let paused = $state(true);
 
 	const current = $derived<Encounter | null>(round[index] ?? null);
+	const viewing = $derived(peek ?? current);
 	const ident = $derived(current?.identification ?? null);
+	const canMatch = $derived(
+		!!current &&
+			!current.mock &&
+			!['AI_UNVERIFIED', 'REJECTED'].includes(current.verification_state) &&
+			!!ident &&
+			ident.source !== 'AI' &&
+			isExactName(ident.display_rank)
+	);
 	const asset = $derived(current ? library.media[current.media_asset_id] : undefined);
 	const dive = $derived(asset?.dive_id ? library.dive(asset.dive_id) : undefined);
 	const source = $derived(asset ? api.playbackSource(asset) : { url: null, isProxy: false });
@@ -50,7 +65,7 @@
 		ready = false;
 		await sightings.refresh();
 		round = [...sightings.pending];
-		index = 0;
+		goTo(0);
 		unsure = {};
 		ready = true;
 	}
@@ -67,7 +82,7 @@
 	});
 
 	$effect(() => {
-		const e = current;
+		const e = viewing;
 		if (!e) return;
 		const { id, media_asset_id } = e;
 		let stale = false;
@@ -95,13 +110,13 @@
 	});
 
 	// Open at the sighting and loop only that part.
-	const startS = $derived(current?.start_s ?? 0);
-	const endS = $derived(current ? Math.max(current.end_s, current.start_s + 1) : 0);
+	const startS = $derived(viewing?.start_s ?? 0);
+	const endS = $derived(viewing ? Math.max(viewing.end_s, viewing.start_s + 1) : 0);
 	let shown = $state<string | null>(null);
 	$effect(() => {
-		if (!player || duration <= 0 || !current) return;
-		if (shown !== current.id) {
-			shown = current.id;
+		if (!player || duration <= 0 || !viewing) return;
+		if (shown !== viewing.id) {
+			shown = viewing.id;
 			player.seek(startS);
 			player.play();
 		} else if (!paused && currentTime > endS + 0.3) {
@@ -109,10 +124,61 @@
 		}
 	});
 
+	function goTo(i: number) {
+		offer = null;
+		peek = null;
+		index = i;
+	}
+
 	function advance() {
 		const later = round.findIndex((e, i) => i > index && isOpen(e));
 		const any = later === -1 ? round.findIndex(isOpen) : later;
-		index = any === -1 ? round.length : any;
+		goTo(any === -1 ? round.length : any);
+	}
+
+	function store(updated: Encounter) {
+		const i = round.findIndex((x) => x.id === updated.id);
+		if (i !== -1) round[i] = updated;
+		delete unsure[updated.id];
+		encounters.upsert(updated);
+		sightings.reviewed(updated);
+	}
+
+	/** Shows look-alikes of the sighting just named. False when there are none to show. */
+	async function offerLookalikes(id: string): Promise<boolean> {
+		try {
+			const found = await api.findLookalikes(id);
+			if (current?.id !== id) return true;
+			offer = found.length ? found : null;
+			return found.length > 0;
+		} catch (err) {
+			ui.error(err, 'Could not look for look-alikes');
+			return false;
+		}
+	}
+
+	async function findMore() {
+		if (!current || busy) return;
+		busy = true;
+		if (!(await offerLookalikes(current.id))) saying = 'No others look the same.';
+		busy = false;
+	}
+
+	async function applyToLookalikes(ids: string[]) {
+		const e = current;
+		if (!e || busy || ids.length === 0) return;
+		busy = true;
+		try {
+			const updated = await api.applyIdentification(e.id, ids);
+			updated.forEach(store);
+			saying = `${updated.length} more saved as ${ident?.display_name ?? 'confirmed'}.`;
+			ui.toast('success', saying, 'The AI’s own suggestions are kept in their history.');
+			if (current?.id === e.id) advance();
+		} catch (err) {
+			ui.error(err, 'Could not save the names');
+		} finally {
+			busy = false;
+		}
 	}
 
 	async function review(action: 'confirm' | 'reject' | 'correct', choice?: NameChoice) {
@@ -129,15 +195,13 @@
 				aphia_id: choice?.aphia_id ?? undefined,
 				ranks: choice?.ranks ?? undefined
 			});
-			const i = round.findIndex((x) => x.id === e.id);
-			if (i !== -1) round[i] = updated;
-			delete unsure[e.id];
-			encounters.upsert(updated);
-			sightings.reviewed(updated);
+			store(updated);
 			saying =
 				action === 'reject'
 					? 'Removed from your sightings.'
 					: `Saved as ${updated.identification?.display_name ?? 'confirmed'}.`;
+			if (current?.id !== e.id) return;
+			if (canMatch && (await offerLookalikes(e.id))) return;
 			advance();
 		} catch (err) {
 			ui.error(err, 'Could not save your answer');
@@ -162,12 +226,14 @@
 		const tag = (e.target as HTMLElement)?.tagName;
 		if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
 		const key = e.key.toLowerCase();
+		// No shortcut names a whole group: a second quick "Y" must not do that.
+		if (offer) return;
 		if (key === 'y' && ident) void review('confirm');
 		else if (key === 'n') {
 			e.preventDefault();
 			focusNames();
 		} else if (key === 'u') notSure();
-		else if (key === 'p' && index > 0) index -= 1;
+		else if (key === 'p' && index > 0) goTo(index - 1);
 	}
 </script>
 
@@ -250,7 +316,7 @@
 				{/if}
 			</div>
 			<div class="row">
-				<button class="btn btn-sm" onclick={() => (index -= 1)} disabled={index === 0}
+				<button class="btn btn-sm" onclick={() => goTo(index - 1)} disabled={index === 0}
 					><Icon name="chevron-left" size={12} /> Previous sighting</button
 				>
 				<a
@@ -262,63 +328,81 @@
 		</section>
 
 		<section class="answers panel scroll" aria-label="Your answer">
-			<div class="row wrap">
-				<span
-					class="badge {current.verification_state === 'AI_UNVERIFIED'
-						? 'badge-warning'
-						: current.verification_state === 'REJECTED'
-							? 'badge-coral'
-							: 'badge-success'}"
-					>{VERIFICATION_LABELS[current.verification_state]}</span
-				>
-				{#if current.mock}<span class="badge badge-warning">demonstration data</span>{/if}
-			</div>
-			<div>
-				<h2>{title ? `${title}?` : 'What is this?'}</h2>
-				<p class="muted small">
-					{#if ident?.common_name}{ident.display_name} ·{/if}
-					{ident
-						? 'The AI’s best match. Only you decide.'
-						: `The AI found a ${current.category} but could not name it.`}
-				</p>
-			</div>
-
-			<div class="choices">
-				<button
-					class="btn btn-primary"
-					onclick={() => review('confirm')}
-					disabled={busy || !ident}
-					aria-keyshortcuts="y">Yes <kbd>Y</kbd></button
-				>
-				<button class="btn" onclick={focusNames} disabled={busy} aria-keyshortcuts="n"
-					>No <kbd>N</kbd></button
-				>
-				<button
-					class="btn"
-					onclick={notSure}
-					disabled={busy || !isOpen(current)}
-					aria-keyshortcuts="u">Not sure <kbd>U</kbd></button
-				>
-			</div>
-
-			<h3>{ident ? 'If not, pick the right name' : 'Pick a name'}</h3>
-			{#key current.id}
-				<NamePicker
-					{ident}
-					numbered
-					disabled={busy}
-					onchoose={(c) => void review('correct', c)}
+			{#if offer}
+				<LookalikeOffer
+					name={ident?.display_name ?? ''}
+					found={offer}
+					{busy}
+					showing={peek?.id}
+					onapply={applyToLookalikes}
+					onskip={advance}
+					onshow={(e) => (peek = e)}
 				/>
-			{/key}
-			<button
-				class="btn btn-sm btn-ghost btn-danger"
-				onclick={() => review('reject')}
-				disabled={busy}><Icon name="x" size={12} /> Nothing there, remove it</button
-			>
-			<p class="muted small">
-				“Not sure” keeps it unverified. Every answer is added to its history, and the AI’s
-				own suggestion is kept.
-			</p>
+			{:else}
+				<div class="row wrap">
+					<span
+						class="badge {current.verification_state === 'AI_UNVERIFIED'
+							? 'badge-warning'
+							: current.verification_state === 'REJECTED'
+								? 'badge-coral'
+								: 'badge-success'}"
+						>{VERIFICATION_LABELS[current.verification_state]}</span
+					>
+					{#if current.mock}<span class="badge badge-warning">demonstration data</span
+						>{/if}
+				</div>
+				<div>
+					<h2>{title ? `${title}?` : 'What is this?'}</h2>
+					<p class="muted small">
+						{#if ident?.common_name}{ident.display_name} ·{/if}
+						{ident
+							? 'The AI’s best match. Only you decide.'
+							: `The AI found a ${current.category} but could not name it.`}
+					</p>
+				</div>
+
+				<div class="choices">
+					<button
+						class="btn btn-primary"
+						onclick={() => review('confirm')}
+						disabled={busy || !ident}
+						aria-keyshortcuts="y">Yes <kbd>Y</kbd></button
+					>
+					<button class="btn" onclick={focusNames} disabled={busy} aria-keyshortcuts="n"
+						>No <kbd>N</kbd></button
+					>
+					<button
+						class="btn"
+						onclick={notSure}
+						disabled={busy || !isOpen(current)}
+						aria-keyshortcuts="u">Not sure <kbd>U</kbd></button
+					>
+				</div>
+
+				<h3>{ident ? 'If not, pick the right name' : 'Pick a name'}</h3>
+				{#key current.id}
+					<NamePicker
+						{ident}
+						numbered
+						disabled={busy}
+						onchoose={(c) => void review('correct', c)}
+					/>
+				{/key}
+				{#if canMatch}
+					<button class="btn btn-sm" onclick={findMore} disabled={busy}
+						><Icon name="search" size={12} /> Find others that look the same</button
+					>
+				{/if}
+				<button
+					class="btn btn-sm btn-ghost btn-danger"
+					onclick={() => review('reject')}
+					disabled={busy}><Icon name="x" size={12} /> Nothing there, remove it</button
+				>
+				<p class="muted small">
+					“Not sure” keeps it unverified. Every answer is added to its history, and the
+					AI’s own suggestion is kept.
+				</p>
+			{/if}
 		</section>
 	</div>
 {/if}

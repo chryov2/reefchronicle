@@ -30,8 +30,9 @@ Two ways to use the person's reviews were measured:
 
 ## Decision
 
-After a person confirms or corrects an encounter's identification, the inspector offers that
-name for look-alike encounters. A look-alike must be in the same video, be unreviewed
+After a person confirms or corrects an encounter's identification, the inspector and the
+Sightings screen offer that name for look-alike encounters. The Sightings screen does not offer
+names broader than family. A look-alike must be in the same video, be unreviewed
 (`AI_UNVERIFIED`) and not be demonstration data, and its cosine similarity of track embeddings
 must be at least `MIN_SIMILARITY = 0.8`. The list is sorted by similarity. Every look-alike is
 ticked by default, shows its thumbnail and can be jumped to. Nothing is named until the person
