@@ -130,11 +130,12 @@
 			if (encounters.labels === 'selected' && !d.selected && d.id !== hovered) continue;
 			// Label chip above the box.
 			const [x, y] = d.frame.bbox;
-			const px = x * w;
 			const py = Math.max(14 * k, y * h - 6 * k);
 			ctx.font = `${d.selected ? 600 : 500} ${12 * k}px ${getComputedStyle(c).fontFamily}`;
 			const text = d.label;
 			const tw = ctx.measureText(text).width + 10 * k;
+			// Near the right edge the label moves left, so the whole name stays readable.
+			const px = Math.max(0, Math.min(x * w, w - tw));
 			ctx.fillStyle = d.selected ? d.color : 'rgba(6, 18, 31, 0.75)';
 			roundRect(ctx, px, py - 14 * k, tw, 18 * k, 4 * k);
 			ctx.fill();
