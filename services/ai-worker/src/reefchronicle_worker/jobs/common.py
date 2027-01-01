@@ -194,16 +194,27 @@ def best_mask_frame(frames: list[TrackFrame]) -> TrackFrame | None:
 
 
 def save_track_thumbnail(
-    ctx: JobContext, video_path: str, track_id: str, frames: list[TrackFrame], max_side: int
+    ctx: JobContext,
+    video_path: str,
+    track_id: str,
+    frames: list[TrackFrame],
+    max_side: int,
+    fallback: tuple[float, list[float]] | None = None,
 ) -> str | None:
+    """``fallback`` is the detection's (time, box), used when every tracked frame is hidden,
+    so the diver still sees what the AI found."""
     reps = representative_frames(frames, count=1)
-    if not reps:
+    if reps:
+        t_s, box = reps[0].t_s, reps[0].box
+    elif fallback:
+        t_s, box = fallback
+    else:
         return None
     try:
-        frame = frame_at(video_path, reps[0].t_s, max_side=max_side)
+        frame = frame_at(video_path, t_s, max_side=max_side)
     except Exception:
         return None
-    crop = geometry.crop(frame.image, reps[0].box, pad=0.25)
+    crop = geometry.crop(frame.image, box, pad=0.25)
     if crop.size == 0:
         return None
     return save_jpeg(downscale(crop, 320), ctx.path("tracks", f"{track_id}.thumb.jpg"))

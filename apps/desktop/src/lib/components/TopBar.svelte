@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { ui } from '$lib/state/ui.svelte';
-	import { jobs } from '$lib/state/jobs.svelte';
+	import { jobs, stageLabel } from '$lib/state/jobs.svelte';
 	import Icon from './Icon.svelte';
 
 	let {
@@ -36,7 +36,7 @@
 	{#if running}
 		<a href="/jobs" class="job-indicator" title={running.message ?? running.kind}>
 			<span class="spinner"></span>
-			<span class="truncate">{running.message ?? 'Processing'}</span>
+			<span class="truncate">{stageLabel(running)}</span>
 			<span class="mono">{Math.round(running.progress * 100)}%</span>
 		</a>
 	{:else if jobs.active.length > 0}

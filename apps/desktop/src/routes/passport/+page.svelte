@@ -8,6 +8,7 @@
 	import BiologyPanel from '$lib/components/BiologyPanel.svelte';
 	import * as api from '$lib/api/biology';
 	import { fileUrl } from '$lib/api/library';
+	import { needsName, sightingCount } from '$lib/passport';
 	import { ui } from '$lib/state/ui.svelte';
 
 	let passport = $state<Passport | null>(null);
@@ -46,7 +47,8 @@
 		})
 	);
 	const reviewed = $derived(entries.filter((e) => !e.unverified_only));
-	const unverified = $derived(entries.filter((e) => e.unverified_only));
+	const proposals = $derived(entries.filter((e) => e.unverified_only && !needsName(e)));
+	const unnamed = $derived(entries.filter(needsName));
 
 	async function addWish() {
 		if (!newWish.trim()) return;
@@ -133,20 +135,61 @@
 					{/each}
 				</div>
 			{/if}
-			{#if unverified.length}
-				<h2 class="section-title">
-					AI proposals, not yet reviewed
-					<span class="badge badge-warning">unverified</span>
-				</h2>
+			{#if proposals.length || unnamed.length}
+				<div class="section-head">
+					<h2 class="section-title">
+						AI proposals, not yet reviewed
+						<span class="badge badge-warning">unverified</span>
+					</h2>
+					<a class="btn btn-sm btn-primary" href="/sightings">
+						<Icon name="check" size={12} /> Check sightings
+					</a>
+				</div>
 				<p class="muted small">
-					These sightings were proposed by the local AI and have not been confirmed. Open
-					one to confirm, correct or reject it.
+					The local AI proposed these and nobody has confirmed them. They do not count
+					towards your passport yet.
 				</p>
+			{/if}
+			{#if proposals.length}
 				<div class="grid">
-					{#each unverified as e (e.representative_encounter_id)}
+					{#each proposals as e (e.representative_encounter_id)}
 						{@render card(e)}
 					{/each}
 				</div>
+			{/if}
+			{#if unnamed.length}
+				<section class="panel">
+					<div class="panel-header">
+						<h3>Needs a name</h3>
+						<span class="muted small"
+							>The AI could not tell the species, genus or family</span
+						>
+					</div>
+					<ul class="unnamed">
+						{#each unnamed as e (e.representative_encounter_id)}
+							{@const thumb = fileUrl(e.thumbnail_path)}
+							<li>
+								<button
+									class="unnamed-row"
+									class:selected={selected?.representative_encounter_id ===
+										e.representative_encounter_id}
+									onclick={() => (selected = e)}
+								>
+									<span
+										class="mini"
+										style:background-image={thumb ? `url("${thumb}")` : null}
+										>{#if !thumb}<Icon name="film" size={14} />{/if}</span
+									>
+									<span class="grow truncate">
+										<span class="name">{e.name}</span>
+										<span class="meta">{e.category}</span>
+									</span>
+									<span class="meta">{sightingCount(e.encounter_count)}</span>
+								</button>
+							</li>
+						{/each}
+					</ul>
+				</section>
 			{/if}
 		{/if}
 
@@ -280,8 +323,9 @@
 		onclick={() => (selected = e)}
 	>
 		<div class="thumb" style:background-image={thumb ? `url("${thumb}")` : null}>
-			{#if !thumb}<Icon name="film" size={20} />{/if}
-			<span class="count mono">{e.encounter_count}×</span>
+			{#if !thumb}<span class="no-picture"><Icon name="film" size={20} /> No picture</span
+				>{/if}
+			<span class="count">{sightingCount(e.encounter_count)}</span>
 		</div>
 		<div class="body">
 			<div class="name truncate">{e.name}</div>
@@ -332,6 +376,54 @@
 		display: flex;
 		align-items: center;
 		gap: var(--space-2);
+	}
+	.section-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-2);
+	}
+	.unnamed {
+		list-style: none;
+		margin: 0;
+		padding: var(--space-1);
+	}
+	.unnamed-row {
+		display: flex;
+		align-items: center;
+		gap: var(--space-3);
+		width: 100%;
+		padding: var(--space-2);
+		border: 0;
+		border-radius: var(--radius-md);
+		background: none;
+		color: inherit;
+		font: inherit;
+		text-align: left;
+		cursor: pointer;
+	}
+	.unnamed-row:hover {
+		background: var(--bg-sunken);
+	}
+	.unnamed-row.selected {
+		box-shadow: inset 0 0 0 2px var(--accent);
+	}
+	.mini {
+		flex: none;
+		width: 3.5rem;
+		aspect-ratio: 4 / 3;
+		display: grid;
+		place-items: center;
+		border-radius: var(--radius-sm);
+		background: var(--video-bg) center / cover no-repeat;
+		color: var(--sand-400);
+	}
+	.no-picture {
+		display: flex;
+		align-items: center;
+		gap: var(--space-2);
+		font-size: var(--text-xs);
 	}
 	.grid {
 		display: grid;

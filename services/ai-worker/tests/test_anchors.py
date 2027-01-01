@@ -14,6 +14,7 @@ from reefchronicle_worker.jobs.analyze import (
     plausible_anchors,
     track_with_anchors,
 )
+from reefchronicle_worker.jobs.common import save_track_thumbnail
 
 FISH = [0.2, 0.2, 0.2, 0.2]
 ROCK = [0.7, 0.7, 0.2, 0.2]
@@ -167,3 +168,16 @@ def test_a_second_outline_of_the_same_animal_is_hidden() -> None:
     taken = [(0.0, FISH), (0.2, FISH)]
     frames = [frame(0, FISH), frame(0.2, [0.21, 0.2, 0.2, 0.2]), frame(0.4, FISH), frame(0, ROCK)]
     assert [f.visible for f in hide_duplicates(frames, taken, 0.1)] == [False, False, True, True]
+
+
+def test_a_sighting_with_every_frame_hidden_still_gets_a_picture(tmp_path, short_video):
+    class Ctx:
+        def path(self, *parts: str):
+            out = tmp_path.joinpath(*parts)
+            out.parent.mkdir(parents=True, exist_ok=True)
+            return out
+
+    hidden = [frame(0.2, FISH, visible=False)]
+    assert save_track_thumbnail(Ctx(), short_video, "t1", hidden, 640) is None
+    thumb = save_track_thumbnail(Ctx(), short_video, "t2", hidden, 640, fallback=(0.2, FISH))
+    assert thumb and (tmp_path / "tracks" / "t2.thumb.jpg").stat().st_size > 0

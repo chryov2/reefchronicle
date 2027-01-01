@@ -311,7 +311,7 @@ class Sam2VideoTracker(TorchAdapterBase, Tracker):
             if progress and n % 5 == 0:
                 progress(
                     min(abs(frame.t_s - (end_s if reverse else start_s)) / total, 1.0),
-                    f"propagating masks {frame.t_s:.1f}s",
+                    f"outlining at {frame.t_s:.1f}s",
                 )
         hardware.empty_cache(self.device)
         return sorted(frames_out, key=lambda f: f.t_s)

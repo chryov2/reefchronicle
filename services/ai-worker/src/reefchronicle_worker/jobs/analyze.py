@@ -603,7 +603,9 @@ def _track_encounter(
     )
     if track.tracking_quality == "GOOD" and agreement < 0.6:
         track.tracking_quality = "UNCERTAIN"
-    thumb = save_track_thumbnail(ctx, s.video_path, track_id, frames, s.max_side)
+    thumb = save_track_thumbnail(
+        ctx, s.video_path, track_id, frames, s.max_side, fallback=(seed.t_s, seed.box)
+    )
     data = track_to_dict(
         track,
         provenance,

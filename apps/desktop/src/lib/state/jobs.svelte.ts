@@ -17,10 +17,15 @@ export const STAGE_LABELS: Record<string, string> = {
 	thumbnail: 'Thumbnail',
 	filmstrip: 'Filmstrip',
 	proxy: 'Playback proxy',
-	detect: 'Detecting objects',
-	track: 'Tracking',
-	classify: 'Identifying',
-	embed: 'Embedding'
+	detect: 'Finding animals',
+	group: 'Grouping sightings',
+	segment: 'Outlining',
+	track: 'Outlining animals',
+	describe: 'Naming animals',
+	classify: 'Naming animals',
+	embed: 'Comparing looks',
+	match: 'Comparing corals',
+	finalize: 'Saving results'
 };
 
 class JobsStore {
