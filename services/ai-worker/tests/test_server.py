@@ -100,3 +100,19 @@ def test_cli_lists_models_without_starting_the_protocol(mock_env):
         env={**os.environ, **mock_env},
     )
     assert "grounding-dino-tiny" in proc.stdout and "not installed" in proc.stdout
+
+
+def test_native_libraries_never_see_the_protocol_pipe():
+    """A library that touches stdin must get the null device, not the pipe being read."""
+    code = (
+        "import os; from reefchronicle_worker.server import _claim_protocol_stdin as claim;"
+        "pipe = claim(); print(os.read(0, 1), ascii(pipe.readline()))"
+    )
+    done = subprocess.run(
+        [sys.executable, "-c", code],
+        input="caf\u00e9\n".encode(),
+        capture_output=True,
+        timeout=60,
+        check=True,
+    )
+    assert done.stdout.decode().split() == ["b''", "'caf\\xe9\\n'"]

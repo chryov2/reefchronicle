@@ -7,7 +7,6 @@ displayed name stops at the most specific confident rank. ``calibrated`` is alwa
 
 from __future__ import annotations
 
-import os
 from collections.abc import Iterable
 
 import numpy as np
@@ -27,27 +26,21 @@ _SHARED: dict[tuple[str, str], tuple] = {}
 
 def load_open_clip(repo_id: str, device: str) -> tuple:
     """(model, preprocess, tokenizer) for an installed open_clip checkpoint, loaded once per
-    process and device. Never downloads (``HF_HUB_OFFLINE``)."""
+    process and device. Reads the installed folder by path, so it never contacts the network:
+    an ``hf-hub:`` name asks Hugging Face for updates even when every file is already here."""
     key = (repo_id, device)
     if key in _SHARED:
         return _SHARED[key]
+    spec = next((m for m in models.CATALOGUE if m.repo_id == repo_id), None)
+    folder = spec.snapshot_path() if spec else None
+    if folder is None:
+        raise FileNotFoundError(f"model {repo_id} is not installed")
     import open_clip
 
     models.configure_environment()
-    previous = os.environ.get("HF_HUB_OFFLINE")
-    os.environ["HF_HUB_OFFLINE"] = "1"  # never download implicitly
-    try:
-        model, _, preprocess = open_clip.create_model_and_transforms(
-            f"hf-hub:{repo_id}", cache_dir=str(models.hub_cache_dir()), device="cpu"
-        )
-        tokenizer = open_clip.get_tokenizer(
-            f"hf-hub:{repo_id}", cache_dir=str(models.hub_cache_dir())
-        )
-    finally:
-        if previous is None:
-            os.environ.pop("HF_HUB_OFFLINE", None)
-        else:
-            os.environ["HF_HUB_OFFLINE"] = previous
+    name = f"local-dir:{folder}"
+    model, _, preprocess = open_clip.create_model_and_transforms(name, device="cpu")
+    tokenizer = open_clip.get_tokenizer(name)
     model.to(device).eval()
     _SHARED[key] = (model, preprocess, tokenizer)
     return _SHARED[key]

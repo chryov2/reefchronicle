@@ -1,5 +1,7 @@
 import os
+import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -33,6 +35,36 @@ def test_models_dir_env_override_and_installed_detection(monkeypatch, tmp_path):
     assert spec.installed() and spec.snapshot_path() == snap
     assert spec.to_dict()["path"] == str(snap)
     assert models.get("nope") is None
+
+
+def test_open_clip_models_load_from_the_installed_folder_not_the_hub(monkeypatch, tmp_path):
+    from reefchronicle_worker.adapters import bioclip
+
+    monkeypatch.setenv(models.MODELS_DIR_ENV, str(tmp_path))
+    monkeypatch.setattr(bioclip, "_SHARED", {})
+    asked: list[str] = []
+    model = SimpleNamespace(to=lambda _device: SimpleNamespace(eval=lambda: None))
+
+    def create(name, **_kw):
+        asked.append(name)
+        return model, None, "preprocess"
+
+    fake = SimpleNamespace(
+        create_model_and_transforms=create,
+        get_tokenizer=lambda name, **_kw: asked.append(name),
+    )
+    monkeypatch.setitem(sys.modules, "open_clip", fake)
+    spec = models.get("bioclip-2")
+    with pytest.raises(FileNotFoundError):
+        bioclip.load_open_clip(spec.repo_id, "cpu")
+    assert asked == []
+
+    snap = spec.cache_folder / "snapshots" / "abc"
+    snap.mkdir(parents=True)
+    for key in spec.key_files:
+        (snap / key).write_text("{}")
+    bioclip.load_open_clip(spec.repo_id, "cpu")
+    assert asked == [f"local-dir:{snap}"] * 2
 
 
 def test_default_models_dir_is_per_user(monkeypatch):

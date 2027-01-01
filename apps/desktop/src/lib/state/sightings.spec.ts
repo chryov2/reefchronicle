@@ -23,4 +23,18 @@ describe('sightings.refresh', () => {
 		await Promise.all([first, second]);
 		expect(seen).toBe(1);
 	});
+
+	it('keeps checked sightings in the full list but not in the ones to check', async () => {
+		const e = (id: string, start_s: number, verification_state = 'AI_UNVERIFIED') =>
+			({ id, start_s, verification_state }) as never;
+		api.listMedia.mockResolvedValue([{ id: 'm1' }]);
+		api.listEncounters.mockResolvedValue([e('b', 2), e('a', 1), e('c', 3, 'USER_CONFIRMED')]);
+		await sightings.refresh();
+		expect(sightings.all.map((x) => x.id)).toEqual(['a', 'b', 'c']);
+		expect(sightings.pending.map((x) => x.id)).toEqual(['a', 'b']);
+
+		sightings.reviewed(e('a', 1, 'USER_CONFIRMED'));
+		expect(sightings.all).toHaveLength(3);
+		expect(sightings.pending.map((x) => x.id)).toEqual(['b']);
+	});
 });

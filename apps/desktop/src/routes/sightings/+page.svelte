@@ -1,5 +1,7 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, tick } from 'svelte';
+	import { beforeNavigate } from '$app/navigation';
+	import { page } from '$app/state';
 	import { VERIFICATION_LABELS, formatTimecode } from '@reefchronicle/shared-types';
 	import type { Encounter } from '@reefchronicle/shared-types';
 	import TopBar from '$lib/components/TopBar.svelte';
@@ -8,6 +10,7 @@
 	import OverlayLayer from '$lib/components/OverlayLayer.svelte';
 	import NamePicker from '$lib/components/NamePicker.svelte';
 	import LookalikeOffer from '$lib/components/LookalikeOffer.svelte';
+	import SightingGrid from '$lib/components/SightingGrid.svelte';
 	import Icon from '$lib/components/Icon.svelte';
 	import * as api from '$lib/api/library';
 	import type { NameChoice } from '$lib/naming';
@@ -16,6 +19,11 @@
 	import { library } from '$lib/state/library.svelte';
 	import { sightings } from '$lib/state/sightings.svelte';
 	import { ui } from '$lib/state/ui.svelte';
+
+	/** Checking is optional: "all" only shows the sightings, and is remembered for next time. */
+	type View = 'check' | 'all';
+	const VIEW_KEY = 'reefchronicle.sightings.view';
+	let view = $state<View>('check');
 
 	// The round is a snapshot: answering must not reorder or drop what "Previous" goes back to.
 	let round = $state<Encounter[]>([]);
@@ -70,20 +78,52 @@
 		ready = true;
 	}
 
+	/** Changes the view. Going back to checking starts at `first`, or at the first open one. */
+	async function setView(next: View, first?: string) {
+		offer = null;
+		peek = null;
+		if (next === 'check') {
+			round = [...sightings.pending];
+			const i = first ? round.findIndex((e) => e.id === first) : round.findIndex(isOpen);
+			goTo(i === -1 ? round.length : i);
+		}
+		// The player is made again, so it must seek to the sighting again.
+		shown = null;
+		duration = 0;
+		view = next;
+		try {
+			localStorage.setItem(VIEW_KEY, next);
+		} catch {
+			/* only the memory of the choice is lost */
+		}
+		await tick();
+		document.querySelector<HTMLElement>('[data-view-title]')?.focus();
+	}
+
 	onMount(() => {
+		const asked = page.url.searchParams.get('view');
+		try {
+			if ((asked ?? localStorage.getItem(VIEW_KEY)) === 'all') view = 'all';
+		} catch {
+			/* keep the default */
+		}
 		// The overlay is shared with the clip page: show one animal here, then put it back.
 		const showAll = encounters.showAll;
 		encounters.showAll = false;
 		void startRound();
 		return () => {
 			encounters.showAll = showAll;
-			encounters.selectedId = null;
 		};
+	});
+
+	// Before the next page opens: clearing it later pulls the sighting from under the clip page.
+	beforeNavigate((nav) => {
+		if (nav.to?.url.pathname !== page.url.pathname) encounters.selectedId = null;
 	});
 
 	$effect(() => {
 		const e = viewing;
-		if (!e) return;
+		if (!e || view !== 'check') return;
 		const { id, media_asset_id } = e;
 		let stale = false;
 		if (!library.media[media_asset_id])
@@ -222,6 +262,7 @@
 	}
 
 	function onKey(e: KeyboardEvent) {
+		if (view !== 'check') return;
 		if (e.metaKey || e.ctrlKey || e.altKey || e.repeat || !current) return;
 		const tag = (e.target as HTMLElement)?.tagName;
 		if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
@@ -244,7 +285,7 @@
 
 {#if !ready}
 	<div class="center"><span class="spinner"></span></div>
-{:else if sightings.error && round.length === 0}
+{:else if sightings.error && sightings.all.length === 0}
 	<div class="center">
 		<EmptyState
 			icon="warning"
@@ -253,6 +294,22 @@
 		/>
 		<button class="btn" onclick={startRound}>Try again</button>
 	</div>
+{:else if view === 'all' && sightings.all.length > 0}
+	<div class="list scroll">
+		<div class="row">
+			<h1 class="grow" tabindex="-1" data-view-title>All sightings</h1>
+			{#if sightings.pending.length > 0}
+				<button class="btn btn-primary" onclick={() => setView('check')}
+					><Icon name="check" size={14} /> Check {sightings.pending.length} one by one</button
+				>
+			{/if}
+		</div>
+		<p class="muted small">
+			Names marked “{VERIFICATION_LABELS.AI_UNVERIFIED}” are the AI’s guesses. You can check
+			them any time.
+		</p>
+		<SightingGrid items={sightings.all} oncheck={(e) => setView('check', e.id)} />
+	</div>
 {:else if round.length === 0}
 	<div class="center">
 		<EmptyState
@@ -260,7 +317,14 @@
 			title="Nothing to check"
 			description="When the AI finds animals or corals in your clips, you check them here."
 		/>
-		<a class="btn" href="/dives">Go to dives</a>
+		<div class="row">
+			{#if sightings.all.length > 0}
+				<button class="btn btn-primary" onclick={() => setView('all')}
+					>See all sightings</button
+				>
+			{/if}
+			<a class="btn" href="/dives">Go to dives</a>
+		</div>
 	</div>
 {:else if !current}
 	<div class="center">
@@ -271,6 +335,7 @@
 		/>
 		<div class="row">
 			<a class="btn btn-primary" href="/passport">Open your passport</a>
+			<button class="btn" onclick={() => setView('all')}>See all sightings</button>
 			{#if unsureCount > 0}
 				<button class="btn" onclick={startRound}>Try the unsure ones again</button>
 			{/if}
@@ -280,7 +345,9 @@
 	<div class="page">
 		<section class="clip" aria-label="Clip">
 			<div class="row">
-				<h1 class="grow">{index + 1} of {round.length} to check</h1>
+				<h1 class="grow" tabindex="-1" data-view-title>
+					{index + 1} of {round.length} to check
+				</h1>
 				<span class="muted small">
 					{dive
 						? `Dive #${dive.dive_number ?? '—'}${dive.site_name ? ` · ${dive.site_name}` : ''} · `
@@ -323,6 +390,10 @@
 					class="btn btn-sm btn-ghost"
 					href="/media/{current.media_asset_id}?t={current.start_s}"
 					><Icon name="film" size={12} /> Open full clip</a
+				>
+				<span class="grow"></span>
+				<button class="btn btn-sm" onclick={() => setView('all')}
+					>Skip checking, see all</button
 				>
 			</div>
 		</section>
@@ -415,6 +486,19 @@
 		grid-template-columns: minmax(0, 1fr) clamp(20rem, 32vw, 26.25rem);
 		gap: var(--space-5);
 		padding: var(--space-5);
+	}
+	.list {
+		flex: 1;
+		min-height: 0;
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-4);
+		padding: var(--space-5);
+	}
+	h1:focus,
+	h1:focus-visible {
+		outline: none;
+		box-shadow: none;
 	}
 	.clip {
 		display: flex;

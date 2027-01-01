@@ -168,6 +168,20 @@ def _claim_protocol_stdout() -> TextIO:
     return os.fdopen(protocol_fd, "w", encoding="utf-8", buffering=1)
 
 
+def _claim_protocol_stdin() -> TextIO:
+    """Reserve the real stdin for protocol messages.
+
+    File descriptor 0 is redirected to the null device. On Windows, loading some native
+    libraries (SciPy's BLAS) queries the process's stdin and blocks for as long as another
+    thread waits to read from that pipe, so a job would hang on its first model import.
+    """
+    protocol_fd = os.dup(sys.stdin.fileno())
+    null_fd = os.open(os.devnull, os.O_RDONLY)
+    os.dup2(null_fd, sys.stdin.fileno())
+    os.close(null_fd)
+    return os.fdopen(protocol_fd, "r", encoding="utf-8")
+
+
 def _cli_install(model_ids: list[str]) -> int:
     """`reefchronicle-worker --install <model-id>...`: explicit, bounded downloads."""
     code = 0
@@ -231,7 +245,7 @@ def main(argv: list[str] | None = None) -> None:
     if args.install:
         raise SystemExit(_cli_install(args.install))
 
-    sys.stdin.reconfigure(encoding="utf-8")
+    protocol_in = _claim_protocol_stdin()
     protocol_out = _claim_protocol_stdout()
     log.info(
         "worker %s ready (protocol v%d, device %s, models %s)",
@@ -240,4 +254,4 @@ def main(argv: list[str] | None = None) -> None:
         hardware.select_device(),
         models.models_dir(),
     )
-    raise SystemExit(serve(sys.stdin, protocol_out))
+    raise SystemExit(serve(protocol_in, protocol_out))

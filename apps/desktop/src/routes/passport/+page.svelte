@@ -98,7 +98,7 @@
 						confirmed, from {passport.encounter_count} sightings over {passport.dive_count}
 						{passport.dive_count === 1 ? 'dive' : 'dives'}
 						{#if passport.unverified_encounter_count > 0}
-							· <a class="to-check" href="/sightings"
+							· <a class="to-check" href="/sightings?view=check"
 								>{passport.unverified_encounter_count} to check</a
 							>
 						{/if}
@@ -141,7 +141,7 @@
 						AI proposals, not yet reviewed
 						<span class="badge badge-warning">unverified</span>
 					</h2>
-					<a class="btn btn-sm btn-primary" href="/sightings">
+					<a class="btn btn-sm btn-primary" href="/sightings?view=check">
 						<Icon name="check" size={12} /> Check sightings
 					</a>
 				</div>

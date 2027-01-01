@@ -2,9 +2,11 @@ import type { Encounter } from '@reefchronicle/shared-types';
 import * as api from '$lib/api/library';
 import { onEvent } from '$lib/api/client';
 
-/** Unverified sightings from every clip, newest clip first, for the Sightings screen. */
+/** Sightings from every clip, newest clip first, for the Sightings screen. */
 class SightingStore {
-	pending = $state<Encounter[]>([]);
+	all = $state<Encounter[]>([]);
+	/** The ones nobody has checked yet. */
+	pending = $derived(this.all.filter((e) => e.verification_state === 'AI_UNVERIFIED'));
 	loaded = $state(false);
 	error = $state<string | null>(null);
 	#unlisten: (() => void) | null = null;
@@ -32,11 +34,7 @@ class SightingStore {
 			const media = await api.listMedia();
 			const lists = await Promise.all(media.map((m) => api.listEncounters(m.id)));
 			if (run !== this.#run) return this.#latest;
-			this.pending = lists.flatMap((l) =>
-				l
-					.filter((e) => e.verification_state === 'AI_UNVERIFIED')
-					.sort((a, b) => a.start_s - b.start_s)
-			);
+			this.all = lists.flatMap((l) => [...l].sort((a, b) => a.start_s - b.start_s));
 			this.loaded = true;
 			this.error = null;
 		} catch (e) {
@@ -47,8 +45,7 @@ class SightingStore {
 
 	/** Call after a review so the count is right without reading everything again. */
 	reviewed(e: Encounter) {
-		if (e.verification_state !== 'AI_UNVERIFIED')
-			this.pending = this.pending.filter((x) => x.id !== e.id);
+		this.all = this.all.map((x) => (x.id === e.id ? e : x));
 	}
 }
 
